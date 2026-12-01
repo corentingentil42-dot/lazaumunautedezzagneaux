@@ -220,8 +220,13 @@ def main():
             lid = slug(nom)
             remarques.append("Zone « %s » : pas d'identifiant réservé, j'utilise « %s »." % (nom, lid))
         statut = l[3].strip()
+        # Faute de frappe courante dans le tableau (« Tous le monde ») : on affiche la bonne version dans le jeu, sans toucher au tableau.
+        req_txt = l[2].strip()
+        if norm(req_txt) == 'tous le monde':
+            req_txt = 'Tout le monde'
+            remarques.append("Zone « %s » : « Tous le monde » dans le tableau, le jeu affiche « Tout le monde »." % nom)
         lieux.append({
-            'id': lid, 'nom': nom, 'ambiance': l[1].strip(), 'requisTxt': l[2].strip(),
+            'id': lid, 'nom': nom, 'ambiance': l[1].strip(), 'requisTxt': req_txt,
             'requis': lire_regle_entree(l[2], persos, erreurs) if l[2].strip() else {'type': 'aucun'},
             'statut': statut, 'actif': norm(statut).startswith('decide'),
             'nbAnnonce': int(l[4]) if str(l[4]).strip().isdigit() else None,

@@ -10,8 +10,8 @@ const TABLEAU_TRAITS = ["adulte", "chauve", "lunettes", "barbe", "grand", "cheve
 const TABLEAU_LIEUX = [
   {"id": "tenebres", "nom": "Zone des Ténèbres", "ambiance": "Les private jokes de la bande : réservée aux initiés.", "requis": {"type": "liste", "ids": ["noah", "noe", "mm", "lawisse"]}, "requisTxt": "Noah, Magir, M.M. et Lawisse (Coco, le joueur, est toujours là)", "statut": "Décidé", "actif": true, "nbSuspects": 8},
   {"id": "ecole", "nom": "École", "ambiance": "Profs et personnel : couloirs, CDI, local à provisions.", "requis": {"type": "tous-sauf", "ids": ["tristan"]}, "requisTxt": "Tous les personnages sauf Tristan", "statut": "Décidé", "actif": true, "nbSuspects": 7},
-  {"id": "amis", "nom": "Amis", "ambiance": "Les amis du groupe", "requis": {"type": "tous"}, "requisTxt": "Tous le monde", "statut": "Décidé", "actif": true, "nbSuspects": 4},
-  {"id": "famille", "nom": "Famille", "ambiance": "Parents, grands-parents, cousins de la bande.", "requis": {"type": "tous"}, "requisTxt": "Tous le monde", "statut": "Décidé", "actif": true, "nbSuspects": 26},
+  {"id": "amis", "nom": "Amis", "ambiance": "Les amis du groupe", "requis": {"type": "tous"}, "requisTxt": "Tout le monde", "statut": "Décidé", "actif": true, "nbSuspects": 4},
+  {"id": "famille", "nom": "Famille", "ambiance": "Parents, grands-parents, cousins de la bande.", "requis": {"type": "tous"}, "requisTxt": "Tout le monde", "statut": "Décidé", "actif": true, "nbSuspects": 26},
   {"id": "a-inventer-1", "nom": "Zone à inventer 1", "ambiance": "", "requis": {"type": "aucun"}, "requisTxt": "", "statut": "À définir", "actif": false, "nbSuspects": 0},
   {"id": "a-inventer-2", "nom": "Zone à inventer 2", "ambiance": "", "requis": {"type": "aucun"}, "requisTxt": "", "statut": "À définir", "actif": false, "nbSuspects": 0}
 ];
