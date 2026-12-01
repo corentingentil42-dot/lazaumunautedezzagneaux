@@ -129,6 +129,16 @@
     border: 2px solid #ffd76b;
   }
   #zoneOverlay button.secondary:hover { background: rgba(255,215,107,0.1); }
+  /* ---- Fiche d'une zone d'enquête (même panneau que la fiche d'un pote, voir js/interface/fiche-lieu.js) ---- */
+  #zoneOverlay #zoneBanner { display: none; width: min(100%, 520px); max-height: calc(24 * var(--vh, 1vh)); object-fit: cover; border-radius: 10px; border: 2px solid #ffd76b; margin-bottom: 12px; image-rendering: pixelated; }
+  #zoneOverlay .zoneQuests { display: none; flex-direction: column; gap: 10px; width: min(100%, 620px); margin-bottom: 20px; text-align: left; }
+  #zoneOverlay .zoneQuests.show { display: flex; }
+  #zoneOverlay .questCard { background: rgba(255,215,107,0.07); border: 2px solid rgba(255,215,107,0.45); border-radius: 10px; padding: 12px 14px; }
+  #zoneOverlay .questCard.done { border-color: #5cc97e; background: rgba(92,201,126,0.08); }
+  #zoneOverlay .questCard .qNom { color: #ffd76b; font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+  #zoneOverlay .questCard .qDesc { color: #d8d8d8; font-size: 13.5px; line-height: 1.5; margin-bottom: 10px; }
+  #zoneOverlay .questCard .qTrouv { color: #c9f0d5; font-size: 13.5px; line-height: 1.5; }
+  #zoneOverlay .questCard .qTrouv b { color: #ffd76b; }
   /* ---- Dossier d'enquête (touche J) : L'Affaire du Vendredi 13 ---- */
   #caseJournal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10,8,3,0.78); z-index: 45; }
   #caseJournal.active { display: flex; }
@@ -139,6 +149,7 @@
   #casePaper .caseIntro { font-style: italic; color: #d8cba8; line-height: 1.5; font-size: 14px; }
   #casePaper .caseItem { margin: 5px 0; padding: 6px 10px; background: rgba(255,215,107,0.05); border-left: 3px solid #8a6a3a; border-radius: 0 4px 4px 0; font-size: 13.5px; line-height: 1.45; }
   #casePaper .caseItem.missing { color: #857a62; font-style: italic; border-left-color: #3a3426; }
+  #casePaper .caseItem.caseZone { background: rgba(255,215,107,0.12); border-left-color: #ffd76b; margin-top: 10px; }
   #casePaper .casePiece { color: #c9b47e; font-size: 12.5px; }
   #casePaper .closeHint { margin-top: 16px; color: #9a8f76; font-size: 13px; }
   #casePaper kbd { background: #3a2f18; border: 1px solid #6b5a2e; border-radius: 3px; padding: 1px 6px; color: #ffd76b; font-family: inherit; }

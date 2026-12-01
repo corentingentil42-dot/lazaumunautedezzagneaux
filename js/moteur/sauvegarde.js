@@ -5,10 +5,11 @@
 
 // ---- SAUVEGARDE AUTOMATIQUE (v20.23) ----
 // Réactivée à ta demande (elle était coupée avant). Tout est gardé dans le navigateur
-// (localStorage) : potes recrutés, perso actif, records, recoupements, affaire classée,
+// (localStorage) : potes recrutés, perso actif, records, indices trouvés dans les zones d'enquête, affaire classée,
 // Grand Feu. Le bouton « Nouvelle partie » de l'écran-titre efface tout.
 const SAVE_KEY = 'zaumunaute_save_v2';
-let state = { persosDebloques: [], persoActif: 'coco', feuAllume: false, records: {} };
+// indices : les traits du coupable déjà découverts dans les zones d'enquête (voir CASE_INDICES, enquete/donnees.js).
+let state = { persosDebloques: [], persoActif: 'coco', feuAllume: false, records: {}, indices: [] };
 function saveGame() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -17,7 +18,7 @@ function saveGame() {
       persoActif: state.persoActif,
       feuAllume: state.feuAllume,
       records: state.records,
-      recrops: Array.from(recropsDone),
+      indices: state.indices,
       caseSolved: caseSolved,
       tutorialDone: tutorialDone
     }));
@@ -43,8 +44,10 @@ function loadGame() {
   // v20.25 : avant, les étoiles dépendaient du nombre d'essais. Désormais elles mesurent la performance :
   // les anciens records repartent à 1★ (victoire) et se rattrapent en rejouant.
   if (d.v < 3) Object.keys(state.records).forEach(k => { const r = state.records[k]; if (r) r.stars = r.wins ? 1 : 0; });
-  recropsDone.clear();
-  (d.recrops || []).forEach(r => { if (CASE_RECROISES[r]) recropsDone.add(r); });
+  // v20.35 : les « recoupements » (d.recrops) n'existent plus, on les ignore. Les indices viennent des zones ; on ne garde que ceux qui existent encore.
+  const traitsOk = new Set(CASE_INDICES.map(i => i.trait));
+  state.indices = Array.isArray(d.indices) ? d.indices.filter((t, k, a) => traitsOk.has(t) && a.indexOf(t) === k) : [];
+  lieuxMemoriser();   // les zones déjà ouvertes ne sont pas ré-annoncées
   caseSolved = !!d.caseSolved;
   // Coco recruté = la course du tuto a été gagnée : on ne rejoue pas l'intro.
   tutorialDone = !!d.tutorialDone || state.persosDebloques.includes('coco');
@@ -52,8 +55,9 @@ function loadGame() {
 }
 function resetGame() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-  state.persosDebloques = []; state.persoActif = 'coco'; state.feuAllume = false; state.records = {};
-  recropsDone.clear(); caseSolved = false; tutorialDone = false;
-  pendingTemoignage = null; bandeCompleteToast = false;
+  state.persosDebloques = []; state.persoActif = 'coco'; state.feuAllume = false; state.records = {}; state.indices = [];
+  caseSolved = false; tutorialDone = false;
+  pendingTemoignage = null; pendingLieux = []; bandeCompleteToast = false;
+  lieuxMemoriser();
 }
 function fmtTime(sec) { const t = Math.max(0, Math.round(sec)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }

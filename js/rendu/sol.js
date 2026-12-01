@@ -20,6 +20,17 @@ for (const z of zones) {
   if (z.isHome) PATHS.push({ x0: HUB_X, y0: HUB_Y, x1: z.x + z.w / 2, y1: z.y + z.h + 6, hw: 21 });
   else PATHS.push({ x0: HUB_X, y0: HUB_Y, x1: z.x + z.w / 2, y1: z.y + z.h / 2, hw: 25 });
 }
+// Routes vers les zones d'enquête : elles finissent devant l'entrée (côté sud du bâtiment). Si le hub est au nord du bâtiment, la route
+// le contourne par le côté pour ne pas passer SOUS lui.
+for (const l of lieux) {
+  const E = l.entree, cx = l.x + l.w / 2;
+  const seg = (ax, ay, bx, by) => PATHS.push({ x0: ax, y0: ay, x1: bx, y1: by, hw: 21 });
+  if (HUB_Y > E.y) seg(HUB_X, HUB_Y, E.x, E.y);
+  else {
+    const side = HUB_X >= cx ? 1 : -1, wx = cx + side * (l.w / 2 + 55);
+    seg(HUB_X, HUB_Y, wx, l.y + 20); seg(wx, l.y + 20, wx, E.y); seg(wx, E.y, E.x, E.y);
+  }
+}
 for (const s of PATHS) {
   s.dx = s.x1 - s.x0; s.dy = s.y1 - s.y0; s.len2 = s.dx * s.dx + s.dy * s.dy;
   s.minx = Math.min(s.x0, s.x1) - s.hw - 8; s.maxx = Math.max(s.x0, s.x1) + s.hw + 8;

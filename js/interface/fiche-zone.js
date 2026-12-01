@@ -5,6 +5,7 @@
 
 let currentZone = null;
 function openZoneOverlay(zone) {
+  ficheLieuReset();   // la fiche sert aussi aux zones d'enquête (fiche-lieu.js) : on repart d'une fiche de perso propre
   gameState = 'zoneOverlay'; currentZone = zone;
   const done = state.persosDebloques.includes(zone.id);
   document.getElementById('zoneBadge').textContent = done ? '✓ DÉJÀ DÉBLOQUÉ' : 'ZONE';
@@ -31,6 +32,7 @@ function openZoneOverlay(zone) {
 function closeZoneOverlay() {
   document.getElementById('zoneOverlay').classList.remove('active');
   currentZone = null; gameState = 'playing';
+  ficheLieuReset();
 }
 document.getElementById('zoneCloseBtn').addEventListener('click', closeZoneOverlay);
 document.getElementById('zoneStartBtn').addEventListener('click', () => {

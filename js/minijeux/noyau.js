@@ -168,6 +168,7 @@ function mgSuccess(zone) {
     saveGame();
     refreshWanderers();
     if (zone.id !== 'coco') pendingTemoignage = zone.id;
+    lieuxNouvellementOuverts().forEach(l => pendingLieux.push(l.id));   // zones d'enquête que ce recrutement ouvre : annoncées après le témoignage
     showToast(tutoCourse ? '🎉 Coco a rejoint... sa propre équipe !' : `🎉 ${zone.surnom} a rejoint ton équipe !`);
   }
   // v20.25 : records. Étoiles = qualité de la partie (voir STAR_RULES), jamais le nombre d'essais.
@@ -185,7 +186,7 @@ function mgSuccess(zone) {
   bandeCompleteToast = bandeCompleteToast || complete;
   document.getElementById('mgMsgTitle').textContent = complete ? '🏆 LA BANDE AU COMPLET !' : (firstTime ? '🎉 Bravo !' : '✅ Réussi !');
   document.getElementById('mgMsgText').textContent = complete
-    ? `Incroyable : ${zone.surnom} était le dernier. Quinze versions, enfin réunies. Reste à recouper les indices pour refermer le dossier... 🔎`
+    ? `Incroyable : ${zone.surnom} était le dernier. La bande est au complet, toutes les zones d'enquête s'ouvrent. Reste à y dénicher les indices... 🔎`
     : (tutoCourse && firstTime
       ? 'Tuto réussi haut la main ! Coco fait officiellement partie de la Z\'aumunauté — c\'est toi, en fait. 😎'
       : (firstTime
@@ -260,10 +261,11 @@ document.getElementById('mgMsgBtn').addEventListener('click', () => {
     openDialogue('Coco', [
       { text: "Voilà. Officiellement digne de mener la bande. Enfin, ce qu'il en reste. 🎉", expr: 'happy' },
       { text: "Rappel de la situation : le Cookie Sacré a disparu un Vendredi 13, à 22h13. Et toute la bande a regardé... DANS la bande. Personne n'a pensé à regarder dehors : les profs, les familles, les voisins.", expr: 'explain' },
-      { text: "Le dossier, c'est moi qui le tiens (touche J). Dix-huit suspects extérieurs, zéro pote. Chaque version versée en élimine, et certains potes verrouillent des indices : chauve, lunettes, siffleur...", expr: 'explain' },
-      { text: "Réveille la bande : gagne leurs défis, récolte les versions, remplis le dossier. Et une fois la bande au complet, l'affaire sera loin d'être finie : Noah, M.M., Lawisse et Magir savent recouper les indices.", expr: 'determined' },
+      { text: "Le dossier, c'est moi qui le tiens (touche J) : une quarantaine de suspects, zéro pote. Et attention : aucun pote ne donne d'indice. Quand tu les réconcilies, ils ouvrent des ZONES : les Ténèbres, l'école, les amis, la famille.", expr: 'explain' },
+      { text: "Ce sont les zones qui cachent les indices, un trait du coupable à chaque fois. Chaque indice élimine du monde. Quand tu les as tous, il ne reste que le coupable... et quelques types qui lui ressemblent beaucoup.", expr: 'explain' },
+      { text: "Réveille la bande : gagne leurs défis, ouvre les zones, fouille-les (touche E devant l'entrée). La carte (M) te montre où elles sont.", expr: 'determined' },
       { text: "Objectif : trouver le vrai coupable, et prouver que ce n'est pas moi. En selle. 🔎", expr: 'determined' }
-    ], () => showToast('Objectif : recruter les potes, remplir le dossier... et trouver le coupable ! (J)'), 'coco');
+    ], () => showToast('Objectif : recruter les potes, ouvrir les zones, trouver les indices... et le coupable ! (J)'), 'coco');
     return;
   }
   // Témoignage du pote recruté : sa version du Vendredi 13, versée au dossier
@@ -274,14 +276,29 @@ document.getElementById('mgMsgBtn').addEventListener('click', () => {
     openDialogue(p.surnom, CASE_TEMOIGNAGES[tid].lines, () => {
       if (bandeCompleteToast) {
         bandeCompleteToast = false;
-        showToast('🔎 Quinze versions réunies ! Mais l\'affaire reste ouverte : retourne voir Noah, M.M., Lawisse et Magir (E) !');
+        showToast('🏆 La bande est au complet ! Toutes les zones sont ouvertes : va y chercher les indices (J)');
       } else {
-        showToast('📎 Témoignage de ' + p.surnom + ' versé au dossier — ' + caseSuspectsRestants() + ' suspects restants (J)');
+        showToast('📎 Témoignage de ' + p.surnom + ' versé au dossier (J)');
       }
+      annoncerLieux();
     }, tid);
     return;
   }
+  annoncerLieux();
 });
+// Annonce les zones d'enquête qui viennent de s'ouvrir (après le témoignage du pote recruté, ou tout de suite s'il n'y en a pas).
+function annoncerLieux() {
+  if (!pendingLieux.length) return;
+  const ls = pendingLieux.map(lieuPar).filter(Boolean);
+  pendingLieux = [];
+  if (!ls.length) return;
+  Snd.play('unlock');
+  const lignes = ls.map(l => '🔓 ' + l.emoji + ' ' + l.nom + ' s\'ouvre ! ' + l.ambiance);
+  lignes.push(ls.some(l => lieuIndicesRestants(l) > 0)
+    ? 'Un indice t\'y attend. Cherche le bâtiment dans le hub (la carte M le montre) et appuie sur E devant son entrée.'
+    : 'Il n\'y a pas d\'indice caché là-bas, mais les suspects de la zone sont maintenant dans ton dossier (J).');
+  openDialogue('Coco', lignes, null, 'coco');
+}
 // Écran de fin : liste des potes recrutés + retour au hub en un clic
 function showEndScreen() {
   document.getElementById('endCredits').textContent =

@@ -1,269 +1,217 @@
 /* ============================================================
-   js/enquete/donnees.js — L'Affaire du Vendredi 13 : témoignages, recoupements, indices, suspects (CASE_*). Les 43 suspects viendront ici.
+   js/enquete/donnees.js — L'Affaire du Vendredi 13 : indices (CASE_INDICES), textes des traits, suspects tirés du tableau, témoignages des potes (sans indice). Les 45 suspects viennent de suspects-data.js.
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
 /* =====================================================================
-   L'AFFAIRE DU VENDREDI 13 — fil conducteur narratif du jeu.
-   Il y a six mois, le soir de la Grande Surprise, le Cookie Sacré a
-   disparu à 22h13, et la bande s'est dispersée. Chaque pote recruté
-   verse son témoignage au dossier ; trois témoins extérieurs (le Prof
-   de Maths, la CPE, le Concierge) rôdent sur la place. Une fois la bande
-   au complet, la Révélation referme l'affaire. Journal consultable avec J.
-   (Ton : mystérieux et sérieux pendant l'enquête, fin drôle.)
+   L'AFFAIRE DU VENDREDI 13 — fil conducteur narratif du jeu (refondu en v20.35).
+   Il y a six mois, le soir de la Grande Surprise, le Cookie Sacré a disparu à 22h13, et la bande s'est dispersée.
+   RÈGLE : AUCUN pote ne donne d'indice. Réconcilier les potes (les recruter) sert à OUVRIR les zones (lieux.js) ; ce sont les zones
+   qui cachent les indices (une quête par indice : pour l'instant « provisoire », les vrais mini-jeux viendront plus tard).
+   Un indice = un trait du coupable (colonne du tableau). Chaque indice trouvé élimine les suspects qui n'ont pas ce trait.
+   À la fin (tous les indices trouvés) il reste le coupable ET quelques suspects qui lui ressemblent : c'est là que ça se joue (accusation).
+   Les suspects, leurs traits et le coupable viennent du TABLEAU : on le modifie, on relance outils/importer-tableau.py, et on
+   contrôle avec `node outils/verifier-enquete.js`. (Ton : mystérieux pendant l'enquête, fin drôle.)
    ===================================================================== */
-const CASE_INTRO = "Il y a six mois, un Vendredi 13, la Z'aumunauté préparait sa Grande Surprise. Au cœur du dispositif : le Cookie Sacré, cuisiné par Perline, caché par Lawisse. À 22h13, la boîte a disparu. Le lendemain, plus personne ne se parlait. Et pendant que la bande s'accusait en silence, personne n'a pensé à regarder DEHORS. Ce dossier recense TOUS les suspects extérieurs : les adultes de l'école, les familles, les gens du quartier. Le vrai coupable est quelque part dans cette liste.";
-// Indices physiques sur le coupable : chaque indice verrouillé dans le
-// dossier resserre la liste — ne restent que les suspects qui le matchent.
-// (Liste des suspects à valider/amender avec Corentin : renommer, virer,
-// ajouter... le mécanisme d'élimination recalcule tout seul.)
-const CASE_ATTRS = {
-  adulte: "c'est un adulte, pas un gamin",
-  chauve: "il est chauve (sa tête a brillé sous la lune)",
-  lunettes: "il porte des lunettes (elles ont réfléchi l'angle du mur)",
-  acces: "il avait une clé de l'école (une clé de prof)",
-  siffleur: "il siffle en rentrant chez lui, tranquillement"
+const CASE_INTRO = "Il y a six mois, un Vendredi 13, la Z'aumunauté préparait sa Grande Surprise. Au cœur du dispositif : le Cookie Sacré, cuisiné par Perline, caché par Lawisse. À 22h13, la boîte a disparu. Le lendemain, plus personne ne se parlait. Et pendant que la bande s'accusait en silence, personne n'a pensé à regarder DEHORS. Ce dossier recense les suspects extérieurs : les gens de l'école, des familles, des amis d'amis. Le vrai coupable est quelque part dans cette liste. Aucun pote n'a d'indice : il faut les réconcilier pour rouvrir les zones où ils se cachent.";
+
+// Ce que dit chaque trait du tableau quand il devient un indice (selon la valeur chez le coupable) + son nom court (cartes des suspects).
+const CASE_TRAITS = {
+  adulte:         { nom: 'Adulte',          vrai: "c'est un ADULTE (ni un enfant, ni un ado)",                  faux: "ce n'est PAS un adulte (c'est un enfant ou un ado)" },
+  chauve:         { nom: 'Chauve',          vrai: "il est CHAUVE ou dégarni (sa tête brille sous la lune)",       faux: "il a des CHEVEUX sur tout le crâne (il n'est pas chauve)" },
+  lunettes:       { nom: 'Lunettes',        vrai: "il porte des LUNETTES",                                       faux: "il ne porte PAS de lunettes" },
+  barbe:          { nom: 'Barbe',           vrai: "il porte une BARBE ou une MOUSTACHE",                         faux: "il n'a NI barbe NI moustache" },
+  grand:          { nom: 'Grand',           vrai: "il est GRAND",                                                faux: "il n'est PAS grand" },
+  cheveux_longs:  { nom: 'Cheveux longs',   vrai: "il a les cheveux LONGS ou ATTACHÉS",                          faux: "il n'a NI les cheveux longs NI attachés" },
+  cheveux_clairs: { nom: 'Cheveux clairs',  vrai: "il a les cheveux CLAIRS",                                     faux: "il n'a PAS les cheveux clairs (foncés, ou blancs)" },
+  sportif:        { nom: 'Sportif',         vrai: "il est SPORTIF",                                              faux: "il n'est PAS sportif" },
+  entourage:      { nom: 'Proche des potes', vrai: "il est PROCHE de l'un des potes",                            faux: "il n'est proche d'AUCUN des potes" },
+  sourire:        { nom: 'Souriant',        vrai: "il a SOUVENT le sourire",                                     faux: "il ne sourit presque JAMAIS (plutôt aigri)" },
+  proche_ecole:   { nom: "Près de l'école", vrai: "il habite près de l'école",                                   faux: "il n'habite PAS près de l'école" }
 };
-const CASE_COUPABLE = 'prof-maths';
-// La grosse liste des suspects : PERSONNE du groupe. Des gens de la vie de
-// la bande : l'école, les familles, le quartier.
-const CASE_SUSPECTS = [
-  { id: 'prof-maths', nom: "Le Prof de Maths 📐", note: "range ses copies au local à provisions chaque vendredi soir", attrs: ['adulte','chauve','lunettes','siffleur','acces'] },
-  { id: 'cpe', nom: "La CPE 📋", note: "a ouvert puis enterré une enquête réglementaire", attrs: ['adulte','acces'] },
-  { id: 'concierge', nom: "Le Concierge 🔑", note: "voit tout, ne dit rien, sourit rarement", attrs: ['adulte','acces','siffleur'] },
-  { id: 'prof-eps', nom: "Le Prof d'EPS 🏃", note: "chronomètre tout ce qui bouge", attrs: ['adulte','chauve','acces'] },
-  { id: 'documentaliste', nom: "La Documentaliste 📚", note: "ferme le CDI à 22h30, jamais une minute de plus", attrs: ['adulte','lunettes'] },
-  { id: 'surveillant', nom: "Le Surveillant 🦺", note: "jeune, tient la grille du parking le vendredi soir", attrs: ['acces'] },
-  { id: 'papa-berline', nom: "Le papa de Perline 🥖", note: "au fournil du restaurant familial toute la soirée", attrs: ['adulte','siffleur'] },
-  { id: 'maman-berline', nom: "La maman de Perline 🧁", note: "deux heures au téléphone pour la recette du glaçage", attrs: ['adulte','lunettes'] },
-  { id: 'papa-noah', nom: "Le papa de Noah 🦷", note: "des couronnes sur toute la rangée du haut, il croque plus rien", attrs: ['adulte','chauve'] },
-  { id: 'soeur-naomi', nom: "La grande sœur de Naomi 🎼", note: "tenait les pages de la partition avec Naomi", attrs: ['lunettes'] },
-  { id: 'mamie-tristan', nom: "La mamie de Tristan ⏱️", note: "chronométrait le plan au téléphone avec Tristan", attrs: ['adulte','lunettes'] },
-  { id: 'papy-lawisse', nom: "Le papy de Lawisse 🚶", note: "sa grande passion : rentrer chez lui", attrs: ['adulte','chauve','siffleur'] },
-  { id: 'tante-elais', nom: "La tante d'Elaïs ✂️", note: "tenait le shampoing et le machin à cheveux au salon", attrs: ['adulte','lunettes'] },
-  { id: 'frere-camille', nom: "Le grand frère de Camille 🎧", note: "était le banc sur lequel Camille était assise", attrs: [] },
-  { id: 'voisine-magir', nom: "La voisine de Magir 🧹", note: "sort ses poubelles et ses opinions à toute heure", attrs: ['adulte','chauve','lunettes'] },
-  { id: 'boulanger', nom: "Le boulanger 🥐", note: "rangeait ses croissants devant le match", attrs: ['adulte','chauve','siffleur'] },
-  { id: 'facteur', nom: "Le facteur 🚲", note: "en retard sur sa tournée, il pédalait à 22h", attrs: ['adulte','lunettes','siffleur'] },
-  { id: 'cousin-sinclair', nom: "Le cousin de Saint-Pierre 🎯", note: "raconte qu'il était pas là, ce qui est sa phrase habituelle", attrs: [] }
+
+// Les suspects : tirés tels quels du tableau (rien n'est écrit ici à la main).
+const CASE_SUSPECTS = TABLEAU_SUSPECTS.map(s => ({
+  id: s.id, n: s.n, court: s.nom, relation: s.relation,
+  nom: s.nom + (s.relation ? ' (' + s.relation + ')' : ''),
+  note: s.desc, lieu: s.lieu, traits: s.traits, coupable: !!s.coupable
+}));
+const CASE_COUPABLE = (CASE_SUSPECTS.find(s => s.coupable) || {}).id;
+
+// LES INDICES, dans l'ordre où on peut les trouver. trait = la colonne du tableau ; lieu = la zone où il se cache.
+// quete = la mini-quête de cet indice : PROVISOIRE (« provisoire: true » = un simple clic donne l'indice). Quand une vraie
+// mini-quête sera faite, remplacer par `type: 'nom-du-minijeu'` et appeler trouverIndice(trait) quand elle est gagnée.
+// Les traits qui ne sont PAS dans cette liste restent cachés : ce sont eux qui départagent les derniers suspects à la fin.
+const CASE_INDICES = [
+  { trait: 'cheveux_clairs', lieu: 'tenebres',
+    quete: { provisoire: true, nom: "Interroger l'ombre", desc: "Dans les Ténèbres, on voit mal mais tout se sait. Quelqu'un a croisé une silhouette." },
+    trouvaille: "Une voix sort de l'ombre : « J'ai vu passer une silhouette, cette nuit-là. Dans le noir, aucune mèche claire. Rien de blond, rien de blanc. Que du foncé. »" },
+  { trait: 'grand', lieu: 'ecole',
+    quete: { provisoire: true, nom: "Le tableau de la salle B13", desc: "Un tableau noir, de la craie, et quelqu'un qui n'a pas pu tout effacer." },
+    trouvaille: "Au fond de la salle B13, le HAUT du tableau n'a jamais été effacé : celui qui a nettoyé n'arrivait pas à l'atteindre. Il a dû monter sur une chaise. Pas très grand, donc." },
+  { trait: 'sportif', lieu: 'ecole',
+    quete: { provisoire: true, nom: "La piste du couloir", desc: "Des traces de pas dans le couloir du gymnase. Elles racontent une fuite." },
+    trouvaille: "Dans le couloir du gymnase, des traces de pas... en chaussons. Elles s'arrêtent au bout de dix mètres, à bout de souffle, devant la machine à café. Un coureur de fond, ça ? Non. Pas sportif." },
+  { trait: 'adulte', lieu: 'amis',
+    quete: { provisoire: true, nom: "Sous les coussins du canapé", desc: "Dans le salon des amis, on retrouve toujours des choses qu'on ne cherchait pas." },
+    trouvaille: "Sous un coussin du canapé : un reçu de garage, avec une vraie signature d'adulte, au stylo plume, et le tampon de l'école en prime. Pas un gamin, pas un ado : un adulte." },
+  { trait: 'cheveux_longs', lieu: 'famille',
+    quete: { provisoire: true, nom: "L'album du repas de famille", desc: "Les photos de famille montrent toujours ce qu'on voulait cacher." },
+    trouvaille: "Dans l'album du repas de famille : une photo floue de 22h11, une silhouette de dos. Pas de queue-de-cheval, pas de chignon, rien qui dépasse. Les cheveux courts, donc : ni longs, ni attachés." },
+  { trait: 'barbe', lieu: 'famille',
+    quete: { provisoire: true, nom: "Le tiroir du fond", desc: "Dans toute cuisine de famille, il y a un tiroir où personne ne regarde jamais." },
+    trouvaille: "Au fond du tiroir à couverts : une miette de cookie, avec un poil de barbe collé dessus. Dégoûtant, mais précieux. Le voleur porte la barbe (ou au moins la moustache)." }
 ];
+
+// ---- Les témoignages des potes : leur version de la soirée, versée au dossier quand ils sont réconciliés. ----
+// AUCUN indice là-dedans (ni sur le coupable, ni pour blanchir quelqu'un). Quatre d'entre eux (Noah, Magir, M.M., Lawisse) parlent de la Zone des Ténèbres.
 const CASE_TEMOIGNAGES = {
   lawisse: {
-    court: "Le local était fermé à clé et RIEN n'a été cassé : le voleur avait une clé. Pas la sienne.",
-    piece: "Le plan du local (illisible, donc fiable)",
+    court: "Un registre complet, colonne par colonne, qui s'arrête pile à 22h12. Aucun indice.",
+    piece: "Le registre du Vendredi 13 (très complet, sauf le moment qui compte)",
     lines: [
       "« Le Vendredi 13 ? Je m'en souviens parfaitement. Dossier ouvert. »",
-      "« La boîte était au local à provisions. Il me fallait la clé. Le concierge en a une pour chaque porte, donc j'ai... emprunté la mienne. À lui. Sans lui dire. C'est de la logistique. »",
-      "« À 22h12, on va la chercher : local vide. Et voilà le détail qui compte : la porte n'a pas été forcée. Le voleur est entré AVEC une clé. »",
-      "« Ce n'était pas la mienne : je l'avais rendue avant 22h, je tiens un registre. Je vous laisse faire le calcul. Moi je l'ai fait. Deux fois. »",
-      "« Et Coco ? Coco cherchait la boîte avec nous, sous les yeux de tout le monde. Le dossier pointe le mauvais mouton. »",
-      "📎 Pièce n°1 versée au dossier : le plan du local (illisible, donc fiable)."
+      "« 22h05 : la boîte au local à provisions. Rangement, étiquetage, logistique. Tout est dans mon registre. »",
+      "« 22h12 : on va la chercher. Local vide. Et là, mon registre s'arrête. Je n'ai rien vu, rien noté. Un indice ? Pas dans mes colonnes. »",
+      "« Par contre, je connais un endroit où tout se sait : la Zone des Ténèbres. Elle s'ouvre quand Noah, Magir, M.M. et moi sommes de nouveau réconciliés. Je l'ai mis dans le planning. »",
+      "📎 Version de Lawisse versée au dossier. Aucun indice dedans : c'est lui qui l'a dit."
     ]
   },
   mm: {
-    court: "Il a veillé. Enfin, regardé. Enfin, beaucoup applaudi. Et le facteur, lui, pédalait à 22h : trop épuisé pour voler quoi que ce soit.",
-    piece: "Un dessin du cookie (avec des lunettes)",
-    blanchit: ['facteur'],
+    court: "Il a veillé. Enfin, regardé. Enfin, beaucoup applaudi. Aucun indice.",
+    piece: "Un dessin du cookie (très ressemblant, c'est le seul de la soirée)",
     lines: [
       "« On m'avait dit : M.M., tu veilles sur la fête. Alors j'ai veillé. Enfin, j'ai regardé. Enfin, j'ai beaucoup applaudi. »",
       "« À un moment j'ai vu un mouvement près du mur du sud. J'ai dit : halte ! Il y avait personne. J'ai dit : parfait, tout va bien. »",
-      "« Ah, et le facteur ? Je l'ai vu à 22h, il pédalait comme un dangereux, en retard sur sa tournée. Il avait l'air trop épuisé pour voler quoi que ce soit. Le voilà blanchi. »",
-      "« Ce soir-là, le cookie existait. Après, il existait plus. Voilà mon témoignage complet. Je signe où ? »",
-      "📎 Pièce n°2 versée au dossier : un dessin du cookie (il y porte des lunettes). SUSPECT BLANCHI : le facteur."
+      "« Ce soir-là, le cookie existait. Après, il existait plus. Voilà mon témoignage complet. Aucun indice, je signe où ? »",
+      "« Paraît que la Zone des Ténèbres s'ouvre avec Noah, Magir, Lawisse ET moi. Je suis un initié. Ça veut dire que je suis important, non ? »",
+      "📎 Version de M.M. versée au dossier : un dessin du cookie. Aucun indice."
     ]
   },
   callipyge: {
-    court: "Le coureur à la boîte de 22h05, c'était Lawisse qui allait la cacher. Et le prof d'EPS l'a chronométrée au stade toute la soirée.",
+    court: "À l'entraînement, comme tous les vendredis. Elle a dépassé Lawisse et sa boîte, puis elle a regardé devant elle. Aucun indice.",
     piece: "Une miette, au pied de la piste",
-    blanchit: ['prof-eps'],
     lines: [
       "« Moi j'étais à l'entraînement, ce soir-là. Tour du quartier, comme tous les vendredis. »",
-      "« Et là, je dépasse quelqu'un qui court avec une boîte. Vite. Très vite. Je l'ai revu en repassant : c'était Lawisse, qui allait cacher la boîte. Un coureur de plus innocent que lui, tu meurs. »",
-      "« Et le prof d'EPS ? Au stade avec moi, toute la soirée. C'est lui qui tient le chrono, pas le chrono qui le tient. Il est hors de cause. »",
-      "« La course m'a appris une chose : les souvenirs courent plus vite que nous. Mais le coureur de la boîte, lui, c'est réglé. »",
-      "📎 Pièce n°3 versée au dossier : une miette au pied de la piste (analysée : cookie, sans doute). SUSPECT BLANCHI : le prof d'EPS."
+      "« Je dépasse quelqu'un qui court avec une boîte. Vite. Très vite. C'était Lawisse, qui allait la cacher. Un coureur plus innocent que lui, tu meurs. »",
+      "« Après, j'ai pas regardé derrière moi. Quand on court, on regarde devant. C'est la règle. Donc zéro indice de mon côté, désolée. »",
+      "« La course m'a appris une chose : les souvenirs courent plus vite que nous. »",
+      "📎 Version de Callipyge versée au dossier : une miette au pied de la piste. Aucun indice."
     ]
   },
   berline: {
-    court: "Le cookie était sa pièce maîtresse. Son papa ? Au fournil du restaurant familial, avec douze serveurs pour témoins.",
+    court: "Le cookie était sa pièce maîtresse : recette, papier doré, boîte. Aucun indice, du beurre partout.",
     piece: "La recette secrète, annotée top secret",
-    blanchit: ['papa-berline'],
     lines: [
       "« Le Cookie Sacré, c'était MON cookie. Enfin, notre cookie. Enfin, la pièce maîtresse de la Grande Surprise, cuisinée par mes soins. »",
       "« J'avais tout prévu : la recette, le papier doré, la boîte, la musique, les miettes réglementaires. »",
-      "« Et puisqu'on me demande : mon père, ce soir-là, était au fournil du restaurant. Toute la soirée. Avec douze serveurs pour témoins. Il fait le meilleur pain de la ville, pas le meilleur vol. »",
       "« Ce soir-là j'ai perdu deux choses : la Grande Surprise, et la blague que je voulais faire après. La blague, je l'ai refaite. Le cookie, lui... »",
-      "📎 Pièce n°4 versée au dossier : la recette secrète (ingrédient principal : du beurre, et de l'amour). SUSPECT BLANCHI : le papa de Perline."
+      "« Un indice ? Moi ? Non. Les seules traces que j'ai laissées, c'est du beurre. »",
+      "📎 Version de Perline versée au dossier : la recette secrète (ingrédient principal : du beurre, et de l'amour). Aucun indice."
     ]
   },
   elais: {
-    court: "Soirée franges au salon : le cookie n'est jamais entré en scène. Sa tante tenait le shampoing, à deux mètres d'elle.",
+    court: "Soirée franges au salon : le cookie n'est jamais entré en scène. Aucun indice, mais une frange parfaite.",
     piece: "Une frange, coupée trop net",
-    blanchit: ['tante-elais'],
     lines: [
       "« Ce soir-là : salon de coiffure, soirée franges. J'avais les mains dedans, littéralement. »",
       "« Le cookie devait arriver à 22h13. L'ambiance était prête. Le public était coiffé. Tout était prêt, tu vois l'image ? »",
-      "« Et ma tante ? Elle me tenait le shampoing et le machin à cheveux. Elle était sur place, à deux mètres de moi, toute la soirée. On ne tient pas un shampoing ET un vol de cookie en même temps. »",
-      "« Déclaration officielle du salon : nous sommes innocents, et la frange était parfaite. »",
-      "📎 Pièce n°5 versée au dossier : une frange coupée net. SUSPECT BLANCHI : la tante d'Elaïs."
+      "« Déclaration officielle du salon : nous sommes innocents, nous n'avons aucun indice, et la frange était parfaite. »",
+      "📎 Version d'Elaïs versée au dossier : une frange coupée net. Aucun indice."
     ]
   },
   camille: {
-    court: "L'ombre qui longeait le mur du sud marchait droit, très calme... et sa tête a BRILLÉ sous la lune. Chauve, donc.",
-    piece: "Une photo floue, prise de trop près (la lune, elle, était nette)",
-    clue: ['chauve'],
+    court: "Assise sur le banc (enfin, sur quelqu'un). Vue imprenable sur le mur du sud, regard ailleurs. Aucun indice.",
+    piece: "Une photo floue, prise de beaucoup trop près",
     lines: [
       "« Ce soir-là, je n'ai touché personne. Enfin, presque personne. Enfin personne de mal, et personne de cookie. »",
       "« J'étais assise sur le banc. Enfin, sur quelqu'un qui était sur le banc. Vue imprenable sur le mur du sud. »",
-      "« Et là, une ombre longe le mur, très droit, très calme. Et quand la lune est revenue de derrière son nuage... sa tête a BRILLÉ. Pas un reflet de cheveux : un crâne. Un vrai crâne de chauve. »",
-      "« Nous, on a des cheveux plein la tête, tu peux vérifier. Le voleur, lui, pas un. Retiens ça : CHAUVE. »",
-      "📎 Pièce n°6 versée au dossier : une photo floue (mais la lune était nette). INDICE VERROUILLÉ : le coupable est chauve."
+      "« ...Et j'avoue que je regardais pas le mur. Un indice ? Aucun. Un souvenir ? Un très bon. Mais pas pour le dossier. »",
+      "📎 Version de Camille versée au dossier : une photo floue (c'est surtout un selfie). Aucun indice."
     ]
   },
   emma: {
-    court: "Elle lisait. Elle a consigné le silence soudain. Et la documentaliste rangeait les retours du CDI jusqu'à la fermeture.",
+    court: "Elle lisait. Elle a consigné le silence soudain. Aucun indice, aucun alibi, le témoignage le plus honnête du dossier.",
     piece: "Un marque-page, glissé à la page 13",
-    blanchit: ['documentaliste'],
     lines: [
       "« Je lisais. »",
       "« ...Non mais je vois ta tête. Je lisais VRAIMENT. À 22h, tout le monde crie, et moi je lis. C'est mon rythme. »",
-      "« Et la documentaliste ? Elle rangeait les retours du CDI jusqu'à 22h30, la fermeture, jamais une minute de plus. Je l'ai vue, j'ai consigné. Elle est rentrée direct chez elle après. »",
       "« J'ai relevé les yeux UNE fois, parce que le silence devenait soudain. Rien vu, rien entendu, aucun alibi. C'est le témoignage le plus honnête que tu auras aujourd'hui. »",
-      "📎 Pièce n°7 versée au dossier : un marque-page, glissé exactement à la page 13. SUSPECT BLANCHI : la documentaliste."
+      "📎 Version d'Emma versée au dossier : un marque-page, glissé exactement à la page 13. Aucun indice."
     ]
   },
   lilie: {
-    court: "Le papier doré ne brillait plus. Et la maman de Perline a passé deux heures au téléphone sur la recette du glaçage.",
+    court: "Le papier doré ne brillait plus nulle part. Des avis sur tout le monde, des indices sur personne.",
     piece: "Un bout de papier doré, près de l'école",
-    blanchit: ['maman-berline'],
     lines: [
       "« Le cookie était MAGNIFIQUE. Papier doré, boîte coordonnée, tu vois le niveau de la soirée ? Tout brillait. »",
       "« 22h13 : tout le monde crie. Le papier doré ne brillait plus nulle part. J'ai dit : catastrophe. Personne ne m'a entendue : tout le monde criait. »",
-      "« La maman de Perline ? Deux heures au téléphone, sur la recette du glaçage. On ne discute pas deux heures de beurre avec un voleur de cookie. Elle est hors de cause. »",
-      "« J'ai des soupçons ? J'ai des intuitions. Mon intuition dit : regarde du côté des adultes de l'école. Les intuitions, ça s'explique pas. »",
-      "📎 Pièce n°8 versée au dossier : un bout de papier doré, retrouvé près de l'école. SUSPECT BLANCHI : la maman de Perline."
+      "« Des soupçons ? Aucun. Des indices ? Encore moins. Par contre, j'ai des avis sur tout le monde. Mais c'est pas recevable. »",
+      "📎 Version de Lilie versée au dossier : un bout de papier doré. Aucun indice."
     ]
   },
   noe: {
-    court: "Le cookie était bon. Le Barça a gagné. Et le boulanger rangeait ses croissants devant le match.",
+    court: "« Le cookie était bon. » C'est tout. C'est tout le témoignage. Aucun indice.",
     piece: "Un silence, consigné par écrit",
-    blanchit: ['boulanger'],
     lines: [
       "« ... »",
       "« Le cookie était bon. »",
-      "« ...Le Barça jouait ce soir-là. On a gagné. Et le boulanger ? Devant sa vitrine, à ranger ses croissants en regardant le match. On l'a vu passer. Voilà. »",
+      "« ...Le Barça jouait ce soir-là. On a gagné. Voilà. »",
+      "« La Zone des Ténèbres, c'est nous quatre : Noah, M.M., Lawisse, moi. Je dis rien. Mais je suis là. »",
       "« C'est mon témoignage entier. Bon. Disparu. Comme le cookie. »",
-      "📎 Pièce n°9 versée au dossier : un silence entier, consigné par écrit. SUSPECT BLANCHI : le boulanger."
+      "📎 Version de Magir versée au dossier : un silence entier, consigné par écrit. Aucun indice."
     ]
   },
   tristan: {
-    court: "Le cookie devait entrer à 22h13, sur le morceau de Naomi. À 22h12, le local était vide. Et sa mamie tenait le chrono du plan au téléphone.",
+    court: "Un plan A, B, C, D, E, F, G... et aucun plan pour un voleur. Aucun indice.",
     piece: "Le planning de la soirée, annoté jusqu'au plan G",
-    blanchit: ['mamie-tristan'],
     lines: [
       "« Il y avait un PLAN ! Le cookie entrait en scène à 22h13, sur le morceau de Naomi. Timing béton. J'avais le plan A, le plan B, le plan C, et le plan du plan ! »",
       "« À 22h12, Lawisse devait rapporter la boîte. Résultat : le local est vide. Un plan sans cookie, ça fait juste des gens qui regardent leur montre. »",
-      "« Et ma mamie ? Au téléphone avec moi, du plan A au plan E. Elle chronométrait la soirée AVEC moi. Elle a même dit « respire, mon grand ». Vous voyez une complice dire ça ? Moi non plus. »",
-      "« Ce soir-là j'ai appris une chose : le vrai chaos, il se planifie pas. »",
-      "📎 Pièce n°10 versée au dossier : le planning annoté jusqu'au plan G. SUSPECT BLANCHI : la mamie de Tristan."
+      "« Un indice ? Mon plan en avait quarante-deux. Aucun sur le voleur : on n'avait pas prévu le voleur. »",
+      "« Et l'école ? Les profs m'ont dit qu'ils n'avaient pas besoin de moi pour rouvrir. J'ai pris ça pour un compliment. »",
+      "📎 Version de Tristan versée au dossier : le planning annoté jusqu'au plan G. Aucun indice."
     ]
   },
   noah: {
-    court: "Une bouchée s'est fait entendre pendant MA pause, entre les pistes 12 et 14. Son papa, lui, ne croque plus rien : couronnes.",
-    piece: "L'enregistrement, avec la bouchée audible",
-    blanchit: ['papa-noah'],
+    court: "Il a tout enregistré, rien identifié : le son d'une bouchée ne dit pas QUI a mordu. Aucun indice.",
+    piece: "L'enregistrement de la soirée (avec une bouchée audible)",
     lines: [
       "« L'enceinte jouait. Un morceau grave, mystérieux, parfait pour l'entrée d'un cookie. L'ambiance était ÉNORME. »",
       "« Entre deux morceaux, j'ai mis une pause. C'est pendant MA pause qu'une bouchée s'est fait entendre. Une bouchée, croquée en plein dans mon set ! »",
-      "« Mon père ? Il croque plus rien, il a des couronnes sur toute la rangée du haut. Le dentiste a signé un certificat. Enfin, il a dit « c'est des couronnes ». Voilà : blanchi. »",
-      "« J'ai réécouté la soirée cent fois. La bouchée est là, entre les pistes 12 et 14. Le crime est musical, et il a un rythme. »",
-      "📎 Pièce n°11 versée au dossier : l'enregistrement de la soirée. SUSPECT BLANCHI : le papa de Noah."
+      "« Mais attention : une bouchée, ça ne dit pas QUI a mordu. J'ai l'oreille absolue, pas la mémoire des visages. Zéro indice sur le coupable. »",
+      "« Par contre, la Zone des Ténèbres, je la connais : mes sons y résonnent. Elle s'ouvre quand Magir, M.M., Lawisse et moi sommes réconciliés. C'est qui, les initiés ? Nous. »",
+      "📎 Version de Noah versée au dossier : l'enregistrement de la soirée. Aucun indice."
     ]
   },
   naomi: {
-    court: "Un cookie ne disparaît pas, il se fait manger. La morsure venait de derrière le mur, pendant son morceau. Sa grande sœur tenait la partition.",
+    court: "Elle a joué le moment exact et écouté le silence. Écouter une bouchée ne dit pas qui mord. Aucun indice.",
     piece: "Une note grave : le moment exact de la morsure",
-    blanchit: ['soeur-naomi'],
     lines: [
       "« Un cookie ne disparaît pas. Il se fait manger. C'est la seule loi. »",
-      "« Ce soir-là, j'ai joué le moment exact. Et pendant le grand silence, quelque chose a mordu. Une bouchée, derrière le mur. Le son d'une bouchée, ça s'entend, si tu écoutes vraiment. »",
-      "« Ma grande sœur ? Elle tenait les pages de ma partition. On ne tourne pas les pages d'une sonate ET on vole pas un cookie en même temps. Personne ne sait faire les deux. »",
-      "« Tout le monde criait. Personne n'écoutait. Moi, j'ai écouté. C'est tout ce que je dirai. »",
-      "📎 Pièce n°12 versée au dossier : une note grave, consignée « le moment exact de la morsure ». SUSPECT BLANCHI : la grande sœur de Naomi."
+      "« Ce soir-là, j'ai joué le moment exact. Et pendant le grand silence, quelque chose a mordu. Le son d'une bouchée, ça s'entend, si tu écoutes vraiment. »",
+      "« Mais écouter une bouchée, ça ne dit pas qui mord. Tout le monde criait. Personne n'écoutait. Moi, j'ai écouté. Et je n'ai aucun indice. »",
+      "📎 Version de Naomi versée au dossier : une note grave, consignée « le moment exact de la morsure ». Aucun indice."
     ]
   },
   sinclair: {
-    court: "Une silhouette portait la boîte comme quelqu'un qui RANGE. Le surveillant, lui, tenait la grille, à l'autre bout de la cour.",
+    court: "Il voit tout de partout, donc il n'a rien vu en détail. Aucun indice, mais un grand sourire.",
     piece: "Un ticket de bus, jamais utilisé",
-    blanchit: ['surveillant'],
     lines: [
       "« Officiellement, j'étais pas là. Officieusement, je vois tout de partout, tu me connais. Donc ma présence compte double. »",
-      "« Ce soir-là, j'ai vu une silhouette près du local à provisions. Elle portait la boîte, mais pas comme quelqu'un qui cache : comme quelqu'un qui RANGE. Ça m'a glacé. »",
-      "« Le surveillant ? À la grille du parking, tout le soir, à l'autre bout de la cour. Je l'ai vu de partout, c'est mon truc. Et il est rentré à 22h30, je l'ai vu de partout une deuxième fois. »",
-      "« J'ai glissé l'info à la CPE, mais son enquête a foiré à la cafétéria. Les grandes personnes, hein. »",
-      "📎 Pièce n°13 versée au dossier : un ticket de bus, jamais utilisé. SUSPECT BLANCHI : le surveillant."
+      "« Ce soir-là, j'ai vu des tas de choses. Aucune qui serve. J'ai la vue d'ensemble, pas le détail. C'est la rançon du talent. »",
+      "« Un indice ? Je les garde pour moi. Ou plutôt : j'en ai pas. Mais je souris, ça donne l'impression. »",
+      "📎 Version de Saint-Pierre versée au dossier : un ticket de bus, jamais utilisé. Aucun indice."
     ]
   },
   maeva: {
-    court: "Le match, la victoire, et un concierge qui souriait : il avait suivi le match depuis sa loge et parié un croissant.",
+    court: "Elle avait un match. Elle l'a gagné. Pour l'enquête : démerde-toi avec ça. Aucun indice.",
     piece: "Le score du match, authentifié",
-    blanchit: ['concierge'],
     lines: [
       "« Ce soir-là, j'avais un match. On a gagné. Voilà ma soirée. »",
-      "« En rentrant, j'ai croisé le concierge. Il souriait. Le concierge, ça sourit jamais. Alors j'ai demandé. Il avait suivi le match depuis sa loge, il avait parié un croissant. Il était devant SA loge, toute la soirée. »",
-      "« Donc le sourire, c'était le score. Un alibi de championnat, c'est un alibi. Le voilà blanchi. »",
-      "« Mon témoignage : le match, la victoire, le sourire expliqué. Enquête avec ça. »",
-      "📎 Pièce n°14 versée au dossier : le score du match, authentifié. SUSPECT BLANCHI : le concierge."
-    ]
-  }
-};
-// Recoupements de l'équipe d'enquête : une fois la bande au complet,
-// retourner voir ces quatre-là (E pour leur parler). Chaque recoupement
-// VERROUILLE un indice dans le dossier (et parfois blanchit un suspect).
-const CASE_RECROISES = {
-  noah: {
-    key: "INDICE : le coupable est un adulte",
-    clue: ['adulte'],
-    lines: [
-      "« Tu m'as demandé de réécouter la soirée. J'ai fait mieux : j'ai isolé la bouchée. Piste 13. Elle est LÀ. »",
-      "« Analyse du set : la bouchée arrive pendant MA pause, et elle vient de dehors. Derrière le mur du sud. Le croqueur n'était pas dans la fête. »",
-      "« Et le rythme... lent. Régulier. Tranquille. Un gamin qui croque en cachette, ça panique. Ça, c'était un adulte qui prend son temps. »",
-      "« Verrouille ça dans le dossier : le coupable est un ADULTE. Pas un gamin, pas une grande sœur, pas un cousin de 14 ans. Un adulte. »",
-      "📎 Recoupement versé au dossier. INDICE VERROUILLÉ : le coupable est un adulte."
-    ]
-  },
-  mm: {
-    key: "INDICE : le coupable porte des lunettes (+ la CPE est blanchie)",
-    clue: ['lunettes'],
-    blanchit: ['cpe'],
-    lines: [
-      "« On m'a dit : M.M., recoupe. J'ai recoupé. Enfin, j'ai réfléchi. Enfin, j'ai dessiné. »",
-      "« Camille a vu une ombre longer le mur du sud, très droit, angle parfait. Moi, j'avais dessiné le cookie avec des lunettes. Je pensais que c'était un style. C'était un signe. »",
-      "« Et l'angle parfait : quand la lune a brillé, ce sont les VERRES qui ont réfléchi. Des lunettes. Verrouille ça. »",
-      "« La CPE, par contre : son enquête s'est arrêtée à la cafétéria, un malaise, une chaise défaillante. Elle cherchait du mauvais côté. Elle est innocente, la pauvre. Elle grignotait juste. 📋 »",
-      "📎 Recoupement versé au dossier. INDICE VERROUILLÉ : le coupable porte des lunettes. SUSPECT BLANCHI : la CPE."
-    ]
-  },
-  lawisse: {
-    key: "INDICE : le coupable avait une clé de l'école",
-    clue: ['acces'],
-    lines: [
-      "« Dossier. La clé. J'ai repris toute la logistique de A à Z. Comme d'habitude. »",
-      "« Ma clé empruntée n'a jamais ouvert ce local : aucune trace, aucune effraction, et le concierge jure — en silence, mais il jure — que sa clé n'a pas quitté le trousseau. »",
-      "« J'ai interrogé le concierge. Enfin, je l'ai écouté faire silence d'une façon très éloquente. Sa conclusion muette : la clé qui a ouvert le local, c'était une clé de PROF. Une clé de l'école. »",
-      "« Donc : quelqu'un qui a un accès officiel à l'école un vendredi soir. Verrouille ça, et regarde qui reste dans la liste. Tu verras, ça réduit. »",
-      "📎 Recoupement versé au dossier. INDICE VERROUILLÉ : le coupable avait une clé de l'école."
-    ]
-  },
-  noe: {  // id du perso Magir = 'noe' (l'ancienne clé 'magir' ne correspondait à personne : le recoupement ne se déclenchait jamais)
-    key: "INDICE : le coupable siffle en rentrant chez lui",
-    clue: ['siffleur'],
-    lines: [
-      "« ... »",
-      "« J'ai comparé les silences. Le silence de la bouchée. Et le silence d'après, quand tout le monde cherchait. »",
-      "« Le silence de la bouchée était... paisible. Un gamin qui croque en cachette, ça fait un silence nerveux. Ça, c'était un adulte tranquille. »",
-      "« Dans le silence d'après, quelqu'un sifflait au loin, tranquille, comme on siffle en rentrant chez soi. Les gamins, ça siffle pas en rentrant chez eux. Les adultes, si. Verrouille : un siffleur. ... Voilà. J'ai dit des choses. »",
-      "📎 Recoupement versé au dossier. INDICE VERROUILLÉ : le coupable siffle en rentrant chez lui."
+      "« En rentrant, j'ai croisé personne. Un témoin de moins, un panier de plus. »",
+      "« Mon témoignage : le match, la victoire. Pour l'enquête, tu te démerdes avec ça. Aucun indice, mais une belle victoire. »",
+      "📎 Version de Maëva versée au dossier : le score du match, authentifié. Aucun indice."
     ]
   }
 };

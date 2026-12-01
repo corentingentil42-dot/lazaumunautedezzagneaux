@@ -19,6 +19,17 @@ function nearestLockedZone() {
   }
   return best;
 }
+// La zone ouverte la plus proche où il reste un indice à trouver (null s'il n'y en a pas).
+function nearestLieuAFouiller() {
+  let best = null, bd = Infinity;
+  for (const l of lieux) {
+    if (!lieuOuvert(l) || lieuIndicesRestants(l) === 0) continue;
+    const dx = l.x + l.w / 2 - (player.x + player.w / 2), dy = l.y + l.h / 2 - (player.y + player.h / 2);
+    const d = Math.hypot(dx, dy);
+    if (d < bd) { bd = d; best = { l, dx, dy, d }; }
+  }
+  return best;
+}
 function todoLines() {
   const L = [];
   if (!state.persosDebloques.includes('coco')) { L.push('Gagner la course d\'entraînement de Coco'); return L; }
@@ -28,9 +39,13 @@ function todoLines() {
     L.push(`Recruter la bande : ${got}/${total}`);
     const n = nearestLockedZone();
     if (n) L.push(`Le plus proche : ${n.z.surnom} (${n.z.zone}), ${compassWord(n.dx, n.dy)}, à ~${Math.round(n.d / 10)} m`);
-  } else if (recropsDone.size < 4) {
-    const noms = ['noah', 'mm', 'lawisse', 'noe'].filter(id => !recropsDone.has(id)).map(id => PERSONNAGES.find(p => p.id === id).surnom);
-    L.push(`Recouper les indices (${recropsDone.size}/4) : va voir ${noms.join(', ')}`);
+    const f = nearestLieuAFouiller();
+    if (f) L.push(`🔎 Zone ouverte : ${f.l.nom}, ${compassWord(f.dx, f.dy)} (E devant l'entrée)`);
+  } else if (!caseTousIndices()) {
+    const trouves = CASE_INDICES.filter(i => indiceTrouve(i.trait)).length;
+    L.push(`Trouver les indices dans les zones : ${trouves}/${CASE_INDICES.length}`);
+    const f = nearestLieuAFouiller();
+    if (f) L.push(`🔎 ${f.l.nom}, ${compassWord(f.dx, f.dy)} (E devant l'entrée)`);
   } else if (!state.feuAllume) {
     L.push('Allumer le Grand Feu 🔥 au centre du hub');
   } else {

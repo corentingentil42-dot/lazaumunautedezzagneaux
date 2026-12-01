@@ -69,6 +69,9 @@
   #zoneOverlay .zoneTheme { font-size: 12px; margin-bottom: 8px; }
   #zoneOverlay .zoneDesc { font-size: 13px; line-height: 1.4; margin-bottom: 10px; }
   #zoneOverlay button { padding: 9px 22px; font-size: 14px; flex: none; }
+  /* Fiche qui défile (zone d'enquête avec plusieurs quêtes) : « Fermer » reste collé en bas de l'écran, toujours touchable */
+  #zoneOverlay .zoneActions { position: sticky; bottom: 0; width: 100%; justify-content: center; padding: 8px 0 2px; background: linear-gradient(to top, rgba(10,15,20,0.98) 78%, rgba(10,15,20,0)); z-index: 2; }
+  #zoneOverlay .zoneQuests { margin-bottom: 8px; }
   #casePaper { max-height: calc(94 * var(--vh, 1vh)); padding: 10px 16px; }
   #casePaper h3 { font-size: 16px; padding-right: 40px; }
   #casePaper .caseIntro, #casePaper .caseItem { font-size: 12px; }

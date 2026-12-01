@@ -60,6 +60,24 @@ function drawBigMap() {
       g.fillText('✓', zp.x + 12, zp.y - 11);
     }
   }
+  // Les zones d'enquête : carré doré si ouverte (un « ! » s'il reste un indice à y trouver), grisé + cadenas si fermée
+  for (const l of lieux) {
+    const lp = w2m(l.x + l.w/2, l.y + l.h/2), ouvert = lieuOuvert(l);
+    g.strokeStyle = 'rgba(211,181,127,0.45)'; g.lineWidth = 3; g.setLineDash([6, 6]);
+    g.beginPath(); g.moveTo(hubPos.x, hubPos.y); g.lineTo(lp.x, lp.y); g.stroke(); g.setLineDash([]);
+    g.fillStyle = ouvert ? l.lueur : '#4a5360';
+    g.fillRect(lp.x - 15, lp.y - 15, 30, 30);
+    g.strokeStyle = '#1a120c'; g.lineWidth = 2; g.strokeRect(lp.x - 15, lp.y - 15, 30, 30);
+    g.font = '15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#000'; g.fillText(ouvert ? l.emoji : '🔒', lp.x, lp.y + 1);
+    g.font = 'bold 10px sans-serif'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 2;
+    g.strokeText(l.nom, lp.x, lp.y + 27); g.fillText(l.nom, lp.x, lp.y + 27);
+    if (ouvert && lieuIndicesRestants(l) > 0) {
+      g.fillStyle = '#ffd76b'; g.beginPath(); g.arc(lp.x + 14, lp.y - 14, 8, 0, Math.PI*2); g.fill();
+      g.strokeStyle = '#1a120c'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#1a120c'; g.font = 'bold 11px sans-serif'; g.fillText('!', lp.x + 14, lp.y - 13);
+    }
+  }
   const pp = w2m(player.x + player.w/2, player.y + player.h/2);
   g.fillStyle = '#7bc8ff';
   g.beginPath(); g.arc(pp.x, pp.y, 8, 0, Math.PI*2); g.fill();
@@ -94,6 +112,12 @@ function drawMiniMap() {
     g.fillStyle = done ? '#ffd76b' : '#5a6b7a';
     g.beginPath(); g.arc(zp.x, zp.y, 3.5, 0, Math.PI*2); g.fill();
     g.strokeStyle = '#1a120c'; g.lineWidth = 1; g.stroke();
+  }
+  for (const l of lieux) {   // zones d'enquête : petit carré (doré = ouverte, gris = fermée)
+    const lp = w2m(l.x + l.w/2, l.y + l.h/2);
+    g.fillStyle = lieuOuvert(l) ? l.lueur : '#4a5360';
+    g.fillRect(lp.x - 3.5, lp.y - 3.5, 7, 7);
+    g.strokeStyle = '#1a120c'; g.lineWidth = 1; g.strokeRect(lp.x - 3.5, lp.y - 3.5, 7, 7);
   }
   // v20.23 : les potes qui se baladent dans le hub apparaissent aussi sur la minicarte
   for (const w of wanderingNpcs) {

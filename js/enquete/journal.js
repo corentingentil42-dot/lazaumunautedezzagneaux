@@ -1,181 +1,127 @@
 /* ============================================================
-   js/enquete/journal.js — Dossier d'enquête (touche J) : calcul des suspects blanchis, révélation finale, affichage du journal.
+   js/enquete/journal.js — Dossier d'enquête (touche J) : indices trouvés, suspects restants, zones, témoignages. Calcul du « qui reste ? ».
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
-const recropsDone = new Set();
 let pendingTemoignage = null;
-let caseSolved = false;
-// La Révélation finale : quand les 4 recoupements sont versés, le pool des
-// suspects ne contient plus qu'un nom. Le dossier se referme dessus.
-const CASE_FINALE = [
-  "« Dossier : LE VENDREDI 13. Quinze versions recueillies. Quatre recoupements décisifs. La bande au complet autour de la table. Il est temps de refermer l'affaire. »",
-  "« Dès le début, une certitude : PERSONNE de la bande. À 22h12, quand le local a été trouvé vide, vous étiez TOUS devant la porte, à douze paires d'yeux les uns sur les autres. Le coupable n'était pas dans la fête : il était déjà rentré chez lui. »",
-  "« 22h05. Lawisse cache la boîte au local, avec la clé empruntée. 22h09. Un adulte qui range ses affaires dans l'école trouve la boîte. Un bien non étiqueté, déposé dans un local à provisions. Il fait ce qu'il faut : il confisque. »",
-  "« 22h11. Un passant le croise : lunettes, boîte sous le bras, sifflement tranquille. Direction : chez lui. 22h12 : le local est vide, le silence tombe sur la fête, et la bande accuse le seul qui avait déjà avoué un cookie dans sa vie : Coco. »",
-  "« 22h13. Naomi joue le morceau du moment exact. Derrière le mur du sud, pendant le grand silence musical, le voleur goûte sa confiscation : une bouchée, croquée, nette. Noah l'a enregistrée sans le savoir. »",
-  "« Et l'élimination a fait son œuvre. Un adulte. Chauve. Avec des lunettes. Muni d'une clé de l'école. Et qui siffle en rentrant chez lui. Dix-huit suspects, dix-sept noms rayés du dossier. »",
-  "« Le coupable, c'est le Prof de Maths. 📐 Le cookie, il l'a confisqué. Le règlement, il l'a appliqué. Et ensuite il l'a croqué derrière un mur, comme un gamin de 327 ans. »",
-  "« Et toi, Coco ? Innocenté. Le cookie que tu avais mangé, tu l'avais avoué depuis le début : c'était l'autre. Le cookie de secours. Le dossier te doit des excuses. La bande aussi. »",
-  "« Le Vendredi 13 n'a jamais été maudit. C'était juste un vendredi soir où un adulte avait faim. Et le sens du devoir. »",
-  "« AFFAIRE CLASSÉE. La Z'aumunauté est réunie, innocentée, et elle a six mois de retard sur sa Grande Surprise. Cette fois, planifiez mieux la garde du cookie. 🔎 »"
-];
-function maybeRevealFinal() {
-  if (caseSolved || recropsDone.size < 4) return;
-  openDialogue('Dossier — le Vendredi 13 🔎', CASE_FINALE, () => {
-    caseSolved = true; saveGame();
-    showToast('🗂️ AFFAIRE CLASSÉE ! Le coupable est désigné — et ce n\'est pas toi !');
-  });
-}
-// Interception de dialogue : une fois la bande au complet, parler à un
-// membre de l'équipe d'enquête (Noah, M.M., Lawisse, Magir) déclenche son
-// recoupement AVANT toute autre discussion. Retourne true si le
-// recoupement a été joué.
-function tryRecropIntercept(persoId, surnom) {
-  if (caseSolved) return false;
-  if (state.persosDebloques.length < PERSONNAGES.length) return false;
-  const r = CASE_RECROISES[persoId];
-  if (!r || recropsDone.has(persoId)) return false;
-  openDialogue(surnom, r.lines, () => {
-    recropsDone.add(persoId); saveGame();
-    showToast('📎 Recoupement de ' + surnom + ' versé au dossier (' + recropsDone.size + '/4 — J pour relire)');
-    maybeRevealFinal();
-  }, persoId);
+let pendingLieux = [];     // zones qui viennent de s'ouvrir : annoncées après le témoignage du pote (voir noyau.js)
+let caseSolved = false;    // réservé à la future scène d'accusation (pas encore jouable : reste toujours false pour l'instant)
+
+// ---- Le calcul des suspects (v20.35) ----
+// Un indice = un trait du coupable (colonne du tableau). Quand il est trouvé, il élimine tous les suspects dont la valeur pour ce trait
+// est SÛRE et différente de celle du coupable. Un « Pas sûr » (null) n'élimine personne : le suspect reste « à confirmer ».
+function caseCoupable() { return CASE_SUSPECTS.find(s => s.coupable); }
+function indiceDef(trait) { return CASE_INDICES.find(i => i.trait === trait); }
+function indiceTrouve(trait) { return state.indices.includes(trait); }
+// Enregistre un indice trouvé (une seule fois). Renvoie true si c'est un nouvel indice.
+function trouverIndice(trait) {
+  if (!indiceDef(trait) || indiceTrouve(trait)) return false;
+  state.indices.push(trait);
+  saveGame();
   return true;
 }
-// ---- Le calcul des suspects ----
-// Indices verrouillés sur le coupable : dérivés des témoignages versés
-// (champ clue) et des recoupements faits.
-function caseClues() {
-  const clues = new Set();
-  for (const p of PERSONNAGES) {
-    const t = CASE_TEMOIGNAGES[p.id];
-    if (t && t.clue && state.persosDebloques.includes(p.id)) {
-      for (const c of t.clue) clues.add(c);
-    }
-  }
-  for (const rid in CASE_RECROISES) {
-    const r = CASE_RECROISES[rid];
-    if (recropsDone.has(rid) && r.clue) {
-      for (const c of r.clue) clues.add(c);
-    }
-  }
-  return clues;
+function suspectDiffere(s, trait) {
+  const c = caseCoupable();
+  return s.traits[trait] != null && c.traits[trait] != null && s.traits[trait] !== c.traits[trait];
 }
-// Suspects blanchis par un alibi (champ blanchit).
-function caseBlanchis() {
-  const b = new Set();
-  for (const p of PERSONNAGES) {
-    const t = CASE_TEMOIGNAGES[p.id];
-    if (t && t.blanchit && state.persosDebloques.includes(p.id)) {
-      for (const x of t.blanchit) b.add(x);
-    }
-  }
-  for (const rid in CASE_RECROISES) {
-    const r = CASE_RECROISES[rid];
-    if (recropsDone.has(rid) && r.blanchit) {
-      for (const x of r.blanchit) b.add(x);
-    }
-  }
-  return b;
+// Le premier indice trouvé qui élimine ce suspect (null = toujours dans le coup).
+function suspectEliminePar(s) {
+  if (s.coupable) return null;
+  return state.indices.find(t => suspectDiffere(s, t)) || null;
 }
-// Le pool : les suspects ni blanchis, ni éliminés par les indices. Un
-// suspect est éliminé dès qu'un indice verrouillé ne le matche pas.
-function casePool() {
-  const clues = caseClues();
-  const b = caseBlanchis();
-  return CASE_SUSPECTS.filter(s => {
-    if (b.has(s.id)) return false;
-    for (const c of clues) {
-      if (!s.attrs.includes(c)) return false;
-    }
-    return true;
-  });
-}
+function casePool() { return CASE_SUSPECTS.filter(s => !suspectEliminePar(s)); }
 function caseSuspectsRestants() { return casePool().length; }
-// Qui a blanchi un suspect (pour l'affichage du dossier).
-function caseBlanchiPar(sid) {
-  for (const p of PERSONNAGES) {
-    const t = CASE_TEMOIGNAGES[p.id];
-    if (t && t.blanchit && t.blanchit.includes(sid) && state.persosDebloques.includes(p.id)) return p.surnom;
-  }
-  for (const rid in CASE_RECROISES) {
-    const r = CASE_RECROISES[rid];
-    if (recropsDone.has(rid) && r.blanchit && r.blanchit.includes(sid)) {
-      const p = PERSONNAGES.find(q => q.id === rid);
-      if (p) return p.surnom;
-    }
-  }
-  return null;
+function caseTousIndices() { return CASE_INDICES.every(i => indiceTrouve(i.trait)); }
+// La phrase de l'indice, selon la valeur du coupable (« il est GRAND » / « il n'est PAS grand »).
+function phraseIndice(trait) {
+  const t = CASE_TRAITS[trait], c = caseCoupable();
+  return c.traits[trait] ? t.vrai : t.faux;
 }
+function caseEsc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function lieuPar(id) { return lieux.find(l => l.id === id); }
+
+function suspectLigneHtml(s) {
+  const nom = '<b>' + caseEsc(s.court) + '</b>' + (s.relation ? ' (' + caseEsc(s.relation) + ')' : '');
+  const par = suspectEliminePar(s);
+  if (par) {
+    const c = caseCoupable(), t = CASE_TRAITS[par];
+    return '<div class="caseItem missing">❌ ' + nom + ' — éliminé : ' + caseEsc(t.nom) + ' ' + (s.traits[par] ? '✔' : '✘') + ' (le coupable : ' + (c.traits[par] ? '✔' : '✘') + ')</div>';
+  }
+  const aConfirmer = state.indices.filter(t => s.traits[t] == null).map(t => CASE_TRAITS[t].nom);
+  return '<div class="caseItem">🔍 ' + nom + ' — ' + caseEsc(s.note) +
+    (aConfirmer.length ? '<br><span class="casePiece">⚠️ à confirmer : « Pas sûr » pour ' + caseEsc(aConfirmer.join(', ')) + '</span>' : '') + '</div>';
+}
+
 function caseJournalHtml() {
   const recruited = PERSONNAGES.filter(p => p.id !== 'coco' && state.persosDebloques.includes(p.id));
-  const clues = caseClues();
   const pool = casePool();
-  const allRecruited = state.persosDebloques.length >= PERSONNAGES.length;
-  const recropOrder = ['noah', 'mm', 'lawisse', 'noe'];
-  const attrOrder = ['adulte', 'chauve', 'lunettes', 'acces', 'siffleur'];
+  const tous = caseTousIndices();
+  const nbInd = CASE_INDICES.length, trouves = CASE_INDICES.filter(i => indiceTrouve(i.trait)).length;
   let h = '';
-  h += '<span class="caseStamp">' + (caseSolved ? '✔ AFFAIRE CLASSÉE' : 'ENQUÊTE EN COURS') + '</span>';
-  h += '<p class="caseIntro">' + CASE_INTRO + '</p>';
-  h += '<h4>INDICES SUR LE COUPABLE (' + clues.size + '/5)</h4>';
-  for (const a of attrOrder) {
-    if (clues.has(a)) {
-      h += '<div class="caseItem">✔ INDICE VERROUILLÉ : ' + CASE_ATTRS[a] + '.</div>';
+  h += '<span class="caseStamp">' + (caseSolved ? '✔ AFFAIRE CLASSÉE' : (tous ? 'DERNIÈRE LIGNE DROITE' : 'ENQUÊTE EN COURS')) + '</span>';
+  h += '<p class="caseIntro">' + caseEsc(CASE_INTRO) + '</p>';
+
+  // --- les indices : un par trait du coupable, cachés dans les zones
+  h += '<h4>INDICES SUR LE COUPABLE (' + trouves + '/' + nbInd + ')</h4>';
+  for (const ind of CASE_INDICES) {
+    const l = lieuPar(ind.lieu);
+    if (indiceTrouve(ind.trait)) {
+      h += '<div class="caseItem">✔ INDICE : ' + caseEsc(phraseIndice(ind.trait)) + '.<br><span class="casePiece">trouvé dans : ' + (l ? caseEsc(l.emoji + ' ' + l.nom) : '?') + '</span></div>';
+    } else if (l && lieuOuvert(l)) {
+      h += '<div class="caseItem missing">🔎 Pas encore trouvé : il se cache dans « ' + caseEsc(l.nom) + ' » (zone ouverte, va fouiller).</div>';
     } else {
-      h += '<div class="caseItem missing">🔒 Indice non verrouillé : ???</div>';
+      h += '<div class="caseItem missing">🔒 Indice caché dans « ' + caseEsc(l ? l.nom : '?') + ' » (zone fermée).</div>';
     }
   }
-  h += '<h4>LES SUSPECTS — ' + (caseSolved ? 'le coupable est désigné' : (pool.length + ' suspect' + (pool.length > 1 ? 's' : '') + ' encore dans le coup')) + '</h4>';
-  for (const s of CASE_SUSPECTS) {
-    if (caseSolved && s.id === CASE_COUPABLE) {
-      h += '<div class="caseItem"><b>🔴 LE COUPABLE : ' + s.nom + '</b> — il a « confisqué » le cookie au nom du règlement, puis croqué sa confiscation derrière le mur du sud.</div>';
-      continue;
-    }
-    const blanchiPar = caseBlanchiPar(s.id);
-    if (blanchiPar) {
-      h += '<div class="caseItem">😇 <b>' + s.nom + '</b> (' + s.note + ') — blanchi par ' + blanchiPar + '.</div>';
-      continue;
-    }
-    let eliminePar = null;
-    for (const c of clues) {
-      if (!s.attrs.includes(c)) { eliminePar = c; break; }
-    }
-    if (eliminePar) {
-      h += '<div class="caseItem missing">❌ <b>' + s.nom + '</b> (' + s.note + ') — éliminé par les indices : ' + CASE_ATTRS[eliminePar] + '... pas lui.</div>';
+
+  // --- les zones d'enquête
+  h += '<h4>LES ZONES D\'ENQUÊTE (' + lieux.filter(lieuOuvert).length + '/' + lieux.length + ' ouvertes)</h4>';
+  for (const l of lieux) {
+    const n = CASE_INDICES.filter(i => i.lieu === l.id), nt = n.filter(i => indiceTrouve(i.trait)).length;
+    if (lieuOuvert(l)) {
+      h += '<div class="caseItem">🔓 <b>' + caseEsc(l.emoji + ' ' + l.nom) + '</b> — ' + caseEsc(l.ambiance) + '<br><span class="casePiece">' + nt + '/' + n.length + ' indice' + (n.length > 1 ? 's' : '') + ' trouvé' + (nt > 1 ? 's' : '') + ' · ' + l.nbSuspects + ' suspects</span></div>';
     } else {
-      h += '<div class="caseItem">🔍 <b>' + s.nom + '</b> (' + s.note + ') — toujours dans le coup : matche tous les indices.</div>';
+      const man = lieuManquants(l).map(p => p.surnom);
+      h += '<div class="caseItem missing">🔒 <b>' + caseEsc(l.emoji + ' ' + l.nom) + '</b> — fermée. À réconcilier : ' + caseEsc(man.length ? man.join(', ') : '…') + '.</div>';
     }
   }
+
+  // --- les suspects, par zone (chapitres) : seules les zones ouvertes montrent leurs suspects
+  h += '<h4>LES SUSPECTS — ' + pool.length + ' encore dans le coup (sur ' + CASE_SUSPECTS.length + ')</h4>';
+  for (const l of lieux) {
+    const sl = CASE_SUSPECTS.filter(s => s.lieu === l.id);
+    if (!lieuOuvert(l)) {
+      h += '<div class="caseItem missing">🔒 ' + caseEsc(l.emoji + ' ' + l.nom) + ' : ' + sl.length + ' suspects à rencontrer (zone fermée).</div>';
+      continue;
+    }
+    const restants = sl.filter(s => !suspectEliminePar(s)).length;
+    h += '<div class="caseItem caseZone"><b>' + caseEsc(l.emoji + ' ' + l.nom) + '</b> — ' + restants + '/' + sl.length + ' encore dans le coup</div>';
+    for (const s of sl.filter(s => !suspectEliminePar(s))) h += suspectLigneHtml(s);
+    for (const s of sl.filter(s => suspectEliminePar(s))) h += suspectLigneHtml(s);
+  }
+
+  // --- les témoignages (aucun indice dedans)
   h += '<h4>TÉMOIGNAGES DE LA BANDE (' + recruited.length + '/' + (PERSONNAGES.length - 1) + ')</h4>';
   for (const p of PERSONNAGES) {
     if (p.id === 'coco') continue;
     if (state.persosDebloques.includes(p.id)) {
       const t = CASE_TEMOIGNAGES[p.id];
-      h += '<div class="caseItem"><b>' + p.surnom + '</b> — ' + t.court + '<br><span class="casePiece">📎 ' + t.piece + '</span></div>';
+      h += '<div class="caseItem"><b>' + caseEsc(p.surnom) + '</b> — ' + caseEsc(t.court) + '<br><span class="casePiece">📎 ' + caseEsc(t.piece) + '</span></div>';
     } else {
-      h += '<div class="caseItem missing">' + p.surnom + ' — pas encore entendu.</div>';
+      h += '<div class="caseItem missing">' + caseEsc(p.surnom) + ' — pas encore entendu.</div>';
     }
   }
-  h += '<h4>RECOUPEMENTS DE L\'ÉQUIPE (' + recropsDone.size + '/4)</h4>';
-  if (!allRecruited) {
-    h += '<div class="caseItem missing">🔒 Recrute toute la bande d\'abord. Recouper des indices, c\'est un travail d\'équipe : Noah, M.M., Lawisse et Magir attendent que la bande soit au complet pour s\'y mettre.</div>';
-  } else {
-    for (const rid of recropOrder) {
-      const p = PERSONNAGES.find(q => q.id === rid);
-      if (recropsDone.has(rid)) {
-        h += '<div class="caseItem">✔ <b>' + p.surnom + '</b> — ' + CASE_RECROISES[rid].key + '.</div>';
-      } else {
-        h += '<div class="caseItem missing">🔎 <b>' + p.surnom + '</b> — retourne lui parler (E) : il a un indice à verrouiller.</div>';
-      }
-    }
-  }
+
+  // --- la note du dossier
   h += '<h4>NOTE DU DOSSIER</h4>';
-  h += '<div class="caseItem">' + (caseSolved
-    ? 'Affaire classée : dix-huit suspects, dix-sept alibis ou éliminations, un coupable. La bande est innocentée — et Coco plus que quiconque.'
-    : (allRecruited
-      ? 'Toutes les versions sont versées. Reste à recouper : Noah, M.M., Lawisse et Magir peuvent verrouiller les derniers indices. La bande n\'a jamais été dans cette liste : le coupable est quelqu\'un de dehors.'
-      : 'La bande n\'est pas dans cette liste : à 22h12, ils étaient tous devant la porte du local. Coco avait avoué SON cookie (l\'autre) dès le premier soir. Le vrai coupable, c\'est quelqu\'un de dehors.')) + '</div>';
+  if (tous) {
+    h += '<div class="caseItem">🧩 <b>Tous les indices sont réunis.</b> Il reste ' + pool.length + ' suspect' + (pool.length > 1 ? 's' : '') + ' que ces indices ne départagent pas : <b>' +
+      caseEsc(pool.map(s => s.court).join(', ')) + '</b>. Un seul est le coupable. C\'est là que ça va se jouer (la suite arrive bientôt).</div>';
+  } else {
+    h += '<div class="caseItem">' + (lieux.some(lieuOuvert)
+      ? 'Aucun pote ne donne d\'indice : ils ouvrent des zones, et ce sont les zones qui cachent les indices. Va fouiller les zones ouvertes (touche E devant l\'entrée), et réconcilie le reste de la bande pour ouvrir les autres.'
+      : 'Aucun pote ne donne d\'indice : réconcilie-les pour ouvrir les zones (la carte, touche M, les montre). Ce sont les zones qui cachent les indices.') + '</div>';
+  }
   return h;
 }
 function toggleCaseJournal() {

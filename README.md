@@ -16,7 +16,10 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | Changer ce qui se passe quand on lance / gagne / perd un mini-jeu, l'écran de fin, « Rejouer » | `js/minijeux/noyau.js` |
 | Modifier les **dialogues** d'un perso | `js/donnees/dialogues-*.js` (affinités, communs, zones, ambiance) |
 | Modifier la **liste des zones / maisons** et leur quête | `js/donnees/zones.js` |
-| Les **suspects**, témoignages, indices de l'enquête | `js/enquete/donnees.js` |
+| Les **suspects** et leurs traits | **le tableau** `tableau-des-100-suspects.ods` → `python3 outils/importer-tableau.py` (régénère `js/enquete/suspects-data.js`) → `node outils/verifier-enquete.js` (contrôle) |
+| Les **indices** (quel trait, dans quelle zone, texte de la trouvaille), les témoignages des potes | `js/enquete/donnees.js` (`CASE_INDICES`, `CASE_TEMOIGNAGES`) |
+| Les **zones d'enquête** (Ténèbres, École, Amis, Famille) : où elles sont, quand elles s'ouvrent, leur look | `js/donnees/lieux.js` (règles d'ouverture : colonnes du tableau) + `js/rendu/lieux.js` (dessin) |
+| Les **images des zones** (bâtiments, bannières) | `PROMPTS-IMAGES.md` (prompts + dimensions) puis `python3 outils/preparer-image.py` → `assets/lieux/` |
 | L'affichage du journal d'enquête (touche J) | `js/enquete/journal.js` |
 | Les **sons** (tous générés par le code) | `js/moteur/son.js` |
 | Le **zoom** du hub (ordinateur ×2,4 / téléphone ×1,6) et la **vitesse** du joueur | `js/moteur/monde.js` (`HUB_ZOOM_PC`, `HUB_ZOOM_TOUCH`, `player.speed`) |
@@ -50,9 +53,10 @@ js/                 Le code du jeu, rangé par rôle :
   rendu/              le dessin de la scène (sol, arbres, maisons, persos…)
   minijeux/           le cœur des mini-jeux + 1 fichier par mini-jeu
 assets/             Les images (portraits, sprites, illustrations de mini-jeux)
-outils/             Petits utilitaires (changer le numéro de version)
+outils/             Petits utilitaires (numéro de version, import du tableau des suspects, contrôle de l'enquête, mise au format des images)
 manifest.webmanifest + sw.js   Pour « Installer l'application » / « Sur l'écran d'accueil » (le jeu s'ouvre alors en plein écran, sans barre d'adresse)
-tableau-des-100-suspects.xlsx   Le tableau des suspects (fichier de travail)
+tableau-des-100-suspects.ods    Le tableau des suspects, des traits et des zones (c'est LUI la source : le jeu s'en nourrit)
+PROMPTS-IMAGES.md              Les prompts (+ dimensions exactes) pour fabriquer les images des zones avec un générateur
 ```
 
 ### CSS (`css/`)
@@ -67,7 +71,7 @@ Chargés dans cet ordre (le dernier gagne en cas d'égalité, d'où `tactile.css
 | `css/hud.css` | Interface en jeu : bulle « Appuie sur E », bandeau du haut, aide touches, mini-carte, liste « À faire », bouton son. |
 | `css/panneaux.css` | Panneaux plein écran : grande carte, menu équipe (cartes persos), fiche de zone, dossier d'enquête. |
 | `css/minijeux.css` | Tout ce qui touche aux mini-jeux : conteneur, tuto, message de fin + étoiles, quiz, boutons, cartes, secousse. |
-| `css/petit-ecran.css` | Écrans peu hauts (≤ 460 px : téléphone en paysage) : panneaux, mini-jeux (`.mg-compact` plein écran, `.mg-wide` titre/Quitter dans les marges) et menus compacts ; rien ne dépasse de l'écran. |
+| `css/petit-ecran.css` | Écrans peu hauts (≤ 460 px : téléphone en paysage, petite fenêtre) : panneaux, mini-jeux et menus compacts. |
 | `css/tactile.css` | Écran tactile (téléphone) : joystick, boutons, touches de rythme, « tourne ton téléphone ». Chargé en dernier (il surcharge le reste). |
 
 ### JavaScript (`js/`)
@@ -82,11 +86,12 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/donnees/dialogues-communs.js` | Répliques générales de chaque perso, quand il n'y a rien de spécial à dire (AFFIN_COMMON). |
 | `js/donnees/dialogues-zones.js` | Répliques devant la maison / zone de chaque perso, à propos de sa quête (AFFIN_ZONE). |
 | `js/donnees/zones.js` | Les zones du monde : position des maisons, quête associée à chaque perso (type de mini-jeu, texte). |
+| `js/donnees/lieux.js` | Les zones de l'enquête (Ténèbres, École, Amis, Famille) : position dans le monde, règle d'ouverture, look. Distinct des « zones » = maisons des potes (zones.js). |
 
 #### Moteur
 | Fichier | Rôle |
 |---|---|
-| `js/moteur/ecran.js` | Taille réelle de l'écran (`--app-w`, `--app-h`, `--vh`), plein écran (premier toucher sur téléphone), orientation paysage, appli installable. **Chargé en premier.** |
+| `js/moteur/ecran.js` | Taille réelle de l'écran, plein écran et orientation (surtout pour le téléphone). |
 | `js/moteur/sprites.js` | Chargement des sprites PNG des persos (grille 4×5) et calibrage. |
 | `js/moteur/dialogues-outils.js` | Outils pour choisir / formater les dialogues d'affinité (persoNom, formatAffin, …). |
 | `js/moteur/sauvegarde.js` | Sauvegarde automatique (localStorage) : saveGame, loadGame, resetGame. |
@@ -97,10 +102,10 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/moteur/tactile.js` | Commandes tactiles : joystick, boutons, détection du téléphone. |
 | `js/moteur/entrees.js` | Clavier (flèches, E, R, M, J, N…) et clics sur les boutons de l'interface. |
 | `js/moteur/partie.js` | Démarrer / recommencer une partie, intro de Coco, mise à jour du HUD. |
-| `js/moteur/interaction.js` | Touche E : parler à un perso, entrer dans une zone, allumer le Grand Feu (vraie fin). |
+| `js/moteur/interaction.js` | Touche E : parler à un perso, entrer dans une zone, fouiller une zone d'enquête, allumer le Grand Feu (vraie fin). |
 | `js/moteur/mise-a-jour.js` | update() : déplacement du joueur, collisions, PNJ, détection de ce qui est à portée, HUD. |
 | `js/moteur/boucle.js` | Boucle principale du jeu (requestAnimationFrame). |
-| `js/moteur/verif-version.js` | Détecte qu'une nouvelle version est en ligne (le téléphone garde parfois l'ancienne) et recharge : seul sur l'écran-titre, bandeau « Mettre à jour » en partie, bouton 🔄 sur le titre. |
+| `js/moteur/verif-version.js` | Détecte qu'une nouvelle version du jeu est en ligne (un téléphone garde parfois l'ancienne en mémoire, surtout en plein écran sans bouton « actualiser ») et recharge : tout seul sur l'écran-titre, via un bandeau « Mettre à jour » pendant la partie, ou avec le bouton 🔄 de l'écran-titre. |
 | `js/moteur/demarrage.js` | Démarrage : version du jeu, diagnostic des images (touche D), init() et écran-titre (simple dégradé, voir css/titre.css). Chargé EN DERNIER. |
 
 #### Interface
@@ -109,6 +114,7 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/interface/a-faire.js` | Liste « À faire » (guidage du joueur, en haut à gauche). |
 | `js/interface/dialogue.js` | Boîte de dialogue : portraits, ouverture, réplique suivante, fermeture. |
 | `js/interface/fiche-zone.js` | Fiche de zone (devant une maison) : description de la quête, bouton Lancer. |
+| `js/interface/fiche-lieu.js` | Fiche d'une zone d'enquête (touche E devant son entrée) : zone fermée = qui réconcilier ; zone ouverte = les quêtes d'indices. |
 | `js/interface/cartes.js` | Grande carte (M) et mini-carte en coin. |
 | `js/interface/menu-equipe.js` | Menu équipe (touche R) : grille des persos débloqués. |
 | `js/interface/toast.js` | Petits messages qui apparaissent en haut (showToast). |
@@ -116,8 +122,9 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 #### Enquête
 | Fichier | Rôle |
 |---|---|
-| `js/enquete/donnees.js` | L'Affaire du Vendredi 13 : témoignages, recoupements, indices, suspects (CASE_*). Les 43 suspects viendront ici. |
-| `js/enquete/journal.js` | Dossier d'enquête (touche J) : calcul des suspects blanchis, révélation finale, affichage du journal. |
+| `js/enquete/suspects-data.js` | GÉNÉRÉ depuis tableau-des-100-suspects.ods par outils/importer-tableau.py : NE PAS MODIFIER À LA MAIN (modifier le tableau, puis relancer le script). |
+| `js/enquete/donnees.js` | L'Affaire du Vendredi 13 : indices (CASE_INDICES), textes des traits, suspects tirés du tableau, témoignages des potes (sans indice). Les 45 suspects viennent de suspects-data.js. |
+| `js/enquete/journal.js` | Dossier d'enquête (touche J) : indices trouvés, suspects restants, zones, témoignages. Calcul du « qui reste ? ». |
 
 #### Rendu (dessin)
 | Fichier | Rôle |
@@ -128,6 +135,7 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/rendu/arbres.js` | Arbres, buissons, rochers. |
 | `js/rendu/emoji-pixel.js` | Emojis redessinés en gros pixels avec contour. |
 | `js/rendu/maisons.js` | Maisons des persos (verrouillée = volets clos et cadenas ; recrutée = fenêtres allumées). |
+| `js/rendu/lieux.js` | Dessin des zones d'enquête dans le hub (portail des Ténèbres, école, maisons des amis / de la famille) + leur pancarte. |
 | `js/rendu/place.js` | La place centrale : fontaine, Grand Feu, bancs, lampadaires. |
 | `js/rendu/pancartes-papillons.js` | Pancartes (rejouer un mini-jeu), poussière, bulle « ! », papillons. |
 | `js/rendu/scene.js` | draw() : toute la scène triée par profondeur (devant / derrière). |
@@ -136,7 +144,7 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 #### Mini-jeux
 | Fichier | Rôle |
 |---|---|
-| `js/minijeux/noyau.js` | Cœur des mini-jeux : lancement, tutoriel, victoire / défaite (mgSuccess, mgFail), bouton Rejouer, écran de fin, `mgFitCanvas()` (taille du canevas : le plus grand possible, plein écran sur téléphone). |
+| `js/minijeux/noyau.js` | Cœur des mini-jeux : lancement, tutoriel, victoire / défaite (mgSuccess, mgFail), bouton Rejouer, écran de fin. |
 | `js/minijeux/etoiles.js` | ÉTOILES : règles de chaque mini-jeu (seuils 2★ / 3★), étoiles bonus ⭐. C'est ICI qu'on règle la difficulté des étoiles. |
 | `js/minijeux/outils.js` | Petits outils partagés par les mini-jeux : mélange (mgShuffle), position du pointeur, retour à la ligne, rectangles arrondis. |
 | `js/minijeux/coco-course.js` | Mini-jeu de Coco : la course à vélo contre 5 concurrents, en pixel art (type 'course'). Podium obligatoire : 1er ★★★, 2ᵉ ★★, 3ᵉ ★. |

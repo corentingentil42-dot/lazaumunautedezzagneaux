@@ -60,16 +60,19 @@ for (let i = 0; i < 30; i++) {
   });
 }
 
+// Vrai si le point (gx, gy) est trop près d'un bâtiment (maison de pote, ou zone d'enquête : plus grande, avec son entrée au sud) : on n'y plante ni arbre, ni rocher, ni buisson.
+function tropPresDUnBatiment(gx, gy, rMaison, rLieu) {
+  for (const z of zones) if (Math.hypot(gx - (z.x + z.w/2), gy - (z.y + z.h/2)) < rMaison) return true;
+  for (const l of lieux) if (Math.hypot(gx - (l.x + l.w/2), gy - (l.y + l.h/2 + 25)) < rLieu) return true;
+  return false;
+}
+
 const trees = [];
 for (let i = 0; i < 220; i++) {
   const gx = (i * 197 + 37) % WORLD_W;
   const gy = (i * 233 + 71) % WORLD_H;
   if (Math.hypot(gx - HUB_X, gy - HUB_Y) < HUB_RADIUS + 80) continue;
-  let tooClose = false;
-  for (const z of zones) {
-    if (Math.hypot(gx - (z.x + z.w/2), gy - (z.y + z.h/2)) < 160) { tooClose = true; break; }
-  }
-  if (tooClose) continue;
+  if (tropPresDUnBatiment(gx, gy, 160, 210)) continue;
   trees.push({ x: gx, y: gy, variant: i % 3 === 0 ? 'pine' : 'round' });
 }
 const flowers = [];
@@ -85,11 +88,7 @@ for (let i = 0; i < 70; i++) {
   const gx = (i * 251 + 90) % WORLD_W;
   const gy = (i * 173 + 200) % WORLD_H;
   if (Math.hypot(gx - HUB_X, gy - HUB_Y) < HUB_RADIUS + 80) continue;
-  let tooClose = false;
-  for (const z of zones) {
-    if (Math.hypot(gx - (z.x + z.w/2), gy - (z.y + z.h/2)) < 160) { tooClose = true; break; }
-  }
-  if (tooClose) continue;
+  if (tropPresDUnBatiment(gx, gy, 160, 210)) continue;
   rocks.push({ x: gx, y: gy });
 }
 const bushes = [];
@@ -97,10 +96,6 @@ for (let i = 0; i < 90; i++) {
   const gx = (i * 197 + 60) % WORLD_W;
   const gy = (i * 233 + 150) % WORLD_H;
   if (Math.hypot(gx - HUB_X, gy - HUB_Y) < HUB_RADIUS + 80) continue;
-  let tooClose = false;
-  for (const z of zones) {
-    if (Math.hypot(gx - (z.x + z.w/2), gy - (z.y + z.h/2)) < 150) { tooClose = true; break; }
-  }
-  if (tooClose) continue;
+  if (tropPresDUnBatiment(gx, gy, 150, 200)) continue;
   bushes.push({ x: gx, y: gy });
 }

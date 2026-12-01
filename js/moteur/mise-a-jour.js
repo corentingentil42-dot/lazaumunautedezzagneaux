@@ -32,6 +32,14 @@ function update() {
       if (dy !== 0) ny = player.y;
     }
   }
+  // Les zones d'enquête (lieux) sont solides, elles aussi : on entre par la touche E devant leur porte.
+  for (const l of lieux) {
+    if (nx + player.w > l.x && nx < l.x + l.w &&
+        ny + player.h > l.y && ny < l.y + l.h) {
+      if (dx !== 0) nx = player.x;
+      if (dy !== 0) ny = player.y;
+    }
+  }
   if (Math.hypot(nx + player.w/2 - hubDecor.fountain.x, ny + player.h/2 - hubDecor.fountain.y) < hubDecor.fountain.r + 10) {
     if (dx !== 0) nx = player.x;
     if (dy !== 0) ny = player.y;
@@ -124,6 +132,10 @@ function update() {
       if (d < bestD) { bestD = d; bestZone = z; }
     }
     zoneLabel = (bestZone && bestD < 350) ? bestZone.zone : 'Les Prairies';
+    for (const l of lieux) {   // une zone d'enquête plus proche qu'une maison : son nom s'affiche
+      const d = Math.hypot(player.x + player.w/2 - (l.x + l.w/2), player.y + player.h/2 - (l.y + l.h/2));
+      if (d < 300 && d < bestD) { bestD = d; zoneLabel = l.nom; }
+    }
   }
   if (zoneLabel !== lastZoneLabel) {
     lastZoneLabel = zoneLabel;
@@ -156,6 +168,15 @@ function update() {
     }
   }
 
+  // Les zones d'enquête : on se tient devant leur porte (l.entree)
+  for (const l of lieux) {
+    const d = Math.hypot((player.x + player.w/2) - l.entree.x, (player.y + player.h/2) - l.entree.y);
+    if (d < bestDist) {
+      bestDist = d;
+      nearbyTarget = { type: 'lieu', ref: l };
+    }
+  }
+
   // Le Grand Feu : point d'interaction de la quête finale
   {
     const d = Math.hypot(
@@ -185,6 +206,12 @@ function update() {
       const zr = nearbyTarget.ref;
       label = zr.id === 'coco' ? "S'entraîner au Circuit 🚴"
         : (state.persosDebloques.includes(zr.id) ? `📋 Pancarte de ${zr.surnom} : rejouer` : `Parler à ${zr.surnom}`);
+    } else if (nearbyTarget.type === 'lieu') {
+      const lr = nearbyTarget.ref;
+      tx = lr.entree.x;
+      ty = lr.entree.y - SPRITE_TOP_OFFSET - LABEL_GAP;
+      label = !lieuOuvert(lr) ? `🔒 ${lr.nom} (fermée)`
+        : (lieuIndicesRestants(lr) > 0 ? `🔎 Fouiller : ${lr.nom}` : `${lr.emoji} ${lr.nom}`);
     } else if (nearbyTarget.type === 'campfire') {
       tx = hubDecor.campfire.x;
       ty = hubDecor.campfire.y - 42;
