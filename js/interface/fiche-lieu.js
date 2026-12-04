@@ -6,8 +6,9 @@
 /* =====================================================================
    La fiche réutilise le panneau #zoneOverlay de la fiche d'un pote (fiche-zone.js) : titre, thème, description, + une bannière (image
    facultative assets/lieux/<id>-banniere.png) et la liste #zoneQuests (une carte par indice caché dans la zone).
-   Quête « provisoire » (voir CASE_INDICES, enquete/donnees.js) : un seul bouton 🔎 donne l'indice. Quand un vrai mini-jeu existera pour
-   un indice, on le lancera ici à la place, et c'est SA victoire qui appellera trouverIndice(trait).
+   Quête « provisoire » (voir CASE_INDICES, enquete/donnees.js) : un seul bouton 🔎 donne l'indice. Quête avec un `type` de mini-jeu (v20.37 : les Ténèbres) :
+   le bouton lance le mini-jeu (ficheLieuLancer) et c'est SA victoire qui appelle trouverIndice(trait) (mgSuccessIndice, noyau.js) ; la fiche propose
+   ensuite « Rejouer » pour viser les ★★★, et la scène de la trouvaille est jouée par ficheLieuApresQuete.
    ===================================================================== */
 let currentLieu = null;
 
@@ -44,6 +45,7 @@ function ficheLieuCartes(l) {
     card.className = 'questCard' + (trouve ? ' done' : '');
     const nom = document.createElement('div'); nom.className = 'qNom'; nom.textContent = (trouve ? '✔ ' : '🔎 ') + ind.quete.nom;
     card.appendChild(nom);
+    const vraie = !!ind.quete.type;   // vraie quête (mini-jeu) ou quête provisoire (un clic)
     if (trouve) {
       const t = document.createElement('div'); t.className = 'qTrouv';
       t.innerHTML = ''; t.appendChild(document.createTextNode(ind.trouvaille));
@@ -51,11 +53,19 @@ function ficheLieuCartes(l) {
       const b = document.createElement('b'); b.textContent = 'Au dossier : ';
       dos.appendChild(b); dos.appendChild(document.createTextNode(caseFirstUp(phraseIndice(ind.trait)) + '.'));
       card.appendChild(t); card.appendChild(dos);
+      if (vraie) {   // on peut refaire la quête pour viser les ★★★
+        const rec = state.records['indice:' + ind.trait], st = (rec && rec.stars) || 0;
+        const r = document.createElement('div'); r.className = 'qTrouv'; r.textContent = '🏆 Record : ' + '★'.repeat(st) + '☆'.repeat(3 - st); card.appendChild(r);
+        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '↻ Rejouer la quête';
+        btn.addEventListener('click', () => ficheLieuLancer(l, ind));
+        card.appendChild(btn);
+      }
     } else {
       const d = document.createElement('div'); d.className = 'qDesc'; d.textContent = ind.quete.desc;
+      if (vraie && typeof starGoalsText === 'function' && starGoalsText(ind.quete.type)) d.textContent += '\n⭐ ' + starGoalsText(ind.quete.type);
       const btn = document.createElement('button'); btn.type = 'button';
-      btn.textContent = ind.quete.provisoire ? '🔎 Fouiller' : '▶ Lancer la quête';
-      btn.addEventListener('click', () => ficheLieuFouiller(ind));
+      btn.textContent = vraie ? (ind.quete.bouton || '▶ Lancer la quête') : (ind.quete.provisoire ? '🔎 Fouiller' : '▶ Lancer la quête');
+      btn.addEventListener('click', () => vraie ? ficheLieuLancer(l, ind) : ficheLieuFouiller(ind));
       card.appendChild(d); card.appendChild(btn);
     }
     box.appendChild(card);
@@ -63,6 +73,24 @@ function ficheLieuCartes(l) {
   box.classList.add('show');
 }
 function caseFirstUp(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+// Lance la VRAIE quête d'un indice (mini-jeu). On fabrique une « fausse zone » que le cœur des mini-jeux sait lancer : sa victoire passe par
+// mgSuccessIndice (noyau.js), qui enregistre l'indice ; le reste (reprise à l'acte, lanternes perdues…) est rangé sur cet objet, pas dans la sauvegarde.
+function ficheLieuLancer(l, ind) {
+  Snd.play('select');
+  launchMiniGame({ id: 'indice:' + ind.trait, nom: l.nom, zone: 'Zone d\'enquête', surnom: l.nom, theme: ind.quete.nom, quete: ind.quete, indiceTrait: ind.trait, lieuId: l.id });
+}
+// Après la quête (clic sur « Continuer ») : si l'indice vient d'être trouvé, on joue la scène ; sinon retour tranquille au hub.
+function ficheLieuApresQuete(zg, nouveau) {
+  const ind = CASE_INDICES.find(i => i.trait === zg.indiceTrait);
+  if (!ind || !nouveau) return;
+  openDialogue('La Voix des Ténèbres', ind.dialogue || [ind.trouvaille], () => {
+    const restant = caseSuspectsRestants();
+    showToast(caseTousIndices()
+      ? '🧩 Tous les indices sont réunis ! Il reste ' + restant + ' suspect' + (restant > 1 ? 's' : '') + ' (J)'
+      : '🔎 Indice trouvé : ' + restant + ' suspects encore dans le coup (J)');
+  }, null);
+}
 
 // Une quête d'indice est réussie : on enregistre l'indice, on met la fiche à jour, on prévient le joueur.
 function ficheLieuFouiller(ind) {

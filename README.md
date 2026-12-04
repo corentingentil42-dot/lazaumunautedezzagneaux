@@ -26,6 +26,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | La **taille** du joystick et de tous les boutons sur téléphone | `css/tactile.css` (variables `--pad`, `--bigbtn`, `--smallbtn`, `--rhbtn`, `--ui-h`, `--ui-fs` en haut du fichier) |
 | Les **rochers solides** / collisions du hub | `js/moteur/mise-a-jour.js` (`rockHit`) |
 | La **course de Coco** : concurrents, difficulté, circuit | `js/minijeux/coco-course.js` (`COURSE`, `COURSE_RIVALS`) |
+| La **quête des Ténèbres** (3 actes) : difficulté, répliques de la Voix, décors | `js/minijeux/tenebres*.js` (réglages `LAN`, `GOUF`, `VOIX` / `VOIX_SCRIPT` en haut de chaque acte ; `tenebres.js` = chef d'orchestre) |
 | La **sauvegarde** | `js/moteur/sauvegarde.js` |
 | Le **look du décor** (sol, arbres, maisons, place, persos) | `js/rendu/*.js` |
 | Les **couleurs / tailles / mise en page** d'un écran | `css/*.css` (voir tableau CSS) |
@@ -162,6 +163,10 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/minijeux/callipyge-endurance.js` | Mini-jeu de Callipyge : course d'endurance, sauts par-dessus les cailloux (type 'endurance', étoiles bonus). |
 | `js/minijeux/perline-blagues.js` | Mini-jeu de Perline : les blagues (type 'blagues'). |
 | `js/minijeux/elais-coiffure.js` | Mini-jeu d'Elaïs : la coiffure (type 'coiffure'). |
+| `js/minijeux/tenebres.js` | Quête d'indice des Ténèbres « La Descente » (type 'tenebres') : chef d'orchestre des 3 actes (cartes, lanternes, effets, barre du haut). |
+| `js/minijeux/tenebres-lanterne.js` | Ténèbres, acte I « La Lanterne » : crypte dans le noir, 6 lucioles à ramasser, Ombres qui chassent. |
+| `js/minijeux/tenebres-gouffre.js` | Ténèbres, acte II « Le Gouffre » : chute dans un puits, on glisse à gauche / droite entre dents de pierre et chauves-souris. |
+| `js/minijeux/tenebres-voix.js` | Ténèbres, acte III « La Voix » : esquive dans une boîte face à la Voix des Ténèbres, 4 épreuves, puis elle parle. |
 
 ---
 

@@ -39,13 +39,21 @@ const CASE_SUSPECTS = TABLEAU_SUSPECTS.map(s => ({
 const CASE_COUPABLE = (CASE_SUSPECTS.find(s => s.coupable) || {}).id;
 
 // LES INDICES, dans l'ordre où on peut les trouver. trait = la colonne du tableau ; lieu = la zone où il se cache.
-// quete = la mini-quête de cet indice : PROVISOIRE (« provisoire: true » = un simple clic donne l'indice). Quand une vraie
-// mini-quête sera faite, remplacer par `type: 'nom-du-minijeu'` et appeler trouverIndice(trait) quand elle est gagnée.
+// quete = la mini-quête de cet indice : PROVISOIRE (« provisoire: true » = un simple clic donne l'indice) ou VRAIE (`type: 'nom-du-minijeu'` : la
+// fiche de la zone lance le mini-jeu, et sa victoire appelle trouverIndice(trait), voir mgSuccessIndice dans minijeux/noyau.js).
+// Fait pour l'instant : les Ténèbres (type 'tenebres'). `dialogue` (facultatif) = la scène jouée après la victoire, sinon on lit `trouvaille`.
 // Les traits qui ne sont PAS dans cette liste restent cachés : ce sont eux qui départagent les derniers suspects à la fin.
 const CASE_INDICES = [
   { trait: 'cheveux_clairs', lieu: 'tenebres',
-    quete: { provisoire: true, nom: "Interroger l'ombre", desc: "Dans les Ténèbres, on voit mal mais tout se sait. Quelqu'un a croisé une silhouette." },
-    trouvaille: "Une voix sort de l'ombre : « J'ai vu passer une silhouette, cette nuit-là. Dans le noir, aucune mèche claire. Rien de blond, rien de blanc. Que du foncé. »" },
+    // v20.37 : VRAIE quête (mini-jeu « La Descente des Ténèbres », 3 actes : js/minijeux/tenebres*.js). `dialogue` = la scène jouée après la victoire.
+    quete: { type: 'tenebres', nom: "La Descente des Ténèbres", bouton: "▶ Descendre dans les Ténèbres",
+      desc: "Dans les Ténèbres, on voit mal mais tout se sait : quelqu'un a croisé une silhouette, cette nuit-là. Pour qu'il parle, il faudra descendre jusqu'à lui : une crypte à éclairer, un gouffre à traverser, puis un face-à-face avec la Voix. Trois lanternes par épreuve." },
+    trouvaille: "Une voix sort de l'ombre : « J'ai vu passer une silhouette, cette nuit-là. Dans le noir, aucune mèche claire. Rien de blond, rien de blanc. Que du foncé. »",
+    dialogue: [
+      "Les Ténèbres se dissipent. Quelque part au fond, la Voix reprend son souffle.",
+      "« J'ai vu passer une silhouette, cette nuit-là. Dans le noir, aucune mèche claire. Rien de blond, rien de blanc. Que du foncé. »",
+      { who: 'Coco', whoId: 'coco', text: "Pas de cheveux clairs. Je le note au dossier (touche J). Ça en fait déjà du monde en moins." }
+    ] },
   { trait: 'grand', lieu: 'ecole',
     quete: { provisoire: true, nom: "Le tableau de la salle B13", desc: "Un tableau noir, de la craie, et quelqu'un qui n'a pas pu tout effacer." },
     trouvaille: "Au fond de la salle B13, le HAUT du tableau n'a jamais été effacé : celui qui a nettoyé n'arrivait pas à l'atteindre. Il a dû monter sur une chaise. Pas très grand, donc." },

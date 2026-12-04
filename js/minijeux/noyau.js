@@ -109,7 +109,8 @@ function launchMiniGame(zone, opts) {
     meme: { title: "🎭 Le Meme Parfait", lines: ["Un quiz sur les private jokes du groupe !", "Une mauvaise réponse se grise : il faut retrouver la bonne pour passer à la question suivante.", "3 erreurs au total sur tout le quiz font perdre.", "10 questions à réussir pour gagner !"], keys: ["Clic sur une réponse"] },
     enigmes: { title: "📚 L'Énigme du Sarcasme", lines: ["Emma te pose 10 énigmes, 25 secondes chacune.", "Réponds avec 1, 2, 3, 4 ou la souris.", "Tu as 3 vies : chaque erreur en coûte une. À zéro, son regard méprisant te suivra à vie."], keys: ["1 2 3 4 Répondre"] },
     mode: { title: "👗 Le Défilé Éclair", lines: ["Compose la tenue parfaite, SANS chrono : prends le temps qu'il te faut.", "Choisis UNE pièce dans chacune des 4 catégories.", "Puis valide : le jury note ton style... et l'harmonie haut-bas aussi !"], keys: ["Clic pour choisir", "Valider quand tu es prêt !"] },
-    charme: { title: "🍸 La Soirée Mondaine", lines: ["Trois personnes à draguer, une par une.", "Chaque bonne réplique fait grimper la jauge, chaque ratée la fait chuter.", "Jauge pleine = dragué(e). Jauge à zéro ou plus de moments = raté, mais tu passes à la suivante.", "Il te faut au moins 1 jauge pleine sur 3 pour gagner."], keys: ["Clic ou 1 2 3 pour répondre"] }
+    charme: { title: "🍸 La Soirée Mondaine", lines: ["Trois personnes à draguer, une par une.", "Chaque bonne réplique fait grimper la jauge, chaque ratée la fait chuter.", "Jauge pleine = dragué(e). Jauge à zéro ou plus de moments = raté, mais tu passes à la suivante.", "Il te faut au moins 1 jauge pleine sur 3 pour gagner."], keys: ["Clic ou 1 2 3 pour répondre"] },
+    tenebres: { title: "🏮 La Descente des Ténèbres", lines: ["Trois épreuves d'affilée, trois lanternes par épreuve : chaque contact en éteint une, et on repart tout de suite.", "I · La Lanterne : ramasse 6 lucioles dans la crypte noire. Les yeux dans le noir sont des Ombres : fuis-les !", "II · Le Gouffre : tombe en glissant à gauche et à droite, entre les piques et les chauves-souris.", "III · La Voix : esquive ses attaques dans une petite boîte. À la fin, elle te dit ce qu'elle sait.", "Si tu tombes à zéro lanterne, tu reprends au début de l'acte où tu as perdu."], keys: ["← ↑ → ↓ Déplacement"] }
   };
   if (tutos[zone.quete.type] && !(opts && opts.skipTuto)) {
     const t = tutos[zone.quete.type];
@@ -124,7 +125,7 @@ function launchMiniGame(zone, opts) {
 
 function actuallyLaunch(mg, zone, mgCanvas, mgDOM, mgStateRef) {
   mgStateRef.startTime = performance.now(); // le chrono du record démarre APRÈS la fiche d'instructions
-  Snd.music(zone.quete.type === 'rythme' ? null : 'mini'); // le rythme a sa propre musique
+  Snd.music(zone.quete.type === 'rythme' ? null : (zone.quete.type === 'tenebres' ? 'ombre' : 'mini')); // le rythme a sa propre musique, les Ténèbres aussi
   if (mg.type === 'canvas') {
     mgCanvas.style.display = 'block';
     activeMiniGame = mg;
@@ -159,6 +160,7 @@ function mgSuccess(zone) {
   // Évite un « Raté » qui écrase un « Bravo » (clic tardif sur une bulle) et les victoires
   // fantômes si on quitte pendant un délai (ex. le jury de Lilie, 1,5 s).
   if (!mgState || mgState.over) return;
+  if (zone.indiceTrait) { mgSuccessIndice(zone); return; }   // quête d'une zone d'enquête (pas un pote)
   if (mgState) { mgState.won = true; mgState.over = true; }
   if (mgAnimationId) { cancelAnimationFrame(mgAnimationId); mgAnimationId = null; }
   const firstTime = !state.persosDebloques.includes(zone.id);
@@ -209,6 +211,41 @@ function mgSuccess(zone) {
   document.getElementById('mgMessage').classList.add('active');
   Snd.play(firstTime ? 'unlock' : 'win'); fxConfetti(firstTime);
 }
+// v20.37 : victoire d'une quête d'INDICE (mini-jeu d'une zone d'enquête, ex. « La Descente des Ténèbres »). Contrairement à la victoire d'un pote,
+// ça ne recrute personne : ça enregistre l'indice (trouverIndice), met à jour le record d'étoiles (rangé sous « indice:<trait> ») et,
+// au clic sur « Continuer », la scène de la trouvaille est jouée (voir ficheLieuApresQuete, interface/fiche-lieu.js).
+function mgSuccessIndice(zone) {
+  mgState.won = true; mgState.over = true;
+  if (mgAnimationId) { cancelAnimationFrame(mgAnimationId); mgAnimationId = null; }
+  const nouveau = trouverIndice(zone.indiceTrait);
+  mgState.indiceNouveau = nouveau;
+  const secs = (performance.now() - mgState.startTime) / 1000, type = zone.quete.type, stars = starsFor(type, mgState);
+  const cle = 'indice:' + zone.indiceTrait;
+  const rec = state.records[cle] || (state.records[cle] = { best: null, stars: 0, wins: 0 });
+  const starsBefore = rec.stars || 0;
+  rec.wins++;
+  if (rec.best === null || secs < rec.best) rec.best = Math.round(secs * 10) / 10;
+  if (stars > rec.stars) rec.stars = stars;
+  const newStarRecord = starsBefore > 0 && stars > starsBefore;
+  saveGame();
+  document.getElementById('mgMsgTitle').textContent = nouveau ? '🔎 Indice trouvé !' : '✅ Réussi !';
+  document.getElementById('mgMsgText').textContent = nouveau
+    ? 'Tu as traversé les Ténèbres jusqu\'au bout. La Voix a quelque chose à te dire…'
+    : 'Tu as de nouveau traversé les Ténèbres. L\'indice est déjà dans ton dossier (J).';
+  document.getElementById('mgMsgBtn').textContent = 'Continuer';
+  const rbtn = document.getElementById('mgRetryBtn'), canBetter = stars < 3;
+  rbtn.textContent = canBetter ? '🔁 Viser ' + '★'.repeat(stars + 1) : '🔁 Rejouer';
+  rbtn.classList.toggle('show', !nouveau);   // la première fois on enchaîne sur la trouvaille
+  document.getElementById('mgStars').innerHTML = [1, 2, 3].map(i => i <= stars ? '★' : '<span class="off">★</span>').join('');
+  const lignes = [], detail = starDetailFor(type, mgState);
+  if (detail) lignes.push(detail);
+  if (stars < 3 && STAR_RULES[type]) lignes.push('Pour ' + '★'.repeat(stars + 1) + ' : ' + STAR_RULES[type].goals[stars - 1]);
+  if (newStarRecord) lignes.push('🏆 Nouveau record d\'étoiles !');
+  else if (starsBefore > stars) lignes.push('Ton record : ' + '★'.repeat(starsBefore) + '☆'.repeat(3 - starsBefore));
+  document.getElementById('mgRecord').innerHTML = lignes.join('<br>');
+  document.getElementById('mgMessage').classList.add('active');
+  Snd.play(nouveau ? 'unlock' : 'win'); fxConfetti(nouveau);
+}
 function mgFail(zone, msg) {
   if (!mgState || mgState.over) return; // voir mgSuccess
   if (mgState) mgState.over = true;
@@ -244,12 +281,15 @@ document.getElementById('mgRetryBtn').addEventListener('click', () => {
 });
 document.getElementById('mgMsgBtn').addEventListener('click', () => {
   const zg = (mgState && mgState.zone) || null;
+  const indNouveau = !!(mgState && mgState.indiceNouveau);
   document.getElementById('mgRetryBtn').classList.remove('show');
   Snd.music('hub');
   document.getElementById('mgMessage').classList.remove('active');
   document.getElementById('miniGameContainer').classList.remove('active');
   if (activeMiniGame && activeMiniGame.cleanup) activeMiniGame.cleanup();
   activeMiniGame = null; mgState = null; gameState = 'playing'; updateHUD();
+  // Quête d'une zone d'enquête : après une victoire, on joue la scène de la trouvaille ; après une défaite, retour au hub
+  if (zg && zg.indiceTrait) { ficheLieuApresQuete(zg, indNouveau); return; }
   // Tuto : tant que la course de Coco n'est pas gagnée, on la relance
   if (zg && zg.id === 'coco' && !state.persosDebloques.includes('coco')) {
     launchMiniGame(zones.find(z => z.id === 'coco'));

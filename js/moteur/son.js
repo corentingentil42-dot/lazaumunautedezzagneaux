@@ -73,6 +73,7 @@ const Snd = (() => {
     crash:  t => { noise(t, 0.22, 0.45, 600); tone(190, t, 0.2, { type: 'sawtooth', vol: 0.2, to: 70 }); },
     boost:  t => { tone(300, t, 0.22, { type: 'square', vol: 0.12, to: 900 }); tone(450, t + 0.05, 0.2, { type: 'triangle', vol: 0.14, to: 1200 }); },
     beep:   t => tone(520, t, 0.14, { type: 'square', vol: 0.14 }),
+    zap:    t => { noise(t, 0.16, 0.35, 2600); tone(1400, t, 0.2, { type: 'sawtooth', vol: 0.11, to: 260 }); },   // rayon des Ténèbres (v20.37)
     go:     t => { tone(780, t, 0.35, { type: 'square', vol: 0.15 }); tone(1170, t, 0.35, { type: 'triangle', vol: 0.13 }); },
     unlock: t => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.1, i === 6 ? 0.55 : 0.14, { vol: 0.13 }))
   };
@@ -97,7 +98,9 @@ const Snd = (() => {
     try { SFX[name](ac.currentTime + 0.001); } catch (e) {}
   }
   // Musique : petite boucle générée (Am-F-C-G) ; 'hub' calme, 'mini' plus vive, null = silence.
-  const MUS = { hub: { bpm: 84, wave: 'triangle', vol: 1 }, mini: { bpm: 112, wave: 'square', vol: 0.5 } };
+  // 'ombre' (v20.37, La Descente des Ténèbres) : lent, grave, en mineur (Ré m - Si♭ - Sol m - La) ; `prog` = ses propres accords
+  const MUS = { hub: { bpm: 84, wave: 'triangle', vol: 1 }, mini: { bpm: 112, wave: 'square', vol: 0.5 },
+                ombre: { bpm: 76, wave: 'triangle', vol: 0.95, prog: [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]] } };
   const PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
   let mood = null, timer = null, nextT = 0, stepN = 0;
   function tick() {
@@ -106,7 +109,7 @@ const Snd = (() => {
     const m = MUS[mood], spb = 60 / m.bpm / 2;
     if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05;
     while (nextT < ac.currentTime + 0.4) {
-      const bar = Math.floor(stepN / 8) % 4, k = stepN % 8, ch = PROG[bar];
+      const bar = Math.floor(stepN / 8) % 4, k = stepN % 8, ch = (m.prog || PROG)[bar];
       const pat = [0, 1, 2, 1, 2, 1, 0, 1];
       tone(mtof(ch[pat[k]] + 12), nextT, spb * 1.6, { type: m.wave, vol: 0.5 * m.vol, bus: musBus });
       if (k === 0) tone(mtof(ch[0] - 12), nextT, spb * 6, { type: 'sine', vol: 0.9 * m.vol, bus: musBus });
