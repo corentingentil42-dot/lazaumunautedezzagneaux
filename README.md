@@ -19,7 +19,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | Les **suspects** et leurs traits | **le tableau** `tableau-des-100-suspects.ods` → `python3 outils/importer-tableau.py` (régénère `js/enquete/suspects-data.js`) → `node outils/verifier-enquete.js` (contrôle) |
 | Les **indices** (quel trait, dans quelle zone, texte de la trouvaille), les témoignages des potes | `js/enquete/donnees.js` (`CASE_INDICES`, `CASE_TEMOIGNAGES`) |
 | Les **zones d'enquête** (Ténèbres, École, Amis, Famille) : où elles sont, quand elles s'ouvrent, leur look | `js/donnees/lieux.js` (règles d'ouverture : colonnes du tableau) + `js/rendu/lieux.js` (dessin) |
-| Les **images des zones** (bâtiments, bannières) | `PROMPTS-IMAGES.md` (prompts + dimensions) puis `python3 outils/preparer-image.py` → `assets/lieux/` |
+| Les **images du jeu** (persos, Coco, zones, maisons, objets des mini-jeux, titre, icône) | `PROMPTS-IMAGES.md` (prompts + dimensions) ; zones : puis `python3 outils/preparer-image.py` → `assets/lieux/` |
 | L'affichage du journal d'enquête (touche J) | `js/enquete/journal.js` |
 | Les **sons** (tous générés par le code) | `js/moteur/son.js` |
 | Le **zoom** du hub (ordinateur ×2,4 / téléphone ×1,6) et la **vitesse** du joueur | `js/moteur/monde.js` (`HUB_ZOOM_PC`, `HUB_ZOOM_TOUCH`, `player.speed`) |
@@ -57,7 +57,7 @@ assets/             Les images (portraits, sprites, illustrations de mini-jeux)
 outils/             Petits utilitaires (numéro de version, import du tableau des suspects, contrôle de l'enquête, mise au format des images)
 manifest.webmanifest + sw.js   Pour « Installer l'application » / « Sur l'écran d'accueil » (le jeu s'ouvre alors en plein écran, sans barre d'adresse)
 tableau-des-100-suspects.ods    Le tableau des suspects, des traits et des zones (c'est LUI la source : le jeu s'en nourrit)
-PROMPTS-IMAGES.md              Les prompts (+ dimensions exactes) pour fabriquer les images des zones avec un générateur
+PROMPTS-IMAGES.md              Les prompts (+ dimensions exactes) pour fabriquer TOUTES les images du jeu avec un générateur (style du jeu inclus)
 ```
 
 ### CSS (`css/`)

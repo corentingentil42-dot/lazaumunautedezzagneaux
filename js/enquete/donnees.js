@@ -44,19 +44,19 @@ const CASE_COUPABLE = (CASE_SUSPECTS.find(s => s.coupable) || {}).id;
 // Fait pour l'instant : les Ténèbres (type 'tenebres'). `dialogue` (facultatif) = la scène jouée après la victoire, sinon on lit `trouvaille`.
 // Les traits qui ne sont PAS dans cette liste restent cachés : ce sont eux qui départagent les derniers suspects à la fin.
 const CASE_INDICES = [
-  { trait: 'cheveux_clairs', lieu: 'tenebres',
+  { trait: 'grand', lieu: 'tenebres',   // v20.38 : le 1er indice est celui qui élimine le MOINS de suspects (10 sur 45), pour ne pas trop vider la liste d'entrée
     // v20.37 : VRAIE quête (mini-jeu « La Descente des Ténèbres », 3 actes : js/minijeux/tenebres*.js). `dialogue` = la scène jouée après la victoire.
     quete: { type: 'tenebres', nom: "La Descente des Ténèbres", bouton: "▶ Descendre dans les Ténèbres",
       desc: "Dans les Ténèbres, on voit mal mais tout se sait : quelqu'un a croisé une silhouette, cette nuit-là. Pour qu'il parle, il faudra descendre jusqu'à lui : une crypte à éclairer, un gouffre à traverser, puis un face-à-face avec la Voix. Trois lanternes par épreuve." },
-    trouvaille: "Une voix sort de l'ombre : « J'ai vu passer une silhouette, cette nuit-là. Dans le noir, aucune mèche claire. Rien de blond, rien de blanc. Que du foncé. »",
+    trouvaille: "Une voix sort de l'ombre : « J'ai vu passer une silhouette, cette nuit-là. Elle est passée sous la poutre basse sans se baisser. Un grand escogriffe se serait cogné. Pas grand, la silhouette. »",
     dialogue: [
       "Les Ténèbres se dissipent. Quelque part au fond, la Voix reprend son souffle.",
-      "« J'ai vu passer une silhouette, cette nuit-là. Dans le noir, aucune mèche claire. Rien de blond, rien de blanc. Que du foncé. »",
-      { who: 'Coco', whoId: 'coco', text: "Pas de cheveux clairs. Je le note au dossier (touche J). Ça en fait déjà du monde en moins." }
+      "« J'ai vu passer une silhouette, cette nuit-là. Elle est passée sous la poutre basse sans se baisser. Un grand escogriffe se serait cogné. Là : rien. Pas grand, la silhouette. »",
+      { who: 'Coco', whoId: 'coco', text: "Pas grand. Je le note au dossier (touche J). Ça fait déjà quelques suspects en moins." }
     ] },
-  { trait: 'grand', lieu: 'ecole',
+  { trait: 'cheveux_clairs', lieu: 'ecole',
     quete: { provisoire: true, nom: "Le tableau de la salle B13", desc: "Un tableau noir, de la craie, et quelqu'un qui n'a pas pu tout effacer." },
-    trouvaille: "Au fond de la salle B13, le HAUT du tableau n'a jamais été effacé : celui qui a nettoyé n'arrivait pas à l'atteindre. Il a dû monter sur une chaise. Pas très grand, donc." },
+    trouvaille: "Collé sur l'éponge du tableau de la salle B13 : un cheveu. Sur le blanc de la craie, il se voit comme le nez au milieu de la figure : sombre. Aucune mèche blonde, rien de clair. Le voleur n'a pas les cheveux clairs." },
   { trait: 'sportif', lieu: 'ecole',
     quete: { provisoire: true, nom: "La piste du couloir", desc: "Des traces de pas dans le couloir du gymnase. Elles racontent une fuite." },
     trouvaille: "Dans le couloir du gymnase, des traces de pas... en chaussons. Elles s'arrêtent au bout de dix mètres, à bout de souffle, devant la machine à café. Un coureur de fond, ça ? Non. Pas sportif." },

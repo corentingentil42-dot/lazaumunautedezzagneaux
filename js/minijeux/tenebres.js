@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* =====================================================================
-   LA DESCENTE DES TÉNÈBRES (v20.37) — la vraie quête de l'indice « cheveux clairs » (zone des Ténèbres), à la place du bouton « Fouiller ».
+   LA DESCENTE DES TÉNÈBRES (v20.37) — la vraie quête de l'indice « grand » (zone des Ténèbres), à la place du bouton « Fouiller ».
    UNE quête, TROIS actes très différents, enchaînés d'une traite (~2 min) :
      Acte I   La Lanterne — explorer une crypte dans le noir, ramasser des lucioles, fuir les Ombres (tenebres-lanterne.js)
      Acte II  Le Gouffre  — tomber dans un puits sans fin en esquivant pierres et chauves-souris (tenebres-gouffre.js)
