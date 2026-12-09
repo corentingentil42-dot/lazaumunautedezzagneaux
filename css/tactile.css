@@ -140,7 +140,7 @@
   body.touch #tutorialOverlay button,
   body.touch #zoneOverlay button,
   body.touch #endScreen button,
-  body.touch #titleScreen button:not(#btnMaj) {
+  body.touch #titleScreen button:not(#btnMaj):not(#btnModeChanger) {
     min-height: var(--ui-h); padding: 0 calc(var(--ui-h) * 0.6); font-size: var(--ui-fs); line-height: 1.1;
   }
   body.touch #dialogueSkip { min-height: calc(var(--ui-h) * 0.85); padding: 0 calc(var(--ui-h) * 0.5); border-radius: 999px; }

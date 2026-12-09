@@ -12,6 +12,9 @@ function newGameFromTitle() {
 }
 function startGame(fresh) {
   if (gameState !== 'title') return; // garde : Entrée + clic ne doivent pas lancer la partie deux fois
+  // v20.40 : si le joueur lance sans avoir répondu à « Ordinateur ou Téléphone ? » (touche Entrée),
+  // on retient l'appareil détecté automatiquement, comme s'il avait cliqué sur le bouton.
+  if (!appareilChoisi) choisirAppareil(APPAREIL_AUTO, true);
   if (fresh === true) resetGame(); else loadGame();
   refreshWanderers();
   gameState = 'playing';

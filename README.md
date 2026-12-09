@@ -2,7 +2,7 @@
 
 Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on recrute toute la bande en réussissant leur mini-jeu, on remplit le journal d'enquête (touche **J**) et on allume le Grand Feu.
 
-**Jouer :** ouvrir `index.html` (ou le lien GitHub Pages du dépôt). Marche sur ordinateur (clavier) et sur téléphone en paysage (commandes tactiles). La partie se sauvegarde toute seule dans le navigateur (`localStorage`) — voir « Limites de la sauvegarde » plus bas.
+**Jouer :** ouvrir `index.html` (ou le lien GitHub Pages du dépôt). Au premier lancement, le jeu demande sur quel appareil tu joues : **Ordinateur** (clavier) ou **Téléphone** (commandes tactiles, joystick) ; le choix est mémorisé et on peut le changer sur l'écran-titre. La partie se sauvegarde toute seule dans le navigateur (`localStorage`) — voir « Limites de la sauvegarde » plus bas.
 
 ---
 
@@ -22,7 +22,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | Les **images du jeu** (persos, Coco, zones, maisons, objets des mini-jeux, titre, icône) | `PROMPTS-IMAGES.md` (prompts + dimensions) ; zones : puis `python3 outils/preparer-image.py` → `assets/lieux/` |
 | L'affichage du journal d'enquête (touche J) | `js/enquete/journal.js` |
 | Les **sons** (tous générés par le code) | `js/moteur/son.js` |
-| Le **zoom** du hub (ordinateur ×2,4 / téléphone ×1,6) et la **vitesse** du joueur | `js/moteur/monde.js` (`HUB_ZOOM_PC`, `HUB_ZOOM_TOUCH`, `player.speed`) |
+| Le **zoom** du hub (ordinateur ×1,9 / téléphone ×1,6) et la **vitesse** du joueur | `js/moteur/monde.js` (`HUB_ZOOM_PC`, `HUB_ZOOM_TOUCH`, `player.speed`) |
 | La **taille** du joystick et de tous les boutons sur téléphone | `css/tactile.css` (variables `--pad`, `--bigbtn`, `--smallbtn`, `--rhbtn`, `--ui-h`, `--ui-fs` en haut du fichier) |
 | Les **rochers solides** / collisions du hub | `js/moteur/mise-a-jour.js` (`rockHit`) |
 | La **course de Coco** : concurrents, difficulté, circuit | `js/minijeux/coco-course.js` (`COURSE`, `COURSE_RIVALS`) |
@@ -30,7 +30,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | La **sauvegarde** | `js/moteur/sauvegarde.js` |
 | Le **look du décor** (sol, arbres, maisons, place, persos) | `js/rendu/*.js` |
 | Les **couleurs / tailles / mise en page** d'un écran | `css/*.css` (voir tableau CSS) |
-| L'écran-titre (texte, note de sauvegarde, boutons) | `index.html` + `css/titre.css` |
+| L'écran-titre (question Ordinateur / Téléphone, textes, note de sauvegarde, boutons) | `index.html` + `css/titre.css` (logique : `js/moteur/tactile.js`) |
 | Les commandes tactiles (joystick, boutons) | `js/moteur/tactile.js` + `css/tactile.css` |
 | La **taille de l'écran**, le **plein écran** et l'orientation (téléphone) | `js/moteur/ecran.js` |
 | La mise en page des **petits écrans** (téléphone en paysage) | `css/petit-ecran.css` (+ `css/tactile.css`) |

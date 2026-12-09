@@ -5,11 +5,42 @@
 
 /* ---------- ÉCRAN TACTILE (téléphone / tablette) ---------- */
 let IS_TOUCH = false;
-function enableTouch() { if (IS_TOUCH) return; IS_TOUCH = true; document.body.classList.add('touch'); touchLastMode = ''; fitView(); }
+function enableTouch() {
+  // v20.40 : si le joueur a choisi « Ordinateur » à l'écran-titre, un toucher accidentel ne réactive pas le mode tactile.
+  if (IS_TOUCH || appareilChoisi === 'pc') return;
+  IS_TOUCH = true; document.body.classList.add('touch'); touchLastMode = ''; fitView();
+}
+// Détection auto (avant v20.40, c'était la seule façon de décider) : pointeur grossier (téléphone / tablette) ou ?touch=1.
 try { if ((window.matchMedia && matchMedia('(pointer: coarse)').matches) || /[?&]touch=1/.test(location.search)) IS_TOUCH = true; } catch (e) {}
 window.addEventListener('touchstart', enableTouch, { once: true, passive: true });
 if (IS_TOUCH) { document.body.classList.add('touch'); fitView(); }
 let touchLastMode = '';
+
+/* ---------- v20.40 : le joueur choisit « Ordinateur ou Téléphone ? » au démarrage ---------- */
+// L'écran-titre pose la question (bloc #modeChoix dans index.html, câblé dans demarrage.js). Le choix est mémorisé
+// (localStorage), appliqué immédiatement (classe body.touch = joystick, gros boutons, grands textes, boutons système)
+// et changeable à tout moment depuis l'écran-titre. Sans choix mémorisé, la détection auto ci-dessus reste en place.
+const APPAREIL_CLE = 'zagneaux-appareil';
+const APPAREIL_AUTO = IS_TOUCH ? 'tactile' : 'pc';
+let appareilChoisi = null;   // 'pc' | 'tactile' | null (= pas encore demandé)
+try { const v = localStorage.getItem(APPAREIL_CLE); if (v === 'pc' || v === 'tactile') appareilChoisi = v; } catch (e) {}
+function choisirAppareil(mode, memo) {
+  appareilChoisi = (mode === 'pc') ? 'pc' : 'tactile';
+  if (memo !== false) { try { localStorage.setItem(APPAREIL_CLE, appareilChoisi); } catch (e) {} }
+  if (appareilChoisi === 'tactile') { enableTouch(); }
+  else {
+    IS_TOUCH = false;
+    const cl = document.body.classList;
+    cl.remove('touch');
+    ['t-hub', 't-dialogue', 't-arrows', 't-jump', 't-asdf'].forEach(c => cl.remove(c));
+    touchLastMode = ''; fitView();
+  }
+}
+function oublierChoixAppareil() { appareilChoisi = null; try { localStorage.removeItem(APPAREIL_CLE); } catch (e) {} }
+// Choix mémorisé = appliqué dès le chargement de la page : un PC sur lequel le joueur a choisi
+// « Téléphone » démarre directement avec le joystick et les gros boutons, et inversement.
+if (appareilChoisi === 'tactile') enableTouch();
+else if (appareilChoisi === 'pc') { IS_TOUCH = false; document.body.classList.remove('touch'); fitView(); }
 const KEYCODES = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', ' ': 'Space', Enter: 'Enter' };
 function pressKey(key, down) {
   const code = KEYCODES[key] || ('Key' + key.toUpperCase());

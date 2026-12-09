@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* ============ INITIALISATION ============ */
-const GAME_VERSION = 'v20.39';
+const GAME_VERSION = 'v20.40';
 // Diagnostic (touche D) : teste en direct les fichiers de Coco pour voir
 // ce qui se charge et ce qui manque, et affiche d'où le jeu est ouvert.
 function runDiagnostics() {
@@ -86,6 +86,26 @@ function checkAssetsPresence() {
   document.getElementById('titlePrompt').innerHTML = hs
     ? '<span class="hintKb">Entrée : continuer · N : nouvelle partie</span><span class="hintTouch">Ta partie t\'attend : touche « Commencer »</span>'
     : '<span class="hintKb">Appuie sur Entrée pour commencer</span><span class="hintTouch">Touche « Commencer » pour jouer</span>';
+  // v20.40 : la question « Ordinateur ou Téléphone ? » de l'écran-titre (logique dans js/moteur/tactile.js).
+  // Tant qu'elle n'a pas de réponse, « Commencer » est caché : le jeu demande D'ABORD l'appareil.
+  const elModeQuestion = document.getElementById('modeQuestion');
+  const elModeBtns = document.getElementById('modeBtns');
+  const elModeResume = document.getElementById('modeResume');
+  const elTitlePrompt = document.getElementById('titlePrompt');
+  const elTitleBtns = document.querySelector('.titleBtns');
+  function rafraichirModeUI() {
+    const demande = !appareilChoisi;
+    elModeQuestion.style.display = demande ? 'block' : 'none';
+    elModeBtns.style.display = demande ? 'flex' : 'none';
+    elModeResume.hidden = demande;
+    elTitlePrompt.style.display = demande ? 'none' : '';
+    elTitleBtns.style.display = demande ? 'none' : 'flex';
+    if (!demande) document.getElementById('modeResumeNom').textContent = (appareilChoisi === 'pc') ? 'Ordinateur' : 'Téléphone / tablette';
+  }
+  document.getElementById('btnModePc').addEventListener('click', () => { choisirAppareil('pc'); rafraichirModeUI(); });
+  document.getElementById('btnModeTactile').addEventListener('click', () => { choisirAppareil('tactile'); rafraichirModeUI(); });
+  document.getElementById('btnModeChanger').addEventListener('click', () => { oublierChoixAppareil(); rafraichirModeUI(); });
+  rafraichirModeUI();
   document.getElementById('btnTitleStart').addEventListener('click', () => startGame(false));
   document.getElementById('btnTitleNew').addEventListener('click', newGameFromTitle);
   // Écran-titre : simple dégradé (css/titre.css), rien à dessiner tant qu'on n'a pas lancé la partie.

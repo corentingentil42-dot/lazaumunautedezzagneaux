@@ -76,3 +76,17 @@ body.ios-browser #fsHint { display: none; }
   font-size: 11px; font-weight: normal; text-decoration: underline dotted; text-underline-offset: 2px;
 }
 #titleScreen #btnMaj:hover { background: transparent; color: #cfe8d9; }
+
+/* ======== v20.40 : la question « Ordinateur ou Téléphone ? » ======== */
+#modeChoix { margin: 4px 0 2px; }
+#modeQuestion { color: #cfe8d9; font-size: 17px; margin-bottom: 10px; }
+.modeBtns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+#modeResume { color: #9db3a8; font-size: 12px; margin-top: 10px; }
+#modeResume b { color: #cfe8d9; }
+#btnModeChanger {
+  background: transparent; color: #ffd76b; border: 1.5px solid rgba(255,215,107,0.55); border-radius: 999px;
+  padding: 2px 12px; font-size: 11.5px; cursor: pointer; font-family: inherit; margin-left: 6px;
+}
+#btnModeChanger:hover { background: rgba(255,215,107,0.12); }
+body.touch #modeQuestion { font-size: calc(var(--ui-fs, 20px) * 0.95); margin-bottom: calc(var(--ui-fs, 20px) * 0.4); }
+body.touch #titleScreen #btnModeChanger { min-height: 34px; padding: 2px 16px; font-size: 13px; }
