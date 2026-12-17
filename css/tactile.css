@@ -180,3 +180,17 @@
   }
   /* Quiz de Magir (mini-jeu « texte ») : l'image était trop haute pour une fenêtre de ~720 px (la 3e et la 4e réponse sortaient de l'écran) */
   body.touch .meme-img-wrap, body.touch .meme-img-wrap img { max-height: calc(28 * var(--vh, 1vh)); }
+
+  /* ---------- v21 : le combat et l'équipe de combat sur téléphone ----------
+     Les boutons du combat suivent --ui-h / --ui-fs comme tous les boutons « normaux »
+     (le panneau #cbEquipePanel est déjà couvert par #zoneOverlay / panneaux pour ses cartes). */
+  body.touch #cbActions button { min-height: var(--ui-h); padding: 0 calc(var(--ui-h) * 0.35); font-size: var(--ui-fs); }
+  body.touch #cbActions .cbBtn small { font-size: calc(var(--ui-fs) * 0.66); }
+  body.touch #cbEquipePanel button { min-height: max(40px, calc(var(--ui-h) * 0.72)); font-size: calc(var(--ui-fs) * 0.85); }
+  body.touch #cbEquipePanel h2 { font-size: calc(var(--ui-fs) * 1.2); }
+  body.touch #cbEquipePanel .sub { font-size: calc(var(--ui-fs) * 0.7); }
+  body.touch #btnCloseCBEquipe { width: calc(var(--ui-h) * 0.9); height: calc(var(--ui-h) * 0.9); font-size: calc(var(--ui-h) * 0.38); }
+  body.touch .cbSlot canvas, body.touch .cbSlot .cbEmojiPote { width: calc(var(--ui-h) * 1.15); height: calc(var(--ui-h) * 1.15); }
+  body.touch .cbNom { font-size: calc(var(--ui-fs) * 0.82); }
+  body.touch #cbLog p { font-size: calc(var(--ui-fs) * 0.8); }
+  body.touch .cbHp { width: calc(46vw); height: calc(var(--ui-h) * 0.34); }

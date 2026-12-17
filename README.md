@@ -2,6 +2,8 @@
 
 Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on recrute toute la bande en réussissant leur mini-jeu, on remplit le journal d'enquête (touche **J**) et on allume le Grand Feu.
 
+**L'Après-Feu (v21) :** depuis que le Grand Feu s'est allumé, des Ombres rôdent à la **Lisière des Ombres** 🌫️ (une entrée au bord du hub). Combats au tour par tour façon Pokémon, **optionnels** : tu choisis une équipe de 1 à 4 potes (menu **R → ⚔ Combat**), chaque pote a son élément (🔥 Feu de Camp → 🎉 Fête → 🌙 Nuit → ⚡ Énergie → 🌑 Ténèbres → 🔥) et ses coups. Les victoires rapportent de l'XP (niveaux, nouveaux coups) et du butin (🍪 guimauves · 🪵 bois · ⭐ étoiles) ; quand TOUS les potes atteignent un palier commun (5, 10, 15…), tout le monde gagne +10 % de stats. Les guimauves servent d'objets en combat et d'**améliorations permanentes** (PV/ATQ/DÉF). Le feu de camp du hub soigne l'équipe gratuitement ; battre le boss de la Lisière (l'Ombre de Michel 👹) ouvre la tente de repos.
+
 **Jouer :** ouvrir `index.html` (ou le lien GitHub Pages du dépôt). Au premier lancement, le jeu demande sur quel appareil tu joues : **Ordinateur** (clavier) ou **Téléphone** (commandes tactiles, joystick) ; le choix est mémorisé et on peut le changer sur l'écran-titre. La partie se sauvegarde toute seule dans le navigateur (`localStorage`) — voir « Limites de la sauvegarde » plus bas.
 
 ---
@@ -12,6 +14,18 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 |---|---|
 | Ajouter / changer un perso (nom, couleurs, traits) | `js/donnees/personnages.js` |
 | Changer la **difficulté des étoiles** (seuils ★★ / ★★★, étoiles bonus) | `js/minijeux/etoiles.js` |
+| Changer les **éléments** / le cercle des forces du combat | `js/donnees/elements.js` |
+| Changer les **attaques des potes** (niveaux de déblocage, puissance, PP), les **paliers d'équipe** (+10 %) ou les **améliorations** à la guimauve | `js/donnees/attaques.js` (règles) + le bloc `cb` de chaque perso dans `js/donnees/personnages.js` (élément, stats, noms des coups) |
+| Ajouter / changer une **créature sauvage** ou une **ombre de pote** (stats, coups, butin, look) | `js/donnees/creatures.js` |
+| Changer la **zone d'exploration** (la Lisière des Ombres : pool de créatures, niveaux, boss) | `js/donnees/creatures.js` (`EXPLORATIONS`) |
+| Le **dessin des créatures** (un PNG `assets/creatures/<id>.png` remplace le dessin du code) | `js/rendu/creatures.js` |
+| Les **règles du combat** (dégâts, IA sauvage, ordre des tours, XP, butin) | `js/combat/combat-moteur.js` (logique pure, testable sans navigateur) |
+| L'**écran de combat** (menus Combattre/Objet/Pote/Fuir, victoire, défaite, fuite) | `js/combat/combat.js` |
+| La **fiche d'une zone d'exploration** (rencontres, boss, tente de repos, butin) | `js/interface/fiche-exploration.js` |
+| Le panneau **⚔ Équipe de combat** (choisir les 4 combattants, XP, améliorations) | `js/interface/equipe-combat.js` |
+| Le **look de l'entrée de la Lisière** | `js/rendu/lieux.js` (`lieuLisiere`) |
+| Le **design du combat** et du panneau équipe de combat | `css/combat.css` (tailles tactiles dans `css/tactile.css`) |
+| Contrôler le **combat sans navigateur** (données, combats simulés, XP, paliers) | `node outils/tester-combat.js` |
 | Modifier **un mini-jeu** précis | `js/minijeux/<perso>-<jeu>.js` (1 fichier par jeu, voir tableau) |
 | Changer ce qui se passe quand on lance / gagne / perd un mini-jeu, l'écran de fin, « Rejouer » | `js/minijeux/noyau.js` |
 | Modifier les **dialogues** d'un perso | `js/donnees/dialogues-*.js` (affinités, communs, zones, ambiance) |
@@ -48,12 +62,13 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 index.html          La structure de la page (le « squelette » : écrans, boutons, canvas) + la liste des fichiers à charger
 css/                Le design : 1 fichier par grande famille d'écrans
 js/                 Le code du jeu, rangé par rôle :
-  donnees/            les données et les textes (persos, zones, dialogues)
+  donnees/            les données et les textes (persos, zones, dialogues, éléments, créatures)
   moteur/             le fonctionnement (sauvegarde, entrées clavier/tactile, sons, boucle, démarrage)
   interface/          les panneaux (dialogue, menu équipe, carte, liste « À faire »…)
   enquete/            l'enquête (suspects, journal)
   rendu/              le dessin de la scène (sol, arbres, maisons, persos…)
   minijeux/           le cœur des mini-jeux + 1 fichier par mini-jeu
+  combat/             les combats « L'Après-Feu » (logique pure + écran de combat)
 assets/             Les images (portraits, sprites, illustrations de mini-jeux)
 outils/             Petits utilitaires (numéro de version, import du tableau des suspects, contrôle de l'enquête, mise au format des images)
 manifest.webmanifest + sw.js   Pour « Installer l'application » / « Sur l'écran d'accueil » (le jeu s'ouvre alors en plein écran, sans barre d'adresse)

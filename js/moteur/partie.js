@@ -26,6 +26,7 @@ function startGame(fresh) {
   // Partie reprise : Coco est déjà recruté (la course du tuto est gagnée), on ne rejoue pas l'intro.
   if (state.persosDebloques.includes('coco')) {
     showToast('💾 Partie reprise : ' + (state.persosDebloques.length - 1) + '/' + (PERSONNAGES.length - 1) + ' potes');
+    annoncerApresFeu();
     return;
   }
   // TUTORIEL D'OUVERTURE : c'est COCO en personne qui parle, avec une
@@ -43,3 +44,18 @@ function updateHUD() {
   const p = PERSONNAGES.find(x => x.id === state.persoActif) || PERSONNAGES[0];
   document.getElementById('hudName').textContent = p.surnom;
 }
+// v21 (« L'Après-Feu ») : une seule fois, quand on joue avec Coco déjà recruté, Coco annonce la suite :
+// les Ombres sont revenues à la Lisière, et l'équipe de combat se choisit dans le menu (R → ⚔ Combat).
+function annoncerApresFeu() {
+  if (state.cbIntro || !state.persosDebloques.includes('coco')) return;
+  state.cbIntro = true; saveGame();
+  cbApresIntroTimer = setTimeout(() => {
+    openDialogue('Coco', [
+      "Alors, on profite de la fête ? Sauf que... t'as vu la lisière, là, au bord du camp ? 🌫️",
+      "Depuis que le Grand Feu s'est allumé, des OMBRES sont revenues rôder à sa lueur. Des créatures, des silhouettes... et une GROSSE avec une moustache que je n'oserais pas nommer.",
+      "Bonne nouvelle : la bande est au complet et elle n'a plus peur de rien. Choisis ton équipe de combat (menu R, puis ⚔ Combat) et va les affronter à la Lisière des Ombres (E devant l'entrée).",
+      "Chaque victoire fait monter les niveaux et rapporte du butin : guimauves 🍪, bois 🪵, étoiles ⭐. Et le feu de camp soigne gratuitement l'équipe. Règle d'or : fais TOURNER tout le monde, chaque palier d'équipe donne +10 % de stats à tous !"
+    ], () => showToast('🌫️ La Lisière des Ombres t\'attend au bord du hub. Équipe de combat : R → ⚔ Combat'), 'coco');
+  }, 700);
+}
+let cbApresIntroTimer = null;

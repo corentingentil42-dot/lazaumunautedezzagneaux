@@ -108,13 +108,16 @@ function renderDevPanel() {
   racine.innerHTML = '';
   const amis = devAmisIds();
   const nbAmis = state.persosDebloques.filter(id => id !== 'coco' && amis.includes(id)).length;
-  const nbOuvertes = lieux.filter(lieuOuvert).length;
+  const nbOuvertes = lieux.filter(l => !l.exploration && lieuOuvert(l)).length;
+  const nbLieuxEnquete = lieux.filter(l => !l.exploration).length;
   document.getElementById('devStatut').textContent =
-    `Potes : ${nbAmis}/${amis.length} · Zones d'enquête ouvertes : ${nbOuvertes}/${lieux.length} · Indices : ${state.indices.length}/${CASE_INDICES.length} · Suspects restants : ${casePool().length}/${CASE_SUSPECTS.length}`;
+    `Potes : ${nbAmis}/${amis.length} · Zones d'enquête ouvertes : ${nbOuvertes}/${nbLieuxEnquete} · Indices : ${state.indices.length}/${CASE_INDICES.length} · Suspects restants : ${casePool().length}/${CASE_SUSPECTS.length}` +
+    ` · \u2694 Équipe : ${(state.combat && state.combat.equipe ? state.combat.equipe.length : 0)}/4 · Butin : ${cbButinResume()}`;
 
   // 1) Les zones d'enquête : un bouton = on recrute d'un coup tous les potes qu'il faut
+  // v21 : les zones d'EXPLORATION (la Lisière des Ombres), qui s'ouvrent avec Coco, ne sont pas listées ici.
   let r = devSection(racine, '🔓 Ouvrir une zone d\'enquête', 'Débloque d\'un coup les potes qu\'il faut (sans faire leurs quêtes).');
-  lieux.forEach(l => {
+  lieux.filter(l => !l.exploration).forEach(l => {
     const ouverte = lieuOuvert(l);
     devBouton(r, `<b>${l.emoji} ${devEsc(l.nom)}</b><small>${ouverte ? '✅ ouverte' : '🔒 fermée'} · ${devEsc(l.requisTxt)}</small>`, ouverte ? 'on' : '', () => {
       const manquants = lieuManquants(l).map(p => p.id);
@@ -141,6 +144,23 @@ function renderDevPanel() {
   devBouton(r, '<b>🔎 Indice suivant</b>', '', devIndiceSuivant);
   devBouton(r, '<b>🔎 Tous les indices</b>', '', devTousIndices);
   devBouton(r, '<b>🧹 Effacer les indices</b>', 'danger', devEffacerIndices);
+
+  // 4 bis) Le combat (v21) : niveaux, butin, équipe et test de combat sans jouer.
+  if (devEnJeu()) {
+    r = devSection(racine, '\u2694 Combat \u00AB L\'Apr\u00E8s-Feu \u00BB', 'Pour tester les combats sans farmer : à utiliser sur ta vraie sauvegarde.');
+    devBouton(r, '<b>\uD83C\uDF6E +20 guimauves</b>', '', () => { state.butin.guimauves += 20; devAppliquer(); });
+    devBouton(r, '<b>\uD83E\uDDF5 +10 bois</b>', '', () => { state.butin.bois += 10; devAppliquer(); });
+    devBouton(r, '<b>\u2B50 +5 étoiles</b>', '', () => { state.butin.etoiles += 5; devAppliquer(); });
+    devBouton(r, '<b>\u2B06 Tous les potes +5 niveaux</b>', '', () => {
+      state.persosDebloques.filter(id => id !== 'coco').forEach(id => { state.combat.niveaux[id] = Math.min(CB_NIV_MAX, cbNiveauDe(id) + 5); state.combat.pv[id] = cbStatsDe(id).pvMax; });
+      devAppliquer();
+    });
+    devBouton(r, '<b>\uD83D\uDECB Soigner l\'équipe</b>', '', () => { cbSoignerEquipe(); devAppliquer(); });
+    devBouton(r, '<b>\u2694 Test : rencontre sauvage</b>', '', () => { lancerCombat(EXPLORATIONS.lisiere, 'sauvage', { skipTuto: true }); });
+    devBouton(r, '<b>\uD83D\uDC79 Test : boss de la Lisière</b>', '', () => { lancerCombat(EXPLORATIONS.lisiere, 'boss', { skipTuto: true }); });
+    devBouton(r, '<b>\u2679 Boss de la Lisière à refaire</b><small>remet le bonus de 1re victoire</small>', 'danger', () => { delete state.bossBattus.lisiere; devAppliquer(); });
+    devBouton(r, '<b>\uD83E\uDDF9 Réinitialiser les niveaux de combat</b>', 'danger', () => { state.combat.niveaux = {}; state.combat.xp = {}; state.combat.pv = {}; state.combat.upg = {}; state.combat.equipe = []; devAppliquer(); });
+  }
 
   // 5) Téléportation (seulement en jeu)
   if (devEnJeu()) {

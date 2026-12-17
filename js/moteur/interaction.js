@@ -6,6 +6,8 @@
 function tryInteract() {
   if (!nearbyTarget) return;
   if (nearbyTarget.type === 'campfire') { campfireInteract(); return; }
+  // v21 : les zones d'exploration (la Lisière des Ombres…) ont leur propre fiche : rencontres, boss, tente de repos.
+  if (nearbyTarget.type === 'lieu' && nearbyTarget.ref.exploration) { Snd.play('sign'); openFicheExploration(nearbyTarget.ref); return; }
   if (nearbyTarget.type === 'lieu') { Snd.play('sign'); openLieuOverlay(nearbyTarget.ref); return; }
   if (nearbyTarget.type === 'zone') {
     const z = nearbyTarget.ref;
@@ -52,6 +54,11 @@ function tryInteract() {
 // (Les préparatifs de la fête sont prévus pour plus tard.)
 function campfireInteract() {
   const complete = state.persosDebloques.length >= PERSONNAGES.length;
+  // v21 : le feu de camp soigne gratuitement l'équipe de combat (les PV restent d'un combat à l'autre).
+  if (cbEquipeListe().length) {
+    cbSoignerEquipe();
+    showToast('🔥 L\'équipe récupère autour du feu : pleine forme !');
+  }
   if (state.feuAllume) {
     openDialogue('Grand Feu 🔥', ['Le Grand Feu flambe, tranquille. Profite de la fête avec la bande !'], null);
     return;

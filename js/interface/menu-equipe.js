@@ -83,3 +83,8 @@ function renderTeamGrid() {
     grid.appendChild(card);
   }
 }
+
+// v21 : depuis le menu équipe, on ouvre le panneau ⚔ Équipe de combat (choix des 4 combattants, améliorations).
+document.getElementById('btnOpenCBEquipe').addEventListener('click', () => {
+  if (gameState === 'teamMenu') openCBEquipe();
+});
