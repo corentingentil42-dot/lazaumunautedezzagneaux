@@ -1,0 +1,115 @@
+/* ============================================================
+   css/combat.css — L'écran de combat (v21) et le panneau ⚔ Équipe de combat.
+   ============================================================ */
+
+  /* ---------- L'ÉCRAN DE COMBAT (dans #mgDOM, comme les quiz) ---------- */
+  #cbScene {
+    width: 100%; max-width: 900px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  #cbPlateau {
+    position: relative;
+    background: linear-gradient(#1c2733 0%, #233b2c 62%, #2f5238 100%);
+    border: 3px solid #ffd76b; border-radius: 12px;
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cbSlot {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(0,0,0,0.30);
+    border: 2px solid rgba(255,255,255,0.14);
+    border-radius: 10px; padding: 8px 12px;
+  }
+  .cbSlot.cbEnnemi { align-self: flex-end; flex-direction: row-reverse; text-align: right; }
+  .cbSlot.cbEnnemi .cbNom { display: flex; flex-direction: column; align-items: flex-end; }
+  .cbSlot canvas, .cbSlot .cbEmojiPote { image-rendering: pixelated; width: 84px; height: 84px; flex-shrink: 0; }
+  .cbSlot .cbEmojiPote { display: flex; align-items: center; justify-content: center; font-size: 46px; }
+  .cbNom { color: #fff; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .cbNom small { color: #b8c4c0; }
+  .cbElem {
+    display: inline-block; color: #1b2735; font-weight: bold; font-size: 11.5px;
+    border-radius: 999px; padding: 1px 8px; border: 2px solid rgba(0,0,0,0.4);
+  }
+  .cbHp {
+    position: relative; width: 190px; max-width: 46vw; height: 18px;
+    background: #10161c; border: 2px solid #0a0f14; border-radius: 999px; overflow: hidden;
+  }
+  .cbHpFill { height: 100%; background: linear-gradient(#8fe88f, #3f9a3f); transition: width 0.35s; }
+  .cbHpFill.cbHpEnnemi { background: linear-gradient(#ff9a8f, #c9433a); }
+  .cbHpFill.cbHpBas { background: linear-gradient(#ffd76b, #c98a2c) !important; }
+  .cbHp span {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: bold; color: #fff; text-shadow: 1px 1px 0 #000;
+  }
+  #cbLog {
+    background: rgba(0,0,0,0.45);
+    border: 2px solid rgba(255,215,107,0.35); border-radius: 10px;
+    padding: 8px 12px; min-height: calc(11 * var(--vh, 1vh));
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  #cbLog p { color: #f3efe2; font-size: 14px; line-height: 1.45; }
+  #cbLog p:last-child { color: #ffd76b; font-weight: bold; }
+  #cbActions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .cbBtn { text-align: center; line-height: 1.25; }
+  .cbBtn small { display: block; font-size: 11.5px; color: #d8d8d8; }
+  .cbBtn.cbPetit { font-size: 13.5px; }
+  .cbBtn.cbRetour { grid-column: 1 / -1; }
+  .cbAttente { grid-column: 1 / -1; text-align: center; color: #ffd76b; font-size: 22px; margin: 0; }
+
+  /* ---------- LE PANNEAU ⚔ ÉQUIPE DE COMBAT ---------- */
+  #cbEquipePanel {
+    position: absolute; inset: 0;
+    background: rgba(10,15,20,0.95); z-index: 30;
+    display: none; flex-direction: column;
+    padding: 30px; overflow-y: auto;
+  }
+  #cbEquipePanel.active { display: flex; }
+  #btnCloseCBEquipe {
+    position: absolute; top: 18px; right: 22px; z-index: 31;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,215,107,0.14); border: 2px solid #ffd76b;
+    color: #ffd76b; font-size: 16px; font-weight: bold;
+    cursor: pointer; line-height: 1;
+  }
+  #btnCloseCBEquipe:hover { background: rgba(255,215,107,0.3); }
+  #cbEquipePanel h2 { color: #ffd76b; font-size: 28px; margin-bottom: 8px; text-shadow: 2px 2px 0 #7a4b00; }
+  #cbEquipePanel .sub { color: #9db3a8; font-size: 14px; margin-bottom: 6px; }
+  #cbEquipeGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px; margin-top: 12px;
+  }
+  .cbCard {
+    background: #14202b; border: 2px solid #2a3b4a;
+    border-radius: 10px; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cbCard.dans { border-color: #ffd76b; box-shadow: 0 0 12px rgba(255,215,107,0.25); }
+  .cbCardHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .cbCardNom { font-size: 15px; }
+  .cbToggle {
+    background: rgba(123,200,255,0.12); border: 2px solid #7bc8ff; color: #bfe3ff;
+    border-radius: 999px; padding: 3px 12px; font-size: 12.5px; font-weight: bold; cursor: pointer;
+  }
+  .cbToggle.on { background: #ffd76b; border-color: #ffd76b; color: #1b2735; }
+  .cbToggle:disabled { opacity: 0.45; cursor: not-allowed; }
+  .cbCardInfo { color: #d8d8d8; font-size: 12.5px; line-height: 1.55; }
+  .cbCardInfo small { color: #9db3a8; }
+  .cbXpBar {
+    display: inline-block; width: 120px; height: 8px; vertical-align: middle;
+    background: #10161c; border: 1px solid #0a0f14; border-radius: 999px; overflow: hidden;
+  }
+  .cbXpBar span { display: block; height: 100%; background: #7bc8ff; }
+  .cbCoupFerme { color: #6b7a88; }
+  .cbUpgs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cbUpg {
+    background: rgba(255,215,107,0.1); border: 2px solid rgba(255,215,107,0.5);
+    color: #ffe9a6; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer;
+  }
+  .cbUpg small { color: #cdb98a; }
+  .cbUpg:hover:not(:disabled) { background: rgba(255,215,107,0.22); }
+  .cbUpg:disabled { opacity: 0.45; cursor: not-allowed; }
+  #cbEquipePanel .closeHint { margin-top: 16px; color: #9db3a8; font-size: 13px; }
+  #cbEquipePanel .closeHint kbd { background: #ffd76b; color: #1b2735; padding: 2px 8px; border-radius: 3px; font-weight: bold; }

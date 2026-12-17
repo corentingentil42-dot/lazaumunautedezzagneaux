@@ -42,6 +42,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (gameState === 'devPanel' && k === 'escape') { closeDevPanel(); return; }   // v20.41 : panneau développeur (js/interface/developpeur.js)
   if (gameState === 'teamMenu' && (isR || k === 'escape')) { closeTeamMenu(); return; }
+  if (gameState === 'cbEquipe' && (isR || k === 'escape')) { closeCBEquipe(); return; }   // v21 : équipe de combat
   if (gameState === 'zoneOverlay' && k === 'escape') { closeZoneOverlay(); return; }
   if (gameState === 'bigMap' && (k === 'm' || k === 'escape')) { toggleBigMap(); return; }
   if (gameState === 'caseJournal' && (k === 'j' || k === 'escape')) { toggleCaseJournal(); return; }
@@ -65,4 +66,8 @@ document.getElementById('btnCloseTeam').addEventListener('click', () => {
 });
 document.getElementById('teamMenu').addEventListener('click', (e) => {
   if (e.target.id === 'teamMenu' && gameState === 'teamMenu') closeTeamMenu();
+});
+// v21 : le panneau ⚔ Équipe de combat se referme au clic en dehors des cartes, comme le menu équipe.
+document.getElementById('cbEquipePanel').addEventListener('click', (e) => {
+  if (e.target.id === 'cbEquipePanel' && gameState === 'cbEquipe') closeCBEquipe();
 });

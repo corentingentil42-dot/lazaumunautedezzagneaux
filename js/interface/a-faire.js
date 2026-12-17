@@ -50,6 +50,12 @@ function todoLines() {
     L.push('Allumer le Grand Feu 🔥 au centre du hub');
   } else {
     L.push('Profiter de la fête 🎉');
+    // v21 : après le Grand Feu, la Lisière des Ombres (zone d'exploration, combats facultatifs)
+    const lisiere = lieux.find(l => l.exploration);
+    if (lisiere) {
+      if (!(state.combat && state.combat.equipe && state.combat.equipe.length)) L.push('⚔ Choisir ton équipe de combat (R → ⚔ Combat)');
+      else L.push(`🌫️ ${lisiere.nom} : ${compassWord(lisiere.x + lisiere.w / 2 - (player.x + player.w / 2), lisiere.y + lisiere.h / 2 - (player.y + player.h / 2))} (E devant l'entrée)`);
+    }
   }
   if (!caseSolved) L.push(`Dossier (J) : ${caseSuspectsRestants()} suspects encore dans le coup`);
   else if (state.feuAllume) L.push('Affaire classée ✔');

@@ -189,9 +189,50 @@ function lieuPortail(g, l, ouvert) {
     lChaine(g, 36, 40, 84, 84); lChaine(g, 84, 40, 36, 84); lCadenas(g, 60, 62);
   }
 }
+/* ---- l'entrée d'une zone d'exploration (v21 : la Lisière des Ombres) ---- */
+function lieuLisiere(g, l, ouvert) {
+  const pierre = ouvert ? l.pierre : '#4a5350', pierreL = cLight(pierre, 0.2), pierreD = cDark(pierre, 0.3);
+  const lueur = ouvert ? l.lueur : '#3d4a42';
+  // brume au sol
+  for (const [cx, cy, rx, ry, a] of [[60, 86, 58, 5, 0.26], [28, 84, 24, 4, 0.2], [94, 85, 22, 4, 0.2]]) aEll(g, cx, cy, rx, ry, 'rgba(110,200,150,' + a + ')');
+  aEll(g, 60, 88, 48, 3, 'rgba(0,0,0,0.30)');
+  // grands sapins sombres de chaque côté
+  const sapin = (x, h) => {
+    aR(g, x - 3, 88 - 12, 6, 12, OUT); aR(g, x - 2, 88 - 12, 4, 12, '#3a2c22');
+    for (let i = 0; i < 4; i++) {
+      const y = 88 - 12 - i * Math.round(h / 4), w = 16 - i * 3;
+      for (let k = 0; k <= w; k++) { aR(g, x - w + k - 1, y - k, 2, 1, OUT); aR(g, x + w - k, y - k, 2, 1, OUT); }
+      aR(g, x - w, y - 1, 2 * w, 3, OUT); aR(g, x - w + 1, y, 2 * w - 2, 2, i % 2 ? pierreD : '#2e4436');
+    }
+    aR(g, x - 2, 88 - 12 - h - 3, 5, 4, OUT); aR(g, x - 1, 88 - 12 - h - 2, 3, 3, '#2e4436');
+  };
+  sapin(14, 52); sapin(106, 46); sapin(30, 34); sapin(92, 30);
+  // l'allée centrale : un tunnel d'arbres qui s'enfonce dans le noir
+  aR(g, 34, 30, 53, 58, OUT);
+  aR(g, 37, 34, 47, 54, '#1c2a22');
+  for (let y = 34; y < 88; y += 2) {   // profondeur : le fond s'éclaircit vers la sortie
+    const t = (y - 34) / 54;
+    aR(g, 37, y, 47, 1, t > 0.72 && ouvert ? cMix('#0e1712', lueur, (t - 0.72) * 1.2) : '#12201a');
+  }
+  if (ouvert) {
+    // des yeux qui brillent au fond, et une lueur qui respire à l'entrée
+    for (const [ex, ey] of [[48, 46], [58, 44]]) { aR(g, ex, ey, 3, 2, '#ffd76b'); }
+    for (const [px, py] of [[36, 60], [84, 52], [60, 78]]) aP(g, px, py, 'rgba(143,224,168,0.8)');
+  }
+  // pierres dressées + mousse
+  for (const px of [30, 88]) {
+    aR(g, px - 5, 58, 11, 30, OUT); aR(g, px - 4, 59, 9, 28, pierre); aR(g, px - 4, 59, 2, 28, pierreL); aR(g, px + 3, 59, 2, 28, pierreD);
+    aR(g, px - 4, 84, 9, 3, '#3f6a4a'); aP(g, px - 2, 62, '#3f6a4a'); aP(g, px + 2, 70, '#3f6a4a');
+    aR(g, px - 6, 86, 13, 3, OUT);
+  }
+  // pancarte clouée : « gare aux Ombres »
+  aR(g, 52, 24, 18, 10, OUT); aR(g, 53, 25, 16, 8, '#6a4a2e'); aR(g, 55, 28, 4, 2, '#3a2c22'); aR(g, 62, 29, 5, 2, '#3a2c22');
+  if (!ouvert) { lChaine(g, 38, 66, 82, 80); lCadenas(g, 60, 72); }
+}
 function lieuDessin(g, l, ouvert) {
   if (l.forme === 'portail') lieuPortail(g, l, ouvert);
   else if (l.forme === 'ecole') lieuEcole(g, l, ouvert);
+  else if (l.forme === 'lisiere') lieuLisiere(g, l, ouvert);
   else lieuMaison(g, l, ouvert);
 }
 
@@ -228,6 +269,9 @@ function drawLieu(l) {
     const cx = sx + 120, cy = sy + 112;
     ctx.fillStyle = `rgba(176,124,255,${0.10 + 0.07 * Math.sin(t * 2.2)})`; ctx.fillRect(cx - 54, cy - 20, 108, 40);
     for (let i = 0; i < 6; i++) { const k = (t * 0.4 + i / 6) % 1; ctx.fillStyle = `rgba(230,205,255,${0.8 * (1 - k)})`; ctx.fillRect(Math.round(cx - 30 + i * 12 + Math.sin(t * 2 + i) * 4), Math.round(cy + 24 - k * 80), 3, 3); }
+  } else if (ouvert && l.forme === 'lisiere') {   // la brume verte respire doucement à l'entrée de la zone
+    const cx = sx + 120, cy = sy + 130;
+    ctx.fillStyle = `rgba(143,224,168,${0.06 + 0.05 * Math.sin(t * 1.8)})`; ctx.fillRect(cx - 70, cy - 26, 140, 44);
   } else if (ouvert && l.id === 'famille') {   // fumée de cheminée
     const cx = sx + 188, cy = sy + 6;
     for (let i = 0; i < 3; i++) { const k = ((t * 0.35 + i / 3) % 1); ctx.fillStyle = `rgba(240,240,240,${0.55 * (1 - k)})`; const sz = k < 0.35 ? 4 : 6; ctx.fillRect(Math.round(cx + Math.sin(k * 7 + i) * 3 + k * 10), Math.round(cy - k * 34), sz, sz); }
