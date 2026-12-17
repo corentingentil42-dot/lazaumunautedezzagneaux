@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* ============ INITIALISATION ============ */
-const GAME_VERSION = 'v20.40';
+const GAME_VERSION = 'v20.41';
 // Diagnostic (touche D) : teste en direct les fichiers de Coco pour voir
 // ce qui se charge et ce qui manque, et affiche d'où le jeu est ouvert.
 function runDiagnostics() {
@@ -65,6 +65,16 @@ function checkAssetsPresence() {
     img.src = src;
   });
 }
+// Textes de l'écran-titre selon qu'il existe une sauvegarde (rappelée aussi quand le panneau développeur en crée une, js/interface/developpeur.js).
+function majTitreSauvegarde() {
+  const hs = hasSave();
+  document.getElementById('btnTitleStart').textContent = hs ? '▶ Continuer' : '▶ Commencer';
+  document.getElementById('btnTitleNew').style.display = hs ? 'inline-block' : 'none';
+  // (texte clavier sur ordinateur, texte « toucher » sur téléphone : les classes hintKb / hintTouch sont gérées par le CSS)
+  document.getElementById('titlePrompt').innerHTML = hs
+    ? '<span class="hintKb">Entrée : continuer · N : nouvelle partie</span><span class="hintTouch">Ta partie t\'attend : touche « Commencer »</span>'
+    : '<span class="hintKb">Appuie sur Entrée pour commencer</span><span class="hintTouch">Touche « Commencer » pour jouer</span>';
+}
 (async function init() {
   loadGame();
   checkAssetsPresence();
@@ -79,13 +89,7 @@ function checkAssetsPresence() {
   document.getElementById('titleScreen').style.display = 'flex';
   document.body.classList.add('onTitle');
   gameState = 'title';
-  const hs = hasSave();
-  document.getElementById('btnTitleStart').textContent = hs ? '▶ Continuer' : '▶ Commencer';
-  document.getElementById('btnTitleNew').style.display = hs ? 'inline-block' : 'none';
-  // (texte clavier sur ordinateur, texte « toucher » sur téléphone : les classes hintKb / hintTouch sont gérées par le CSS)
-  document.getElementById('titlePrompt').innerHTML = hs
-    ? '<span class="hintKb">Entrée : continuer · N : nouvelle partie</span><span class="hintTouch">Ta partie t\'attend : touche « Commencer »</span>'
-    : '<span class="hintKb">Appuie sur Entrée pour commencer</span><span class="hintTouch">Touche « Commencer » pour jouer</span>';
+  majTitreSauvegarde();
   // v20.40 : la question « Ordinateur ou Téléphone ? » de l'écran-titre (logique dans js/moteur/tactile.js).
   // Tant qu'elle n'a pas de réponse, « Commencer » est caché : le jeu demande D'ABORD l'appareil.
   const elModeQuestion = document.getElementById('modeQuestion');

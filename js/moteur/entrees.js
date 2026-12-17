@@ -40,6 +40,7 @@ window.addEventListener('keydown', (e) => {
     if (k === 'm') { e.preventDefault(); toggleBigMap(); return; }
     if (k === 'j') { e.preventDefault(); toggleCaseJournal(); return; }
   }
+  if (gameState === 'devPanel' && k === 'escape') { closeDevPanel(); return; }   // v20.41 : panneau développeur (js/interface/developpeur.js)
   if (gameState === 'teamMenu' && (isR || k === 'escape')) { closeTeamMenu(); return; }
   if (gameState === 'zoneOverlay' && k === 'escape') { closeZoneOverlay(); return; }
   if (gameState === 'bigMap' && (k === 'm' || k === 'escape')) { toggleBigMap(); return; }

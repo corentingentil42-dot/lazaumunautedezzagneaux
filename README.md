@@ -34,6 +34,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | Les commandes tactiles (joystick, boutons) | `js/moteur/tactile.js` + `css/tactile.css` |
 | La **taille de l'écran**, le **plein écran** et l'orientation (téléphone) | `js/moteur/ecran.js` |
 | La mise en page des **petits écrans** (téléphone en paysage) | `css/petit-ecran.css` (+ `css/tactile.css`) |
+| Le panneau **🛠 Développeur** (débloquer potes / zones / indices sans refaire les quêtes, téléportation) | `js/interface/developpeur.js` + `#devPanel` dans `index.html` (accès : bouton dans le menu équipe R, lien discret sur l'écran-titre) |
 | « Passer » les dialogues | `js/interface/dialogue.js` (`skipDialogue`) + bouton `#dialogueSkip` dans `index.html` |
 | L'**icône / l'installation** du jeu sur l'écran d'accueil du téléphone | `manifest.webmanifest`, `sw.js`, `assets/icones/` |
 | Les textes fixes de l'interface (boutons, bulles…) | `index.html` |
@@ -118,6 +119,7 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/interface/fiche-lieu.js` | Fiche d'une zone d'enquête (touche E devant son entrée) : zone fermée = qui réconcilier ; zone ouverte = les quêtes d'indices. |
 | `js/interface/cartes.js` | Grande carte (M) et mini-carte en coin. |
 | `js/interface/menu-equipe.js` | Menu équipe (touche R) : grille des persos débloqués. |
+| `js/interface/developpeur.js` | Panneau 🛠 Développeur : débloquer des potes, des zones d'enquête et des indices sans refaire les quêtes (pour tester vite). |
 | `js/interface/toast.js` | Petits messages qui apparaissent en haut (showToast). |
 
 #### Enquête

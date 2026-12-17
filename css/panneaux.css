@@ -92,6 +92,47 @@
     background: #ffd76b; color: #1b2735; padding: 1px 6px;
     border-radius: 3px; font-weight: bold;
   }
+  /* ===== Panneau développeur (v20.41) : js/interface/developpeur.js =====
+     En-tête fixe (titre + croix, toujours atteignable) ; seul #devContenu défile. Au-dessus du menu équipe (30), de l'écran de mini-jeu (35) et des commandes tactiles, sous les toasts (40). */
+  .devLien {
+    background: transparent; color: #9db3a8; border: 0; padding: 4px 10px;
+    font-size: 12px; font-weight: normal; font-family: inherit; cursor: pointer;
+    text-decoration: underline dotted; text-underline-offset: 2px;
+  }
+  .devLien:hover { color: #cfe8d9; }
+  #teamMenu .devLien { align-self: center; flex: none; margin-top: 6px; }
+  #devPanel {
+    position: absolute; inset: 0; z-index: 36;
+    background: #0a0f14;   /* opaque : le menu équipe (dessous) ne doit pas transparaître */
+    display: none; flex-direction: column;
+    padding: 18px 24px 0;
+  }
+  #devPanel.active { display: flex; }
+  #devEntete { flex: none; display: flex; align-items: center; gap: 12px; }
+  #devPanel h2 { color: #ffd76b; font-size: 26px; margin: 0; text-shadow: 2px 2px 0 #7a4b00; }
+  #btnCloseDev {
+    margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,215,107,0.14); border: 2px solid #ffd76b;
+    color: #ffd76b; font-size: 16px; font-weight: bold; cursor: pointer; line-height: 1;
+  }
+  #btnCloseDev:hover { background: rgba(255,215,107,0.3); }
+  #devPanel .sub { flex: none; color: #9db3a8; font-size: 13px; margin: 4px 0 6px; }
+  #devStatut { flex: none; color: #7bc8ff; font-size: 12px; line-height: 1.4; margin-bottom: 8px; }
+  #devContenu { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 4px 18px 0; }
+  .devSection { margin-bottom: 16px; }
+  .devSection h3 { color: #ffd76b; font-size: 15px; margin: 0 0 2px; }
+  .devAide { color: #9db3a8; font-size: 12px; margin: 0 0 6px; }
+  .devRang { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .devRang.devGrille { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .devBtn {
+    display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left;
+    background: #14202b; color: #f2f2f2; border: 2px solid #2a3b4a; border-radius: 10px;
+    padding: 9px 12px; font-size: 14px; line-height: 1.25; font-family: inherit; cursor: pointer;
+  }
+  .devBtn:hover { border-color: #ffd76b; }
+  .devBtn.on { border-color: #5fbf7a; background: #16301f; }
+  .devBtn.danger { border-color: #8a3b3b; }
+  .devBtn small { color: #9db3a8; font-size: 11px; font-weight: normal; }
   #zoneOverlay {
     position: absolute; inset: 0;
     background: rgba(10,15,20,0.97); z-index: 25;

@@ -140,20 +140,30 @@
   body.touch #tutorialOverlay button,
   body.touch #zoneOverlay button,
   body.touch #endScreen button,
-  body.touch #titleScreen button:not(#btnMaj):not(#btnModeChanger) {
+  body.touch #titleScreen button:not(#btnMaj):not(#btnModeChanger):not(.devLien) {
     min-height: var(--ui-h); padding: 0 calc(var(--ui-h) * 0.6); font-size: var(--ui-fs); line-height: 1.1;
   }
   body.touch #dialogueSkip { min-height: calc(var(--ui-h) * 0.85); padding: 0 calc(var(--ui-h) * 0.5); border-radius: 999px; }
   body.touch #mgCloseBtn { padding: 0 calc(var(--ui-h) * 0.45); }
+  /* Panneau développeur ouvert : plein écran, pas de mini-carte ni de boutons à éviter → l'annonce « zone ouverte » prend toute la largeur (sinon elle s'écrase en colonne) */
+  body.touch.devOpen #toast { max-width: calc(100% - 24px); }
+  /* Panneau développeur (v20.41) : boutons de la liste, texte de la ligne d'état */
+  body.touch .devBtn { min-height: calc(var(--ui-h) * 0.9); padding: 0 calc(var(--ui-h) * 0.3); font-size: var(--ui-fs); }
+  body.touch .devBtn small { font-size: calc(var(--ui-fs) * 0.62); }
+  body.touch .devRang.devGrille { grid-template-columns: repeat(auto-fill, minmax(calc(var(--ui-fs) * 8), 1fr)); }
+  body.touch #devPanel h2 { font-size: calc(var(--ui-fs) * 1.2); }
+  body.touch #devStatut { font-size: calc(var(--ui-fs) * 0.62); }
+  body.touch .devSection h3 { font-size: calc(var(--ui-fs) * 0.85); }
+  body.touch .devAide { font-size: calc(var(--ui-fs) * 0.6); }
   /* Boutons de réponse / cartes des mini-jeux « texte » */
   body.touch .mgBtn, body.touch .meme-option, body.touch .enigmaOption { min-height: calc(var(--ui-h) * 0.9); font-size: var(--ui-fs); }
   body.touch .mgCard { min-height: calc(var(--ui-h) * 0.9); font-size: calc(var(--ui-fs) * 0.9); }
   /* Croix de fermeture des panneaux (équipe, dossier d'enquête) */
-  body.touch #btnCloseTeam, body.touch #btnCaseClose {
+  body.touch #btnCloseTeam, body.touch #btnCaseClose, body.touch #btnCloseDev {
     width: calc(var(--ui-h) * 0.9); height: calc(var(--ui-h) * 0.9); font-size: calc(var(--ui-h) * 0.38);
   }
   /* « Chercher une mise à jour » (écran-titre) : toujours discret, mais assez haut pour le pouce */
-  body.touch #titleScreen #btnMaj {
+  body.touch #titleScreen #btnMaj, body.touch #titleScreen .devLien, body.touch #teamMenu .devLien {
     min-height: max(40px, calc(var(--ui-h) * 0.8)); padding: 0 calc(var(--ui-h) * 0.5); font-size: calc(var(--ui-fs) * 0.85);
   }
   /* Mini-jeux à flèches : le joystick (grand) ne doit pas mordre sur le jeu quand il y a de la place à gauche.

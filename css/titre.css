@@ -76,6 +76,21 @@ body.ios-browser #fsHint { display: none; }
   font-size: 11px; font-weight: normal; text-decoration: underline dotted; text-underline-offset: 2px;
 }
 #titleScreen #btnMaj:hover { background: transparent; color: #cfe8d9; }
+/* v20.41 : « Chercher une mise à jour » et « 🛠 Développeur » côte à côte, discrets */
+#titleLiens { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; margin-top: 4px; }
+#titleScreen #btnMaj, #titleScreen .devLien { margin-top: 0; }
+#titleScreen .devLien { background: transparent; color: #9db3a8; border: 0; padding: 4px 10px; font-size: 11px; font-weight: normal; }
+#titleScreen .devLien:hover { background: transparent; color: #cfe8d9; }
+/* Fenêtre basse en toucher (≤ 420 px : 915×412, 844×390, 780×273 avec barre d'adresse…) : depuis la question « Ordinateur ou Téléphone ? » (v20.40) le titre débordait
+   (titre coupé en haut, « Chercher une mise à jour » sous la note grise). On enlève ce qui fait doublon avec les boutons : la phrase d'invite et le sous-titre. */
+@media (max-height: 420px) {
+  body.touch #titlePrompt, body.touch #titleScreen p.subtitle { display: none; }
+}
+/* ≤ 330 px (780×273, 568×320) : on cache aussi l'astuce « plein écran » (le jeu passe de toute façon en plein écran au 1er toucher) */
+@media (max-height: 330px) {
+  body.touch.fs-ok:not(.fs):not(.app-mode) #fsHint { display: none; }
+  body.touch #titleScreen h1 { margin-bottom: 4px; }
+}
 
 /* ======== v20.40 : la question « Ordinateur ou Téléphone ? » ======== */
 #modeChoix { margin: 4px 0 2px; }

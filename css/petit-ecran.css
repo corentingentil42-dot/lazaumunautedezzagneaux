@@ -59,6 +59,14 @@
   .persoCard .avatar { width: 34px; height: 34px; }
   #teamMenu .closeHint { margin-top: 8px; font-size: 11px; }
   #btnCloseTeam { top: 6px; right: max(12px, env(safe-area-inset-right, 0px)); width: 40px; height: 40px; }
+  /* Panneau développeur : on rogne les marges et le sous-titre, la liste défile dans #devContenu */
+  #devPanel { padding: 8px 14px 0; }
+  #devPanel h2 { font-size: 18px; }
+  #devPanel .sub { display: none; }
+  #devStatut { font-size: 11px; margin-bottom: 4px; }
+  .devRang.devGrille { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+  .devBtn { padding: 6px 9px; font-size: 13px; }
+  #btnCloseDev { width: 40px; height: 40px; }
   #bigMap { padding: 6px 10px; }
   #bigMap h2 { font-size: 15px; margin-bottom: 4px; }
   #bigMapCanvas { max-height: calc(100 * var(--vh, 1vh) - 62px); max-width: 94vw; }
