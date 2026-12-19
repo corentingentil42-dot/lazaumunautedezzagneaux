@@ -15,7 +15,7 @@ const VIEW_H = 480;
 // plus large, on voit plus de décor autour de Coco). HUB_ZOOM est la valeur en cours, choisie par fitView(). (Les mini-jeux ne sont pas concernés.)
 // v20.40 : 2.4 -> 1.9 sur ordinateur (demande de Coco : « sur PC tout est trop gros, il me faut une vue d'ensemble ») : les sprites
 // sortent ~20 % plus petits à l'écran et on voit ~60 % de monde en plus. Le mode Ordinateur / Téléphone est choisi au démarrage (tactile.js).
-const HUB_ZOOM_PC = 1.9;
+const HUB_ZOOM_PC = 1.1;
 const HUB_ZOOM_TOUCH = 1.6;
 let HUB_ZOOM = HUB_ZOOM_PC;
 let SEE_W = VIEW_W / HUB_ZOOM, SEE_H = VIEW_H / HUB_ZOOM;   // ce que la caméra voit du monde, en pixels du monde
