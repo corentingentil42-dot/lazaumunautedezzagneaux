@@ -21,6 +21,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | Les **zones d'enquête** (Ténèbres, École, Amis, Famille) : où elles sont, quand elles s'ouvrent, leur look | `js/donnees/lieux.js` (règles d'ouverture : colonnes du tableau) + `js/rendu/lieux.js` (dessin) |
 | Les **images du jeu** (persos, Coco, zones, maisons, objets des mini-jeux, titre, icône) | `PROMPTS-IMAGES.md` (prompts + dimensions) ; zones : puis `python3 outils/preparer-image.py` → `assets/lieux/` |
 | L'affichage du journal d'enquête (touche J) | `js/enquete/journal.js` |
+| Le **tableau des suspects** (touche B : noms × caractéristiques, le joueur barre à la main) | `js/enquete/tableau.js` + `css/tableau.css` (tailles tactiles : `css/tactile.css`) |
 | Les **sons** (tous générés par le code) | `js/moteur/son.js` |
 | Le **zoom** du hub (ordinateur ×1,9 / téléphone ×1,6) et la **vitesse** du joueur | `js/moteur/monde.js` (`HUB_ZOOM_PC`, `HUB_ZOOM_TOUCH`, `player.speed`) |
 | La **taille** du joystick et de tous les boutons sur téléphone | `css/tactile.css` (variables `--pad`, `--bigbtn`, `--smallbtn`, `--rhbtn`, `--ui-h`, `--ui-fs` en haut du fichier) |
@@ -72,6 +73,7 @@ Chargés dans cet ordre (le dernier gagne en cas d'égalité, d'où `tactile.css
 | `css/dialogue.css` | Boîte de dialogue, portraits et grande image d'expression de Coco. |
 | `css/hud.css` | Interface en jeu : bulle « Appuie sur E », bandeau du haut, aide touches, mini-carte, liste « À faire », bouton son. |
 | `css/panneaux.css` | Panneaux plein écran : grande carte, menu équipe (cartes persos), fiche de zone, dossier d'enquête. |
+| `css/tableau.css` | Tableau des suspects (touche B) : grand tableau noms × caractéristiques, suspects barrés à la main (js/enquete/tableau.js). |
 | `css/minijeux.css` | Tout ce qui touche aux mini-jeux : conteneur, tuto, message de fin + étoiles, quiz, boutons, cartes, secousse. |
 | `css/petit-ecran.css` | Écrans peu hauts (≤ 460 px : téléphone en paysage, petite fenêtre) : panneaux, mini-jeux et menus compacts. |
 | `css/tactile.css` | Écran tactile (téléphone) : joystick, boutons, touches de rythme, « tourne ton téléphone ». Chargé en dernier (il surcharge le reste). |
@@ -127,7 +129,8 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 |---|---|
 | `js/enquete/suspects-data.js` | GÉNÉRÉ depuis tableau-des-100-suspects.ods par outils/importer-tableau.py : NE PAS MODIFIER À LA MAIN (modifier le tableau, puis relancer le script). |
 | `js/enquete/donnees.js` | L'Affaire du Vendredi 13 : indices (CASE_INDICES), textes des traits, suspects tirés du tableau, témoignages des potes (sans indice). Les 45 suspects viennent de suspects-data.js. |
-| `js/enquete/journal.js` | Dossier d'enquête (touche J) : indices trouvés, suspects restants, zones, témoignages. Calcul du « qui reste ? ». |
+| `js/enquete/journal.js` | Dossier d'enquête (touche J) : indices trouvés, zones, témoignages, résumé des suspects (barrés à la main dans le tableau, touche B). |
+| `js/enquete/tableau.js` | Tableau des suspects (touche B) : tous les suspects (noms seulement) avec leurs caractéristiques ; le joueur les barre À LA MAIN. |
 
 #### Rendu (dessin)
 | Fichier | Rôle |

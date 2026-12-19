@@ -1,0 +1,103 @@
+/* ============================================================
+   css/tableau.css — Tableau des suspects (touche B) : grand tableau noms × caractéristiques, suspects barrés à la main (js/enquete/tableau.js).
+   ============================================================ */
+
+/* Pas de vh : la hauteur visible vient de --vh (voir CLAUDE.md). Tailles tactiles : --ui-h / --ui-fs (css/tactile.css). */
+#tableauSuspects { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10,8,3,0.86); z-index: 46; }
+#tableauSuspects.active { display: flex; }
+#tbPanel {
+  position: relative; display: flex; flex-direction: column;
+  width: min(1240px, 98vw); height: calc(94 * var(--vh, 1vh));
+  background: #211a0f; color: #e8dcc0; border: 3px solid #5a4a26; border-radius: 6px;
+  box-shadow: 0 0 0 2px #0d0a04, 6px 6px 0 rgba(0,0,0,0.55); padding: 12px 16px 10px;
+}
+#tbHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+#tbHead h3 { color: #ffd76b; font-size: 22px; margin: 0; letter-spacing: 1px; text-shadow: 2px 2px 0 #4a3208; }
+#tbCompteur { margin-top: 2px; font-size: 15px; color: #d8cba8; }
+#tbCompteur b { color: #ffd76b; font-size: 18px; }
+#tbCompteur .tbSur { color: #857a62; font-size: 13px; }
+#btnTbClose {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; padding: 0; line-height: 1; font-size: 16px; font-weight: bold; font-family: inherit; cursor: pointer;
+  background: rgba(255,215,107,0.14); border: 2px solid #ffd76b; color: #ffd76b;
+}
+#btnTbClose:hover { background: rgba(255,215,107,0.3); }
+
+/* bandeau des indices */
+#tbIndices { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tbChip { padding: 3px 10px; border: 2px dashed #3a3426; border-radius: 4px; color: #857a62; font-size: 13px; font-style: italic; white-space: nowrap; }
+.tbChip.ok { border: 2px solid #ffd76b; background: rgba(255,215,107,0.14); color: #ffe9a8; font-style: normal; font-weight: bold; box-shadow: 2px 2px 0 rgba(0,0,0,0.5); }
+.tbChip.ok b { color: #ffd76b; }
+
+/* onglets de zones + options */
+#tbOnglets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.tbOnglet, .tbOption {
+  background: #2c2314; color: #d8cba8; border: 2px solid #5a4a26; border-radius: 4px; padding: 4px 10px; font-size: 13px; font-weight: bold; font-family: inherit; cursor: pointer;
+}
+.tbOnglet small { color: #a99a72; font-weight: normal; }
+.tbOnglet:hover:not(:disabled), .tbOption:hover { border-color: #ffd76b; }
+.tbOnglet.on { background: #ffd76b; color: #2a1f08; border-color: #ffd76b; }
+.tbOnglet.on small { color: #5a4a26; }
+.tbOnglet.ferme { opacity: 0.5; cursor: default; font-style: italic; }
+.tbOption.on { border-color: #5cc97e; background: #16301f; color: #c9f0d5; }
+.tbSep { flex: 1; }
+#tbMsg { min-height: 20px; font-size: 13.5px; color: #c9b47e; margin-bottom: 4px; }
+#tbMsg.alerte { color: #ffb3a8; }
+
+/* le tableau lui-même : défile dans les deux sens ; titres de colonnes et noms restent collés */
+#tbScroll { flex: 1; min-height: 0; overflow: auto; border: 2px solid #5a4a26; border-radius: 4px; background: #17120a; -webkit-overflow-scrolling: touch; }
+#tbTable { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 880px; font-size: 14px; }
+#tbTable th, #tbTable td { border-bottom: 1px solid #2f2614; border-right: 1px solid #2a2212; padding: 5px 4px; text-align: center; }
+#tbTable thead th { position: sticky; top: 0; z-index: 3; background: #2c2314; color: #ffd76b; font-size: 12.5px; line-height: 1.15; vertical-align: bottom; border-bottom: 2px solid #5a4a26; }
+#tbTable thead th.tbTrait { cursor: pointer; min-width: 66px; user-select: none; }
+#tbTable thead th.tbTrait:hover { background: #3b2f18; }
+#tbTable thead th .tbIco { display: block; font-size: 17px; }
+#tbTable thead th small { display: block; margin-top: 2px; padding: 1px 4px; border-radius: 3px; background: #ffd76b; color: #2a1f08; font-weight: bold; font-size: 11px; }
+#tbTable thead th.tbIndice { background: #4a3a14; box-shadow: inset 0 -3px 0 #ffd76b; }
+#tbTable thead th.tbCoin { left: 0; z-index: 5; text-align: left; padding-left: 10px; min-width: 190px; }
+#tbTable tbody th.tbNom { position: sticky; left: 0; z-index: 2; background: #211a0f; text-align: left; padding: 6px 10px; color: #f0e4c4; font-weight: normal; border-right: 2px solid #5a4a26; }
+#tbTable tbody th.tbNom b { color: #ffe9a8; }
+#tbTable tbody th.tbNom small { color: #a99a72; }
+#tbTable .tbNote { display: none; color: #857a62; font-size: 11.5px; font-style: italic; line-height: 1.25; margin-top: 1px; }
+#tbTable tbody tr { cursor: pointer; }
+#tbTable tbody tr:hover td, #tbTable tbody tr:hover th.tbNom { background: #2d2412; }
+#tbTable td.tbIndice { background: rgba(255,215,107,0.07); }
+#tbTable td.tbConflit { background: rgba(224,100,90,0.22); box-shadow: inset 0 0 0 1px rgba(224,100,90,0.5); }
+.tbOui { color: #5cc97e; font-weight: bold; font-size: 16px; }
+.tbNon { color: #e0645a; font-weight: bold; font-size: 16px; }
+.tbPs { color: #8d826a; font-weight: bold; font-size: 15px; }
+/* un suspect barré : ligne éteinte, nom rayé */
+#tbTable tbody tr.barre td, #tbTable tbody tr.barre th.tbNom { opacity: 0.4; }
+#tbTable tbody tr.barre th.tbNom b, #tbTable tbody tr.barre th.tbNom small { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #e0645a; }
+#tbTable tbody tr.barre th.tbNom::before { content: '❌ '; }
+#tbTable.cacheBarres tbody tr.barre { display: none; }
+#tbBas { margin-top: 0; }
+.tbFerme, .tbVide { margin: 0; padding: 8px 12px; color: #857a62; font-style: italic; font-size: 13px; text-align: left; }
+#tbPanel .closeHint { margin: 6px 0 0; color: #9a8f76; font-size: 12.5px; }
+#tbPanel kbd { background: #3a2f18; border: 1px solid #6b5a2e; border-radius: 3px; padding: 1px 6px; color: #ffd76b; font-family: inherit; }
+
+/* bouton « Ouvrir le tableau » du dossier (J) */
+#casePaper .tbOuvrir { background: #ffd76b; color: #2a1f08; border: 2px solid #8a6a3a; border-radius: 6px; padding: 8px 16px; font-size: 15px; font-weight: bold; font-family: inherit; cursor: pointer; box-shadow: 3px 3px 0 rgba(0,0,0,0.5); }
+#casePaper .tbOuvrir:hover { background: #ffe28f; }
+
+/* assez de place sur PC : on montre aussi la petite description de chaque suspect */
+@media (min-height: 560px) { body:not(.touch) #tbTable .tbNote { display: block; } }
+
+/* écrans peu hauts (téléphone en paysage) : tout se resserre pour laisser la place au tableau */
+@media (max-height: 460px) {
+  #tbPanel { height: calc(100 * var(--vh, 1vh)); width: 100vw; border-radius: 0; border-width: 2px; padding: 4px 8px 4px; }
+  #tbHead { margin-bottom: 3px; align-items: center; }
+  #tbHead > div:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
+  #tbHead h3 { font-size: 15px; }
+  #tbCompteur { font-size: 12px; margin: 0; }
+  #tbTable thead th .tbIco { display: none; }
+  #tbTable thead th.tbTrait { min-width: 56px; }
+  #tbCompteur b { font-size: 14px; }
+  #tbIndices { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 3px; gap: 4px; }
+  .tbChip { font-size: 11px; padding: 1px 6px; }
+  #tbOnglets { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 3px; gap: 4px; }
+  .tbOnglet, .tbOption { font-size: 11.5px; padding: 2px 8px; white-space: nowrap; flex: none; }
+  #tbMsg { min-height: 0; font-size: 11.5px; margin: 0; }
+  #tbMsg:empty { display: none; }
+  #tbTable { font-size: 12px; }
+  #tbPanel .closeHint { display: none; }
+}

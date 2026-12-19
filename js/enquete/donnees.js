@@ -52,7 +52,7 @@ const CASE_INDICES = [
     dialogue: [
       "Les Ténèbres se dissipent. Quelque part au fond, la Voix reprend son souffle.",
       "« J'ai vu passer une silhouette, cette nuit-là. Elle est passée sous la poutre basse sans se baisser. Un grand escogriffe se serait cogné. Là : rien. Pas grand, la silhouette. »",
-      { who: 'Coco', whoId: 'coco', text: "Pas grand. Je le note au dossier (touche J). Ça fait déjà quelques suspects en moins." }
+      { who: 'Coco', whoId: 'coco', text: "Pas grand. Je le note. Maintenant, je vais barrer dans le tableau des suspects (touche B) tous ceux qui sont grands." }
     ] },
   { trait: 'cheveux_clairs', lieu: 'ecole',
     quete: { provisoire: true, nom: "Le tableau de la salle B13", desc: "Un tableau noir, de la craie, et quelqu'un qui n'a pas pu tout effacer." },

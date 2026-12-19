@@ -51,7 +51,7 @@ function todoLines() {
   } else {
     L.push('Profiter de la fête 🎉');
   }
-  if (!caseSolved) L.push(`Dossier (J) : ${caseSuspectsRestants()} suspects encore dans le coup`);
+  if (!caseSolved) L.push(`Tableau des suspects (B) : ${caseSuspectsRestants()} encore dans le coup`);
   else if (state.feuAllume) L.push('Affaire classée ✔');
   return L.slice(0, 4);
 }

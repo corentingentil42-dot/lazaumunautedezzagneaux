@@ -9,7 +9,7 @@
 // Grand Feu. Le bouton « Nouvelle partie » de l'écran-titre efface tout.
 const SAVE_KEY = 'zaumunaute_save_v2';
 // indices : les traits du coupable déjà découverts dans les zones d'enquête (voir CASE_INDICES, enquete/donnees.js).
-let state = { persosDebloques: [], persoActif: 'coco', feuAllume: false, records: {}, indices: [] };
+let state = { persosDebloques: [], persoActif: 'coco', feuAllume: false, records: {}, indices: [], elimines: [] };
 function saveGame() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -19,6 +19,7 @@ function saveGame() {
       feuAllume: state.feuAllume,
       records: state.records,
       indices: state.indices,
+      elimines: state.elimines,   // v20.44 : les suspects que le JOUEUR a barrés dans le tableau (js/enquete/tableau.js)
       caseSolved: caseSolved,
       tutorialDone: tutorialDone
     }));
@@ -49,6 +50,9 @@ function loadGame() {
   // v20.35 : les « recoupements » (d.recrops) n'existent plus, on les ignore. Les indices viennent des zones ; on ne garde que ceux qui existent encore.
   const traitsOk = new Set(CASE_INDICES.map(i => i.trait));
   state.indices = Array.isArray(d.indices) ? d.indices.filter((t, k, a) => traitsOk.has(t) && a.indexOf(t) === k) : [];
+  // v20.44 : suspects barrés à la main (absent des vieilles sauvegardes = aucun) ; on ne garde que ceux qui existent encore.
+  const idsSusp = new Set(CASE_SUSPECTS.map(s => s.id));
+  state.elimines = Array.isArray(d.elimines) ? d.elimines.filter((id, k, a) => idsSusp.has(id) && a.indexOf(id) === k) : [];
   lieuxMemoriser();   // les zones déjà ouvertes ne sont pas ré-annoncées
   caseSolved = !!d.caseSolved;
   // Coco recruté = la course du tuto a été gagnée : on ne rejoue pas l'intro.
@@ -57,7 +61,7 @@ function loadGame() {
 }
 function resetGame() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-  state.persosDebloques = []; state.persoActif = 'coco'; state.feuAllume = false; state.records = {}; state.indices = [];
+  state.persosDebloques = []; state.persoActif = 'coco'; state.feuAllume = false; state.records = {}; state.indices = []; state.elimines = [];
   caseSolved = false; tutorialDone = false;
   pendingTemoignage = null; pendingLieux = []; bandeCompleteToast = false;
   lieuxMemoriser();

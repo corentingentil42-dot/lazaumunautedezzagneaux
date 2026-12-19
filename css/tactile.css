@@ -155,11 +155,25 @@
   body.touch #devStatut { font-size: calc(var(--ui-fs) * 0.62); }
   body.touch .devSection h3 { font-size: calc(var(--ui-fs) * 0.85); }
   body.touch .devAide { font-size: calc(var(--ui-fs) * 0.6); }
+  /* Tableau des suspects (v20.44) : onglets, options, bouton du dossier, lignes faciles à toucher du pouce */
+  body.touch .tbOnglet, body.touch .tbOption, body.touch #casePaper .tbOuvrir { min-height: calc(var(--ui-h) * 0.6); padding: 0 calc(var(--ui-h) * 0.26); font-size: calc(var(--ui-fs) * 0.78); }
+  body.touch #tbIndices, body.touch #tbOnglets { flex-wrap: nowrap; overflow-x: auto; }
+  body.touch .tbChip, body.touch .tbOnglet, body.touch .tbOption { flex: none; white-space: nowrap; }
+  @media (max-height: 460px) { body.touch .tbOnglet, body.touch .tbOption { min-height: calc(var(--ui-h) * 0.52); font-size: calc(var(--ui-fs) * 0.7); } body.touch .tbChip { font-size: calc(var(--ui-fs) * 0.66); } body.touch #tbTable tbody th.tbNom, body.touch #tbTable tbody td { height: calc(var(--ui-h) * 0.7); } }
+  body.touch #tbHead h3 { font-size: calc(var(--ui-fs) * 1.1); }
+  body.touch #tbCompteur, body.touch #tbMsg { font-size: calc(var(--ui-fs) * 0.8); }
+  body.touch .tbChip { font-size: calc(var(--ui-fs) * 0.75); padding: 0.2em 0.7em; }
+  body.touch #tbTable { font-size: calc(var(--ui-fs) * 0.85); }
+  body.touch #tbTable thead th { font-size: calc(var(--ui-fs) * 0.62); }
+  body.touch #tbTable thead th small { font-size: calc(var(--ui-fs) * 0.55); }
+  body.touch #tbTable tbody th.tbNom, body.touch #tbTable tbody td { height: calc(var(--ui-h) * 0.78); }
+  body.touch #tbTable thead th.tbCoin, body.touch #tbTable tbody th.tbNom { min-width: calc(var(--ui-fs) * 9); max-width: calc(var(--ui-fs) * 11); }
+  body.touch #tbTable .tbOui, body.touch #tbTable .tbNon { font-size: calc(var(--ui-fs) * 1.0); }
   /* Boutons de réponse / cartes des mini-jeux « texte » */
   body.touch .mgBtn, body.touch .meme-option, body.touch .enigmaOption { min-height: calc(var(--ui-h) * 0.9); font-size: var(--ui-fs); }
   body.touch .mgCard { min-height: calc(var(--ui-h) * 0.9); font-size: calc(var(--ui-fs) * 0.9); }
   /* Croix de fermeture des panneaux (équipe, dossier d'enquête) */
-  body.touch #btnCloseTeam, body.touch #btnCaseClose, body.touch #btnCloseDev {
+  body.touch #btnCloseTeam, body.touch #btnCaseClose, body.touch #btnCloseDev, body.touch #btnTbClose {
     width: calc(var(--ui-h) * 0.9); height: calc(var(--ui-h) * 0.9); font-size: calc(var(--ui-h) * 0.38);
   }
   /* « Chercher une mise à jour » (écran-titre) : toujours discret, mais assez haut pour le pouce */

@@ -39,12 +39,14 @@ window.addEventListener('keydown', (e) => {
     if (isR) { e.preventDefault(); openTeamMenu(); return; }
     if (k === 'm') { e.preventDefault(); toggleBigMap(); return; }
     if (k === 'j') { e.preventDefault(); toggleCaseJournal(); return; }
+    if (k === 'b') { e.preventDefault(); openTableau(); return; }   // v20.44 : tableau des suspects
   }
   if (gameState === 'devPanel' && k === 'escape') { closeDevPanel(); return; }   // v20.41 : panneau développeur (js/interface/developpeur.js)
   if (gameState === 'teamMenu' && (isR || k === 'escape')) { closeTeamMenu(); return; }
   if (gameState === 'zoneOverlay' && k === 'escape') { closeZoneOverlay(); return; }
   if (gameState === 'bigMap' && (k === 'm' || k === 'escape')) { toggleBigMap(); return; }
   if (gameState === 'caseJournal' && (k === 'j' || k === 'escape')) { toggleCaseJournal(); return; }
+  if (gameState === 'tableau' && (k === 'b' || k === 'escape')) { closeTableau(); return; }
 });
 window.addEventListener('keyup', (e) => { if (e.key) keys[e.key.toLowerCase()] = false; });
 // Si la fenêtre perd le focus (Alt+Tab, clic ailleurs) pendant qu'une touche est enfoncée,
