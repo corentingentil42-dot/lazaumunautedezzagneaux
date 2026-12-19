@@ -49,7 +49,15 @@ function todoLines() {
   } else if (!state.feuAllume) {
     L.push('Allumer le Grand Feu 🔥 au centre du hub');
   } else {
-    L.push('Profiter de la fête 🎉');
+    // v21.0 : le mode Camp (après le Grand Feu)
+    L.push('🏕️ Le Camp : chantiers et combats (C, ou E au feu)');
+    const prod = campProdParSec();
+    if (prod <= 0) L.push('🍪 Construire la Cantine de Perline (C) pour produire des cookies');
+    else {
+      const chAbordable = CHANTIERS.filter(c => campNiv(c.id) < CAMP_NIVEAU_MAX).sort((a, b) => campCout(a.id) - campCout(b.id))[0];
+      if (chAbordable) L.push('🍪 ' + campFmt(Math.floor(state.camp.cookies)) + ' 🍪 — prochain chantier : ' + chAbordable.nom + ' (' + campFmt(campCout(chAbordable.id)) + ')');
+    }
+    L.push('🌀 Portail des Ombres : record ' + state.camp.vague + ' vague' + (state.camp.vague > 1 ? 's' : '') + " d'affilée — équipe de 4 potes (C)");
   }
   if (!caseSolved) L.push(`Tableau des suspects (B) : ${caseSuspectsRestants()} encore dans le coup`);
   else if (state.feuAllume) L.push('Affaire classée ✔');

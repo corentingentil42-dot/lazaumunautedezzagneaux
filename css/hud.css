@@ -59,3 +59,8 @@
 /* Boutons cliquables de l'aide en bas (Équipe, Son) */
 #btnOpenTeam, #btnSound { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
 #btnSound { padding: 2px 6px; }
+
+/* v21.0 : le bouton « Camp » n'existe (visuellement) qu'après le Grand Feu :
+   caché par défaut ici, affiché par updateHUD (partie.js) avec une valeur explicite. */
+#btnOpenCamp { display: none; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+#btnOpenCamp:hover { background: rgba(255,215,107,0.18); }

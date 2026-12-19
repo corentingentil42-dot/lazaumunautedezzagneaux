@@ -121,6 +121,10 @@ function updateTouchUI() {
       else if (a === 'map') { if (gameState === 'playing' || gameState === 'bigMap') toggleBigMap(); }
       else if (a === 'journal') { if (gameState === 'playing' || gameState === 'caseJournal') toggleCaseJournal(); }
       else if (a === 'todo') toggleTodo();
+      else if (a === 'camp') {   // v21.0 : le Camp (après le Grand Feu)
+        if (gameState === 'playing' && campDispo()) openCampPanel();
+        else if (gameState === 'campPanel') closeCampPanel();
+      }
     });
   });
   // Dialogue : toucher n'importe où (pas sur un bouton) = réplique suivante ; le bouton « Passer ⏭ » saute toute la discussion.

@@ -142,10 +142,29 @@ function renderDevPanel() {
   devBouton(r, '<b>🔎 Tous les indices</b>', '', devTousIndices);
   devBouton(r, '<b>🧹 Effacer les indices</b>', 'danger', devEffacerIndices);
 
-  // 5) Téléportation (seulement en jeu)
+  // 5) v21.0 : le Camp (mode après le Grand Feu)
+  r = devSection(racine, '🏕️ Le Camp (après le Grand Feu)', "Pour tester le Camp et le Portail des Ombres sans refaire toute l'enquête.");
+  devBouton(r, '<b>🔥 Allumer le Grand Feu + ouvrir le Camp</b><small>recrute la bande au complet d\'abord</small>', state.feuAllume ? 'on' : '', () => {
+    if (!state.feuAllume) {
+      devDebloquer(amis);
+      state.feuAllume = true;
+      if (!state.camp) state.camp = campFusionner(null);
+      state.camp.introVue = true;   // pas besoin de l'intro en mode test
+      showToast('🔥 Le Grand Feu est allumé : le Camp est ouvert !');
+    } else showToast('🔥 Le Grand Feu est déjà allumé.');
+    devAppliquer();
+  });
+  devBouton(r, '<b>🍪 +500 cookies</b><small>pour tester les chantiers vite</small>', '', () => { if (campDispo()) { state.camp.cookies += 500; showToast('🍪 +500 cookies !'); } devAppliquer(); });
+  devBouton(r, '<b>🔥 Éteindre le Grand Feu</b><small>repart avant le Grand Feu (le Camp se referme)</small>', 'danger', () => {
+    if (state.feuAllume) { state.feuAllume = false; state.camp = null; showToast('Retour avant le Grand Feu : le Camp est refermé.'); }
+    devAppliquer();
+  });
+
+  // 6) Téléportation (seulement en jeu)
   if (devEnJeu()) {
     r = devSection(racine, '🚀 Aller quelque part', 'Ferme le panneau et te pose devant l\'entrée.');
     lieux.forEach(l => devBouton(r, `<b>${l.emoji} ${devEsc(l.nom)}</b>`, '', () => devAller(l.entree.x, l.entree.y)));
+    devBouton(r, '<b>🌀 Portail des Ombres</b>', '', () => devAller(PORTAIL_OMBRES.entree.x, PORTAIL_OMBRES.entree.y));
     const maison = zones.find(z => z.isHome);
     if (maison) devBouton(r, '<b>🏠 Maison de Coco</b>', '', () => devAller(maison.pnjHome.x + player.w / 2, maison.pnjHome.y + player.h / 2));
     devBouton(r, '<b>🔥 Feu de camp</b>', '', () => devAller(HUB_X, HUB_Y + 60));

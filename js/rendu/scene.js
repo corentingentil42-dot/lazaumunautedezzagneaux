@@ -31,6 +31,8 @@ function draw() {
     L.push({ y: z.pnjHome.y + 34, k: 8, o: z });
   }
   for (const l of lieux) if (inView(l.x + l.w / 2, l.y + l.h / 2, 300)) L.push({ y: l.y + l.h, k: 11, o: l });
+  // v21.0 : le Portail des Ombres, trié comme un bâtiment
+  if (inView(PORTAIL_OMBRES.x + PORTAIL_OMBRES.w / 2, PORTAIL_OMBRES.y + PORTAIL_OMBRES.h / 2, 300)) L.push({ y: PORTAIL_OMBRES.y + PORTAIL_OMBRES.h, k: 12 });
   for (const w of wanderingNpcs) if (inView(w.x, w.y, 80)) L.push({ y: w.y + w.h, k: 9, o: w });
   L.push({ y: player.y + player.h, k: 10 });
   L.sort((a, b) => a.y - b.y);
@@ -48,11 +50,13 @@ function draw() {
       case 8: drawNpcAtZone(it.o); break;
       case 9: drawWanderer(it.o); break;
       case 11: drawLieu(it.o); break;
+      case 12: drawPortailOmbres(); break;   // v21.0 : le Portail des Ombres
       default: drawHubFx(); drawPlayer();
     }
   }
   drawButterflies();
   for (const z of zones) if (inView(z.x + z.w / 2, z.y + z.h / 2, 260)) drawZoneLabel(z);
   for (const l of lieux) if (inView(l.x + l.w / 2, l.y + l.h / 2, 300)) drawLieuLabel(l);
+  if (inView(PORTAIL_OMBRES.x + PORTAIL_OMBRES.w / 2, PORTAIL_OMBRES.y + PORTAIL_OMBRES.h / 2, 300)) drawPortailLabel();   // v21.0
   ctx.restore();
 }

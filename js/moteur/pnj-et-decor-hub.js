@@ -61,11 +61,28 @@ for (let i = 0; i < 30; i++) {
 }
 
 // Vrai si le point (gx, gy) est trop près d'un bâtiment (maison de pote, ou zone d'enquête : plus grande, avec son entrée au sud) : on n'y plante ni arbre, ni rocher, ni buisson.
+// v21.0 : le Portail des Ombres (l'entrée des combats, à l'ouest) est protégé aussi : il doit rester visible dans sa trouée d'arbres.
 function tropPresDUnBatiment(gx, gy, rMaison, rLieu) {
   for (const z of zones) if (Math.hypot(gx - (z.x + z.w/2), gy - (z.y + z.h/2)) < rMaison) return true;
   for (const l of lieux) if (Math.hypot(gx - (l.x + l.w/2), gy - (l.y + l.h/2 + 25)) < rLieu) return true;
+  if (Math.hypot(gx - (PORTAIL_OMBRES.x + PORTAIL_OMBRES.w/2), gy - (PORTAIL_OMBRES.y + PORTAIL_OMBRES.h/2)) < 230) return true;
   return false;
 }
+
+/* ---- v21.0 : LE PORTAIL DES OMBRES ----
+   L'entrée des combats (mode après le Grand Feu). Posé à l'ouest, dans les arbres,
+   LOIN du bâtiment « Ténèbres » de l'enquête (qui, lui, garde les indices) :
+   deux Ténèbres distincts, comme décidé avec Coco. Solide, interaction à son entrée (E). */
+const PORTAIL_OMBRES = (() => {
+  const angle = Math.PI;   // plein ouest
+  const r = 1450;          // plus loin que les maisons (1050) : dans les arbres, hors du hub
+  const cx = HUB_X + Math.cos(angle) * r, cy = HUB_Y + Math.sin(angle) * r;
+  return {
+    id: 'portail-ombres', nom: 'Portail des Ombres', emoji: '🌀',
+    x: Math.round(cx - 70), y: Math.round(cy - 60), w: 140, h: 110, angle,
+    entree: { x: Math.round(cx), y: Math.round(cy + 78) }   // là où on se tient pour appuyer sur E
+  };
+})();
 
 const trees = [];
 for (let i = 0; i < 220; i++) {

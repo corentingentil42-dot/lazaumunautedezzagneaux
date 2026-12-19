@@ -9,7 +9,9 @@
 // Grand Feu. Le bouton « Nouvelle partie » de l'écran-titre efface tout.
 const SAVE_KEY = 'zaumunaute_save_v2';
 // indices : les traits du coupable déjà découverts dans les zones d'enquête (voir CASE_INDICES, enquete/donnees.js).
-let state = { persosDebloques: [], persoActif: 'coco', feuAllume: false, records: {}, indices: [], elimines: [] };
+// v21.0 : `camp` = l'état du mode « après le Grand Feu » (cookies, chantiers, équipe, record de vagues — voir js/camp/donnees.js).
+// Il est null tant que le Grand Feu n'est pas allumé : les anciennes sauvegardes se chargent à l'identique.
+let state = { persosDebloques: [], persoActif: 'coco', feuAllume: false, records: {}, indices: [], elimines: [], camp: null };
 function saveGame() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -20,6 +22,7 @@ function saveGame() {
       records: state.records,
       indices: state.indices,
       elimines: state.elimines,   // v20.44 : les suspects que le JOUEUR a barrés dans le tableau (js/enquete/tableau.js)
+      camp: state.camp,
       caseSolved: caseSolved,
       tutorialDone: tutorialDone
     }));
@@ -53,6 +56,8 @@ function loadGame() {
   // v20.44 : suspects barrés à la main (absent des vieilles sauvegardes = aucun) ; on ne garde que ceux qui existent encore.
   const idsSusp = new Set(CASE_SUSPECTS.map(s => s.id));
   state.elimines = Array.isArray(d.elimines) ? d.elimines.filter((id, k, a) => idsSusp.has(id) && a.indexOf(id) === k) : [];
+  // v21.0 : l'état du Camp (champ facultatif : une sauvegarde d'avant le Grand Feu n'en a pas).
+  state.camp = state.feuAllume ? campFusionner(d.camp) : null;
   lieuxMemoriser();   // les zones déjà ouvertes ne sont pas ré-annoncées
   caseSolved = !!d.caseSolved;
   // Coco recruté = la course du tuto a été gagnée : on ne rejoue pas l'intro.
@@ -62,6 +67,7 @@ function loadGame() {
 function resetGame() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   state.persosDebloques = []; state.persoActif = 'coco'; state.feuAllume = false; state.records = {}; state.indices = []; state.elimines = [];
+  state.camp = null;   // v21.0 : le Camp repart de zéro avec le reste
   caseSolved = false; tutorialDone = false;
   pendingTemoignage = null; pendingLieux = []; bandeCompleteToast = false;
   lieuxMemoriser();

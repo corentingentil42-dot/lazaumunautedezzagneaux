@@ -1,6 +1,6 @@
 # 🐑 La Z'aumunauté dez Z'Agneaux
 
-Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on recrute toute la bande en réussissant leur mini-jeu, on remplit le journal d'enquête (touche **J**) et on allume le Grand Feu.
+Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on recrute toute la bande en réussissant leur mini-jeu, on remplit le journal d'enquête (touche **J**), on allume le Grand Feu... et la suite continue au **Camp** (v21.0) : reconstruction, cookies 🍪 et combats contre les Ombres des Ténèbres.
 
 **Jouer :** ouvrir `index.html` (ou le lien GitHub Pages du dépôt). Au premier lancement, le jeu demande sur quel appareil tu joues : **Ordinateur** (clavier) ou **Téléphone** (commandes tactiles, joystick) ; le choix est mémorisé et on peut le changer sur l'écran-titre. La partie se sauvegarde toute seule dans le navigateur (`localStorage`) — voir « Limites de la sauvegarde » plus bas.
 
@@ -37,6 +37,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | La mise en page des **petits écrans** (téléphone en paysage) | `css/petit-ecran.css` (+ `css/tactile.css`) |
 | Le panneau **🛠 Développeur** (débloquer potes / zones / indices sans refaire les quêtes, téléportation) | `js/interface/developpeur.js` + `#devPanel` dans `index.html` (accès : bouton dans le menu équipe R, lien discret sur l'écran-titre) |
 | « Passer » les dialogues | `js/interface/dialogue.js` (`skipDialogue`) + bouton `#dialogueSkip` dans `index.html` |
+| Le **Camp** (mode après le Grand Feu) : cookies, chantiers, équipe, combats | `js/camp/donnees.js` (données et équilibre) + `js/camp/panneau.js` (panneau 🏕️) + `js/camp/combat.js` (combats tour par tour) + `js/camp/portail.js` (dessin du Portail des Ombres, à l'ouest) |
 | L'**icône / l'installation** du jeu sur l'écran d'accueil du téléphone | `manifest.webmanifest`, `sw.js`, `assets/icones/` |
 | Les textes fixes de l'interface (boutons, bulles…) | `index.html` |
 | Publier une nouvelle version | `python3 outils/changer-version.py 20.27` |
@@ -52,6 +53,7 @@ js/                 Le code du jeu, rangé par rôle :
   donnees/            les données et les textes (persos, zones, dialogues)
   moteur/             le fonctionnement (sauvegarde, entrées clavier/tactile, sons, boucle, démarrage)
   interface/          les panneaux (dialogue, menu équipe, carte, liste « À faire »…)
+  camp/               le mode « après le Grand Feu » : cookies, chantiers, Portail des Ombres, combats
   enquete/            l'enquête (suspects, journal)
   rendu/              le dessin de la scène (sol, arbres, maisons, persos…)
   minijeux/           le cœur des mini-jeux + 1 fichier par mini-jeu
@@ -74,6 +76,7 @@ Chargés dans cet ordre (le dernier gagne en cas d'égalité, d'où `tactile.css
 | `css/hud.css` | Interface en jeu : bulle « Appuie sur E », bandeau du haut, aide touches, mini-carte, liste « À faire », bouton son. |
 | `css/panneaux.css` | Panneaux plein écran : grande carte, menu équipe (cartes persos), fiche de zone, dossier d'enquête. |
 | `css/tableau.css` | Tableau des suspects (touche B) : grand tableau noms × caractéristiques, suspects barrés à la main (js/enquete/tableau.js). |
+| `css/camp.css` | Le Camp (v21.0) : panneau 🏕️ (chantiers, cookies, équipe) et combat du Portail des Ombres (tour par tour). |
 | `css/minijeux.css` | Tout ce qui touche aux mini-jeux : conteneur, tuto, message de fin + étoiles, quiz, boutons, cartes, secousse. |
 | `css/petit-ecran.css` | Écrans peu hauts (≤ 460 px : téléphone en paysage, petite fenêtre) : panneaux, mini-jeux et menus compacts. |
 | `css/tactile.css` | Écran tactile (téléphone) : joystick, boutons, touches de rythme, « tourne ton téléphone ». Chargé en dernier (il surcharge le reste). |
@@ -123,6 +126,14 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/interface/menu-equipe.js` | Menu équipe (touche R) : grille des persos débloqués. |
 | `js/interface/developpeur.js` | Panneau 🛠 Développeur : débloquer des potes, des zones d'enquête et des indices sans refaire les quêtes (pour tester vite). |
 | `js/interface/toast.js` | Petits messages qui apparaissent en haut (showToast). |
+
+#### Camp (mode « après le Grand Feu », v21.0)
+| Fichier | Rôle |
+|---|---|
+| `js/camp/donnees.js` | Les données du Camp : les chantiers (CHANTIERS), stats et attaques de combat des potes (STATS_POTES), Ombres des Ténèbres (ombreVague, ombreButin), état `state.camp` (campParDefaut, campFusionner). C'est ICI qu'on règle l'équilibre. |
+| `js/camp/panneau.js` | Le panneau 🏕️ Le Camp (touche C, ou E devant le Grand Feu allumé / le Portail) : compteur de cookies, production temps réel + hors ligne (campTick, campAppliquerProduction), construction des chantiers, choix de l'équipe (4 potes max). |
+| `js/camp/portail.js` | Le Portail des Ombres, dessiné en code à l'ouest du hub (vortex violet animé une fois le Grand Feu allumé, dalle scellée avant) + sa pancarte. |
+| `js/camp/combat.js` | Les combats tour par tour façon Pokémon : la bande (4) contre 1 à 3 Ombres par vague, boss « Écho de la Voix » toutes les 5 vagues, cookies à chaque vague nettoyée, fuite sans pénalité. Logique pure séparée (combatDegats, combatCibleIA, combatCalculerOrdre) pour tester sans navigateur. |
 
 #### Enquête
 | Fichier | Rôle |

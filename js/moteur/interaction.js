@@ -6,6 +6,20 @@
 function tryInteract() {
   if (!nearbyTarget) return;
   if (nearbyTarget.type === 'campfire') { campfireInteract(); return; }
+  // v21.0 : le Portail des Ombres, entrée des combats (mode après le Grand Feu)
+  if (nearbyTarget.type === 'portail') {
+    if (!campDispo()) {
+      Snd.play('sign');
+      openDialogue('Portail des Ombres', [
+        "Un portail de pierre, scellé par des chaînes, au milieu des arbres. Derrière la dalle, quelque chose bouge. Quelque chose de sombre.",
+        "Il ne s'ouvrira qu'une fois le Grand Feu allumé : les Ombres n'attaquent pas une bande dispersée."
+      ], null);
+      return;
+    }
+    Snd.play('sign');
+    openCampPanel();
+    return;
+  }
   if (nearbyTarget.type === 'lieu') { Snd.play('sign'); openLieuOverlay(nearbyTarget.ref); return; }
   if (nearbyTarget.type === 'zone') {
     const z = nearbyTarget.ref;
@@ -53,14 +67,19 @@ function tryInteract() {
 function campfireInteract() {
   const complete = state.persosDebloques.length >= PERSONNAGES.length;
   if (state.feuAllume) {
-    openDialogue('Grand Feu 🔥', ['Le Grand Feu flambe, tranquille. Profite de la fête avec la bande !'], null);
+    // v21.0 : le Grand Feu allumé, le feu EST le camp — E ouvre le panneau du Camp.
+    openCampPanel();
     return;
   }
   if (complete) {
     openDialogue('Grand Feu 🔥', ["Tout est prêt : la bande est RÉUNIE au complet autour du feu. Recule un peu... il est temps d'allumer le Grand Feu ! 🔥"], () => {
-      state.feuAllume = true; saveGame();
+      state.feuAllume = true;
+      // v21.0 : le Grand Feu allumé, le Camp ouvre (cookies de bienvenue mis en commun par la bande).
+      if (!state.camp) state.camp = campFusionner(null);
+      state.camp.cookies += 40;
+      saveGame();
       showToast('🔥 Le Grand Feu est allumé !');
-      showEndScreen();
+      showEndScreen();   // la célébration (v20.x) — l'intro du Camp est jouée à sa fermeture (noyau.js)
     });
     return;
   }

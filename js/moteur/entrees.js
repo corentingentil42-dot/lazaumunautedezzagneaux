@@ -40,13 +40,16 @@ window.addEventListener('keydown', (e) => {
     if (k === 'm') { e.preventDefault(); toggleBigMap(); return; }
     if (k === 'j') { e.preventDefault(); toggleCaseJournal(); return; }
     if (k === 'b') { e.preventDefault(); openTableau(); return; }   // v20.44 : tableau des suspects
+    if (k === 'c' && campDispo()) { e.preventDefault(); openCampPanel(); return; }   // v21.0 : le Camp
   }
   if (gameState === 'devPanel' && k === 'escape') { closeDevPanel(); return; }   // v20.41 : panneau développeur (js/interface/developpeur.js)
+  if (gameState === 'campPanel' && (k === 'c' || k === 'escape')) { closeCampPanel(); return; }   // v21.0 : le Camp
+  if (gameState === 'combat' && k === 'escape') { combatFuir(); return; }   // v21.0 : fuir un combat (aucune pénalité)
+  if (gameState === 'tableau' && (k === 'b' || k === 'escape')) { closeTableau(); return; }   // v20.44 : tableau des suspects
   if (gameState === 'teamMenu' && (isR || k === 'escape')) { closeTeamMenu(); return; }
   if (gameState === 'zoneOverlay' && k === 'escape') { closeZoneOverlay(); return; }
   if (gameState === 'bigMap' && (k === 'm' || k === 'escape')) { toggleBigMap(); return; }
   if (gameState === 'caseJournal' && (k === 'j' || k === 'escape')) { toggleCaseJournal(); return; }
-  if (gameState === 'tableau' && (k === 'b' || k === 'escape')) { closeTableau(); return; }
 });
 window.addEventListener('keyup', (e) => { if (e.key) keys[e.key.toLowerCase()] = false; });
 // Si la fenêtre perd le focus (Alt+Tab, clic ailleurs) pendant qu'une touche est enfoncée,
@@ -59,6 +62,11 @@ window.addEventListener('blur', () => {
 document.getElementById('btnOpenTeam').addEventListener('click', () => {
   if (gameState === 'playing') openTeamMenu();
   else if (gameState === 'teamMenu') closeTeamMenu();
+});
+// v21.0 : bouton « Camp » du HUD (visible une fois le Grand Feu allumé)
+document.getElementById('btnOpenCamp').addEventListener('click', () => {
+  if (gameState === 'playing' && campDispo()) openCampPanel();
+  else if (gameState === 'campPanel') closeCampPanel();
 });
 // Filet de sécurité 100% souris : bouton fermer dédié, et clic en dehors
 // des cartes (sur le fond du panneau) pour fermer aussi.

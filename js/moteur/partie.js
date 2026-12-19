@@ -42,4 +42,7 @@ function startGame(fresh) {
 function updateHUD() {
   const p = PERSONNAGES.find(x => x.id === state.persoActif) || PERSONNAGES[0];
   document.getElementById('hudName').textContent = p.surnom;
+  // v21.0 : le bouton « Camp » n'a de sens qu'après le Grand Feu (caché par défaut dans css/hud.css).
+  const btnCamp = document.getElementById('btnOpenCamp');
+  if (btnCamp) btnCamp.style.display = campDispo() ? 'inline' : 'none';
 }

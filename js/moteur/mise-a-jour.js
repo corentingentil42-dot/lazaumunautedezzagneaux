@@ -40,6 +40,14 @@ function update() {
       if (dy !== 0) ny = player.y;
     }
   }
+  // v21.0 : le Portail des Ombres est solide aussi (on interagit devant son entrée).
+  {
+    const p = PORTAIL_OMBRES;
+    if (nx + player.w > p.x && nx < p.x + p.w && ny + player.h > p.y && ny < p.y + p.h) {
+      if (dx !== 0) nx = player.x;
+      if (dy !== 0) ny = player.y;
+    }
+  }
   if (Math.hypot(nx + player.w/2 - hubDecor.fountain.x, ny + player.h/2 - hubDecor.fountain.y) < hubDecor.fountain.r + 10) {
     if (dx !== 0) nx = player.x;
     if (dy !== 0) ny = player.y;
@@ -136,6 +144,11 @@ function update() {
       const d = Math.hypot(player.x + player.w/2 - (l.x + l.w/2), player.y + player.h/2 - (l.y + l.h/2));
       if (d < 300 && d < bestD) { bestD = d; zoneLabel = l.nom; }
     }
+    // v21.0 : devant le Portail des Ombres, son nom s'affiche aussi
+    {
+      const d = Math.hypot(player.x + player.w/2 - (PORTAIL_OMBRES.x + PORTAIL_OMBRES.w/2), player.y + player.h/2 - (PORTAIL_OMBRES.y + PORTAIL_OMBRES.h/2));
+      if (d < 300 && d < bestD) { zoneLabel = PORTAIL_OMBRES.nom; }
+    }
   }
   if (zoneLabel !== lastZoneLabel) {
     lastZoneLabel = zoneLabel;
@@ -177,6 +190,15 @@ function update() {
     }
   }
 
+  // v21.0 : le Portail des Ombres, comme une zone d'enquête (devant son entrée)
+  {
+    const d = Math.hypot((player.x + player.w/2) - PORTAIL_OMBRES.entree.x, (player.y + player.h/2) - PORTAIL_OMBRES.entree.y);
+    if (d < bestDist) {
+      bestDist = d;
+      nearbyTarget = { type: 'portail' };
+    }
+  }
+
   // Le Grand Feu : point d'interaction de la quête finale
   {
     const d = Math.hypot(
@@ -212,10 +234,14 @@ function update() {
       ty = lr.entree.y - SPRITE_TOP_OFFSET - LABEL_GAP;
       label = !lieuOuvert(lr) ? `🔒 ${lr.nom} (fermée)`
         : (lieuIndicesRestants(lr) > 0 ? `🔎 Fouiller : ${lr.nom}` : `${lr.emoji} ${lr.nom}`);
+    } else if (nearbyTarget.type === 'portail') {
+      tx = PORTAIL_OMBRES.entree.x;
+      ty = PORTAIL_OMBRES.entree.y - SPRITE_TOP_OFFSET - LABEL_GAP;
+      label = state.feuAllume ? '🌀 Portail des Ombres : entrer' : '🌀 Portail des Ombres (scellé)';
     } else if (nearbyTarget.type === 'campfire') {
       tx = hubDecor.campfire.x;
       ty = hubDecor.campfire.y - 42;
-      label = state.feuAllume ? '🔥 Le Grand Feu' : "🔥 Le Grand Feu (éteint)";
+      label = state.feuAllume ? '🏕️ Le Camp (ouvrir)' : "🔥 Le Grand Feu (éteint)";
     } else {
       tx = nearbyTarget.ref.x + 12;
       ty = nearbyTarget.ref.y - SPRITE_TOP_OFFSET - LABEL_GAP;

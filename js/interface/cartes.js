@@ -78,6 +78,18 @@ function drawBigMap() {
       g.fillStyle = '#1a120c'; g.font = 'bold 11px sans-serif'; g.fillText('!', lp.x + 14, lp.y - 13);
     }
   }
+  // v21.0 : le Portail des Ombres sur la grande carte (violet, rond)
+  {
+    const pp = w2m(PORTAIL_OMBRES.x + PORTAIL_OMBRES.w/2, PORTAIL_OMBRES.y + PORTAIL_OMBRES.h/2);
+    const ouvert = campDispo();
+    g.fillStyle = ouvert ? '#7a42d6' : '#4a5360';
+    g.beginPath(); g.arc(pp.x, pp.y, 16, 0, Math.PI*2); g.fill();
+    g.strokeStyle = '#1a120c'; g.lineWidth = 2; g.stroke();
+    g.font = '14px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(ouvert ? '🌀' : '🔒', pp.x, pp.y + 1);
+    g.font = 'bold 10px sans-serif'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 2;
+    g.strokeText('Portail des Ombres', pp.x, pp.y + 26); g.fillText('Portail des Ombres', pp.x, pp.y + 26);
+  }
   const pp = w2m(player.x + player.w/2, player.y + player.h/2);
   g.fillStyle = '#7bc8ff';
   g.beginPath(); g.arc(pp.x, pp.y, 8, 0, Math.PI*2); g.fill();
@@ -118,6 +130,12 @@ function drawMiniMap() {
     g.fillStyle = lieuOuvert(l) ? l.lueur : '#4a5360';
     g.fillRect(lp.x - 3.5, lp.y - 3.5, 7, 7);
     g.strokeStyle = '#1a120c'; g.lineWidth = 1; g.strokeRect(lp.x - 3.5, lp.y - 3.5, 7, 7);
+  }
+  {   // v21.0 : le Portail des Ombres, petit rond violet
+    const lp = w2m(PORTAIL_OMBRES.x + PORTAIL_OMBRES.w/2, PORTAIL_OMBRES.y + PORTAIL_OMBRES.h/2);
+    g.fillStyle = campDispo() ? '#7a42d6' : '#4a5360';
+    g.beginPath(); g.arc(lp.x, lp.y, 4, 0, Math.PI*2); g.fill();
+    g.strokeStyle = '#1a120c'; g.lineWidth = 1; g.stroke();
   }
   // v20.23 : les potes qui se baladent dans le hub apparaissent aussi sur la minicarte
   for (const w of wanderingNpcs) {

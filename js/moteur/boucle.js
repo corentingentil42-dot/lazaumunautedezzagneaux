@@ -14,6 +14,7 @@ function loop(ts) {
   lastFrameTs = now;
   update();
   updateTouchUI();
+  campTick();   // v21.0 : production du Camp (cookies), temps réel + hors ligne (js/camp/panneau.js)
   if ((++loopTick) % 20 === 0) updateTodo();
   // Pendant un mini-jeu ou l'écran de fin, un calque opaque recouvre tout : inutile de dessiner
   // le monde (3 600 × 2 700 px de décor) ni la minicarte derrière.

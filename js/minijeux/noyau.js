@@ -184,6 +184,8 @@ function mgSuccess(zone) {
   if (stars > rec.stars) rec.stars = stars;
   const newStarRecord = starsBefore > 0 && stars > starsBefore;
   saveGame();
+  // v21.0 : après le Grand Feu, rejouer les quêtes des potes rapporte des cookies (mode Camp).
+  if (state.feuAllume && state.camp) campBonusQuete(zone, stars);
   const complete = firstTime && state.persosDebloques.length >= PERSONNAGES.length;
   bandeCompleteToast = bandeCompleteToast || complete;
   document.getElementById('mgMsgTitle').textContent = complete ? '🏆 LA BANDE AU COMPLET !' : (firstTime ? '🎉 Bravo !' : '✅ Réussi !');
@@ -349,6 +351,16 @@ function showEndScreen() {
 function closeEndScreen() {
   document.getElementById('endScreen').style.display = 'none';
   gameState = 'playing';
+  // v21.0 : la célébration finie, la suite commence — l'intro du Camp (une seule fois, mémorisée dans la sauvegarde).
+  if (campDispo() && !state.camp.introVue) {
+    state.camp.introVue = true; saveGame();
+    openDialogue('Coco', [
+      'Le Grand Feu flambe. Toute la bande est là, et ça sent la citronnade et la victoire. 🔥',
+      "Mais regarde là-bas, à l'ouest : le vieux portail des arbres vient de se rouvrir. Les Ombres des Ténèbres sortent la nuit... et la bande a DÉCIDÉ de les affronter.",
+      "Bienvenue au Camp 🏕️ : on reconstruit tout, avec des cookies 🍪 comme monnaie (en souvenir du Cookie Sacré, évidemment). Touche C, ou reviens me voir au feu, pour l'ouvrir.",
+      "Rejoue les quêtes des potes, gagne des combats au Portail des Ombres, fais monter les chantiers. La bande est de retour, et cette fois, c'est pour de bon. 🐑"
+    ], () => { showToast('🏕️ Le Camp est ouvert : C, ou E devant le feu. La bande met 40 🍪 en commun !'); openCampPanel(); }, 'coco');
+  }
 }
 document.getElementById('endScreenBtn').addEventListener('click', closeEndScreen);
 document.getElementById('mgCloseBtn').addEventListener('click', () => {

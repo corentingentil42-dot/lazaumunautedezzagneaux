@@ -1,0 +1,141 @@
+/* ============================================================
+   css/camp.css — Le Camp (v21.0) : panneau 🏕️ (chantiers, cookies, équipe) et combat du Portail des Ombres (tour par tour).
+   ============================================================ */
+
+/* ===== Panneau 🏕️ Le Camp =====
+   Même famille que le panneau développeur (css/panneaux.css) : en-tête fixe,
+   seul #campContenu défile. Au-dessus du menu équipe (30), sous les toasts (40). */
+#campPanel {
+  position: absolute; inset: 0; z-index: 34;
+  background: #0a0f14;
+  display: none; flex-direction: column;
+  padding: 18px 24px 0;
+}
+#campPanel.active { display: flex; }
+#campEntete { flex: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+#campPanel h2 { color: #ffd76b; font-size: 26px; margin: 0; text-shadow: 2px 2px 0 #7a4b00; }
+#campCookieCompteur {
+  color: #f2f2f2; font-size: 17px; background: rgba(255,215,107,0.08);
+  border: 2px solid rgba(255,215,107,0.45); border-radius: 10px; padding: 5px 12px;
+}
+#campCookieCompteur b { color: #ffd76b; }
+#campProdTxt { color: #9db3a8; font-size: 12px; }
+#btnCloseCamp {
+  margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,215,107,0.14); border: 2px solid #ffd76b;
+  color: #ffd76b; font-size: 16px; font-weight: bold; cursor: pointer; line-height: 1;
+}
+#btnCloseCamp:hover { background: rgba(255,215,107,0.3); }
+#campSousTitre { flex: none; color: #9db3a8; font-size: 13px; margin: 6px 0 8px; }
+#campContenu { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 4px 18px 0; }
+.campSection { margin-bottom: 18px; }
+.campSection h3 { color: #ffd76b; font-size: 16px; margin: 0 0 4px; }
+.campAide { color: #9db3a8; font-size: 12.5px; line-height: 1.45; margin: 0 0 8px; }
+.campGrille {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.campChantier {
+  background: #14202b; border: 2px solid #2a3b4a; border-radius: 10px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.campChantier.construit { border-color: #5c7f4a; }
+.campChTitre { color: #f2f2f2; font-size: 14.5px; }
+.campChTitre b { color: #ffd76b; }
+.campChPips { color: #ffd76b; letter-spacing: 2px; font-size: 12px; }
+.campChDesc { color: #9db3a8; font-size: 12px; line-height: 1.4; }
+.campChEffet { color: #cfe8d9; font-size: 12px; line-height: 1.4; }
+.campBtn {
+  background: #ffd76b; color: #1b2735; border: none; border-radius: 8px;
+  padding: 9px 12px; font-size: 13.5px; font-weight: bold; cursor: pointer; font-family: inherit;
+}
+.campBtn:hover:not(:disabled) { background: #ffe28f; }
+.campBtn:disabled { background: #2a3b4a; color: #7a8a96; cursor: not-allowed; }
+.campPote {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
+  background: #14202b; border: 2px solid #2a3b4a; border-radius: 10px; padding: 9px 6px;
+  color: #f2f2f2; font-family: inherit; cursor: pointer;
+}
+.campPote:hover:not(:disabled) { border-color: #ffd76b; }
+.campPote.choisi { border-color: #7bc8ff; box-shadow: 0 0 12px rgba(123,200,255,0.35); background: #14293b; }
+.campPote.verrouille { opacity: 0.45; filter: grayscale(0.7); cursor: not-allowed; }
+.campPoteEmoji { font-size: 22px; }
+.campPoteNom { font-weight: bold; font-size: 13.5px; }
+.campPoteStats { color: #9db3a8; font-size: 11px; }
+.campPoteAtq { color: #ffd76b; font-size: 11.5px; }
+#campCombatActions { margin-top: 10px; display: flex; gap: 10px; }
+#btnCampCombat {
+  background: #7a42d6; color: #fff; border: 2px solid #c9a2ff; border-radius: 10px;
+  padding: 12px 22px; font-size: 15px; font-weight: bold; cursor: pointer; font-family: inherit;
+}
+#btnCampCombat:hover:not(:disabled) { background: #8d55e8; }
+#btnCampCombat:disabled { background: #2a3b4a; color: #7a8a96; border-color: #2a3b4a; cursor: not-allowed; }
+
+/* ===== Combat du Portail des Ombres =====
+   Plein écran opaque (z-index 38 : au-dessus du Camp 34 et du panneau développeur 36, sous les toasts 40). */
+#combatOverlay {
+  position: absolute; inset: 0; z-index: 38;
+  background: radial-gradient(ellipse at 50% 20%, #241a3f 0%, #0a0f14 70%);
+  display: none; flex-direction: column;
+  padding: 14px 18px 10px; gap: 8px;
+}
+#combatOverlay.active { display: flex; }
+#combatHead { flex: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#combatTitre { color: #c9a2ff; font-size: 19px; font-weight: bold; text-shadow: 2px 2px 0 #1a0f33; }
+#combatCookies { color: #ffd76b; font-size: 15px; background: rgba(255,215,107,0.08); border: 2px solid rgba(255,215,107,0.4); border-radius: 8px; padding: 3px 10px; }
+#combatFuirBtn {
+  margin-left: auto; background: transparent; color: #9db3a8; border: 2px solid #5a3b3b;
+  border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+}
+#combatFuirBtn:hover { color: #e8b3b3; border-color: #8a5a5a; }
+#combatEnnemis, #combatEquipe {
+  flex: none; display: flex; gap: 10px; flex-wrap: wrap;
+  justify-content: center;
+}
+.combatCarte {
+  background: rgba(20,32,43,0.9); border: 2px solid #2a3b4a; border-radius: 10px;
+  padding: 8px 12px; min-width: 150px; max-width: 220px;
+}
+.combatCarte.ennemi { border-color: #5a3b6e; }
+.combatCarte.ennemi.boss { border-color: #c9a2ff; box-shadow: 0 0 14px rgba(176,124,255,0.4); }
+.combatCarte.allie { border-color: #2a4b6e; }
+.combatCarte.allie.actif { border-color: #ffd76b; box-shadow: 0 0 12px rgba(255,215,107,0.45); }
+.combatCarte.allie.garde { background: rgba(60,80,110,0.9); }
+.combatCarte.ko { opacity: 0.35; filter: grayscale(0.9); }
+.combatNom { color: #f2f2f2; font-size: 13.5px; font-weight: bold; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.combatHp { background: #0d1117; border: 1px solid #3a4a5a; border-radius: 4px; height: 10px; overflow: hidden; }
+.combatHpFill { height: 100%; background: linear-gradient(90deg, #5cc97e, #a8e6a1); }
+.combatCarte.ennemi .combatHpFill { background: linear-gradient(90deg, #c0392b, #e08a6a); }
+.combatPv { color: #9db3a8; font-size: 11px; margin-top: 3px; }
+#combatLog {
+  flex: 1 1 auto; min-height: 56px; overflow-y: auto;
+  background: rgba(0,0,0,0.4); border: 1px solid #2a3b4a; border-radius: 8px;
+  padding: 6px 10px; font-size: 12.5px; line-height: 1.5; color: #cfe8d9;
+}
+#combatLog div:last-child { color: #ffd76b; }
+#combatActions {
+  flex: none; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  min-height: 46px; align-items: center;
+}
+.combatQuoi { color: #c9a2ff; font-size: 14px; font-weight: bold; width: 100%; text-align: center; }
+.combatBtn {
+  background: #ffd76b; color: #1b2735; border: none; border-radius: 8px;
+  padding: 10px 16px; font-size: 13.5px; font-weight: bold; cursor: pointer; font-family: inherit;
+}
+.combatBtn.atq:hover { background: #ffe28f; }
+.combatBtn.def { background: transparent; color: #9db3a8; border: 2px solid #2a3b4a; }
+.combatBtn.def:hover { color: #f2f2f2; border-color: #ffd76b; }
+
+/* Petits écrans (téléphone en paysage) : cartes plus compactes */
+@media (max-height: 460px) {
+  #combatOverlay { padding: 8px 10px 6px; gap: 5px; }
+  .combatCarte { min-width: 110px; max-width: 170px; padding: 5px 8px; }
+  .combatNom { font-size: 11.5px; }
+  .combatHp { height: 7px; }
+  .combatPv { font-size: 9.5px; margin-top: 1px; }
+  #combatLog { font-size: 10.5px; min-height: 40px; padding: 3px 7px; }
+  .combatBtn { padding: 7px 10px; font-size: 11.5px; }
+  #campPanel { padding: 10px 14px 0; }
+  #campPanel h2 { font-size: 20px; }
+  .campGrille { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 7px; }
+}
