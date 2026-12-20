@@ -57,7 +57,12 @@ const Snd = (() => {
     const g = ac.createGain(); g.gain.value = vol;
     src.connect(f); f.connect(g); g.connect(sfxBus); src.start(t0);
   }
+  const cloche = (f, t) => { tone(f, t, 0.55, { type: 'triangle', vol: 0.22 }); tone(f * 2.76, t, 0.3, { type: 'sine', vol: 0.07 }); };   // v21.2 : cloches de l'interro
   const SFX = {
+    carte:  t => tone(420, t, 0.07, { type: 'triangle', vol: 0.16, to: 640 }),                                      // carte retournée (v21.2)
+    paire:  t => { tone(784, t, 0.09, { type: 'triangle', vol: 0.17 }); tone(1047, t + 0.08, 0.16, { type: 'triangle', vol: 0.17 }); },
+    rideau: t => { noise(t, 0.7, 0.18, 500); tone(260, t, 0.7, { type: 'sine', vol: 0.08, to: 130 }); },
+    cloche0: t => cloche(523, t), cloche1: t => cloche(659, t), cloche2: t => cloche(784, t), cloche3: t => cloche(1047, t),
     step:   t => noise(t, 0.05, 0.10, 500),
     blip:   t => tone(620, t, 0.05, { vol: 0.07 }),
     select: t => { tone(660, t, 0.07, { type: 'triangle', vol: 0.2 }); tone(990, t + 0.06, 0.09, { type: 'triangle', vol: 0.2 }); },

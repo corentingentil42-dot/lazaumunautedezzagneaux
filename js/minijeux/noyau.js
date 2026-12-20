@@ -110,7 +110,8 @@ function launchMiniGame(zone, opts) {
     enigmes: { title: "📚 L'Énigme du Sarcasme", lines: ["Emma te pose 10 énigmes, 25 secondes chacune.", "Réponds avec 1, 2, 3, 4 ou la souris.", "Tu as 3 vies : chaque erreur en coûte une. À zéro, son regard méprisant te suivra à vie."], keys: ["1 2 3 4 Répondre"] },
     mode: { title: "👗 Le Défilé Éclair", lines: ["Compose la tenue parfaite, SANS chrono : prends le temps qu'il te faut.", "Choisis UNE pièce dans chacune des 4 catégories.", "Puis valide : le jury note ton style... et l'harmonie haut-bas aussi !"], keys: ["Clic pour choisir", "Valider quand tu es prêt !"] },
     charme: { title: "🍸 La Soirée Mondaine", lines: ["Trois personnes à draguer, une par une.", "Chaque bonne réplique fait grimper la jauge, chaque ratée la fait chuter.", "Jauge pleine = dragué(e). Jauge à zéro ou plus de moments = raté, mais tu passes à la suivante.", "Il te faut au moins 1 jauge pleine sur 3 pour gagner."], keys: ["Clic ou 1 2 3 pour répondre"] },
-    tenebres: { title: "🏮 La Descente des Ténèbres", lines: ["Trois épreuves d'affilée, trois lanternes par épreuve : chaque contact en éteint une, et on repart tout de suite.", "I · La Lanterne : ramasse 6 lucioles dans la crypte noire. Les yeux dans le noir sont des Ombres : fuis-les !", "II · Le Gouffre : tombe en glissant à gauche et à droite, entre les piques et les chauves-souris.", "III · La Voix : esquive ses attaques dans une petite boîte. À la fin, elle te dit ce qu'elle sait.", "Si tu tombes à zéro lanterne, tu reprends au début de l'acte où tu as perdu."], keys: ["← ↑ → ↓ Déplacement"] }
+    tenebres: { title: "🏮 La Descente des Ténèbres", lines: ["Trois épreuves d'affilée, trois lanternes par épreuve : chaque contact en éteint une, et on repart tout de suite.", "I · La Lanterne : ramasse 6 lucioles dans la crypte noire. Les yeux dans le noir sont des Ombres : fuis-les !", "II · Le Gouffre : tombe en glissant à gauche et à droite, entre les piques et les chauves-souris.", "III · La Voix : esquive ses attaques dans une petite boîte. À la fin, elle te dit ce qu'elle sait.", "Si tu tombes à zéro lanterne, tu reprends au début de l'acte où tu as perdu."], keys: ["← ↑ → ↓ Déplacement"] },
+    ecole: { title: "✏️ L'Interro de la salle B13", lines: ["Le Tableau noir a tout vu, mais il oublie vite : prouve-lui que tu as de la mémoire. Trois épreuves, quatre crayons par épreuve : chaque erreur en casse un.", "I · Les Paires : retourne les cartes et retrouve les 6 paires. Les 7 premiers essais ratés sont gratuits.", "II · Les Cloches : écoute la mélodie des cloches, puis rejoue-la. Elle s'allonge à chaque manche.", "III · L'Intrus : mémorise les objets sur les pupitres, le rideau tombe, un pupitre change : lequel ?", "Si tu casses ton dernier crayon, tu reprends au début de l'épreuve où tu as perdu."], keys: ["Clic / toucher", "Cloches : 1 2 3 4"] }
   };
   if (tutos[zone.quete.type] && !(opts && opts.skipTuto)) {
     const t = tutos[zone.quete.type];
@@ -125,7 +126,7 @@ function launchMiniGame(zone, opts) {
 
 function actuallyLaunch(mg, zone, mgCanvas, mgDOM, mgStateRef) {
   mgStateRef.startTime = performance.now(); // le chrono du record démarre APRÈS la fiche d'instructions
-  Snd.music(zone.quete.type === 'rythme' ? null : (zone.quete.type === 'tenebres' ? 'ombre' : 'mini')); // le rythme a sa propre musique, les Ténèbres aussi
+  Snd.music((zone.quete.type === 'rythme' || zone.quete.type === 'ecole') ? null : (zone.quete.type === 'tenebres' ? 'ombre' : 'mini')); // le rythme a sa propre musique, les Ténèbres aussi ; l'interro de l'École est muette (les cloches jouent la mélodie)
   if (mg.type === 'canvas') {
     mgCanvas.style.display = 'block';
     activeMiniGame = mg;
@@ -232,8 +233,8 @@ function mgSuccessIndice(zone) {
   saveGame();
   document.getElementById('mgMsgTitle').textContent = nouveau ? '🔎 Indice trouvé !' : '✅ Réussi !';
   document.getElementById('mgMsgText').textContent = nouveau
-    ? 'Tu as traversé les Ténèbres jusqu\'au bout. La Voix a quelque chose à te dire…'
-    : 'Tu as de nouveau traversé les Ténèbres. L\'indice est déjà dans ton dossier (J).';
+    ? (zone.quete.victoire || 'Tu as traversé les Ténèbres jusqu\'au bout. La Voix a quelque chose à te dire…')
+    : (zone.quete.revictoire || 'Tu as de nouveau traversé les Ténèbres. L\'indice est déjà dans ton dossier (J).');
   document.getElementById('mgMsgBtn').textContent = 'Continuer';
   const rbtn = document.getElementById('mgRetryBtn'), canBetter = stars < 3;
   rbtn.textContent = canBetter ? '🔁 Viser ' + '★'.repeat(stars + 1) : '🔁 Rejouer';

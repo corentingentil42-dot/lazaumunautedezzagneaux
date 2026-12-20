@@ -55,8 +55,17 @@ const CASE_INDICES = [
       { who: 'Coco', whoId: 'coco', text: "Pas grand. Je le note. Maintenant, je vais barrer dans le tableau des suspects (touche B) tous ceux qui sont grands." }
     ] },
   { trait: 'cheveux_clairs', lieu: 'ecole',
-    quete: { provisoire: true, nom: "Le tableau de la salle B13", desc: "Un tableau noir, de la craie, et quelqu'un qui n'a pas pu tout effacer." },
-    trouvaille: "Collé sur l'éponge du tableau de la salle B13 : un cheveu. Sur le blanc de la craie, il se voit comme le nez au milieu de la figure : sombre. Aucune mèche blonde, rien de clair. Le voleur n'a pas les cheveux clairs." },
+    // v21.2 : VRAIE quête (mini-jeu « L'Interro de la salle B13 », 3 épreuves de mémoire : js/minijeux/ecole*.js). Le témoin est le Tableau noir lui-même.
+    quete: { type: 'ecole', nom: "L'Interro de la salle B13", bouton: "▶ Passer l'interro", temoin: 'Le Tableau noir',
+      victoire: "Tu as réussi l'interro de la salle B13 ! Le Tableau noir se souvient de quelque chose…",
+      revictoire: "Tu as de nouveau réussi l'interro. L'indice est déjà dans ton dossier (J).",
+      desc: "Le grand tableau noir de la salle B13 a tout vu, la nuit du Vendredi 13. Problème : on l'efface tous les soirs, et sa mémoire flanche. Il n'aide que ceux qui lui prouvent qu'ils ont de la mémoire : trois épreuves (des paires de cartes, une mélodie de cloches, un pupitre qui a changé), quatre crayons par épreuve." },
+    trouvaille: "Collé sur l'éponge du tableau de la salle B13 : un cheveu. Sur le blanc de la craie, il se voit comme le nez au milieu de la figure : sombre. Aucune mèche blonde, rien de clair. Le voleur n'a pas les cheveux clairs.",
+    dialogue: [
+      "Le Tableau noir se redresse, un nuage de craie s'envole. Une voix de craie, un peu rauque : « Pas mal, la mémoire. Moi, on m'efface chaque soir, alors je retiens ce que je peux. »",
+      "« Cette nuit-là, quelqu'un a fini de m'effacer en vitesse. Il a laissé l'éponge sur mon rebord. Dessus : un cheveu. Sur le blanc de la craie, il se voyait comme le nez au milieu de la figure : sombre. Aucune mèche blonde. Rien de clair. »",
+      { who: 'Coco', whoId: 'coco', text: "Pas les cheveux clairs. Je le note. Direction le tableau des suspects (touche B) : je barre tous ceux qui sont blonds ou très clairs." }
+    ] },
   { trait: 'sportif', lieu: 'ecole',
     quete: { provisoire: true, nom: "La piste du couloir", desc: "Des traces de pas dans le couloir du gymnase. Elles racontent une fuite." },
     trouvaille: "Dans le couloir du gymnase, des traces de pas... en chaussons. Elles s'arrêtent au bout de dix mètres, à bout de souffle, devant la machine à café. Un coureur de fond, ça ? Non. Pas sportif." },

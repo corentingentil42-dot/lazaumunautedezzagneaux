@@ -86,6 +86,9 @@ const STAR_RULES = {
   // La Descente des Ténèbres (v20.37) : étoiles = lanternes perdues sur les 3 actes (celles perdues avant une défaite comptent, voir minijeux/tenebres.js)
   tenebres:  { goals: ['Perdre 4 lanternes au maximum sur les 3 actes', 'Perdre 1 lanterne au maximum sur les 3 actes'], calc: s => { const e = s.tnLost || 0; return e <= 1 ? 3 : (e <= 4 ? 2 : 1); },
                detail: s => 'Lanternes perdues : ' + (s.tnLost || 0) },
+  // L'Interro de la salle B13 (v21.2) : étoiles = crayons cassés sur les 3 épreuves (ceux perdus avant une défaite comptent, voir minijeux/ecole.js)
+  ecole:     { goals: ['Casser 4 crayons au maximum sur les 3 épreuves', 'Casser 1 crayon au maximum sur les 3 épreuves'], calc: s => { const e = s.ecLost || 0; return e <= 1 ? 3 : (e <= 4 ? 2 : 1); },
+               detail: s => 'Crayons cassés : ' + (s.ecLost || 0) },
   esquive:   bonusRule('qui flotte dans l\'arène'),
   moto:      bonusRule('posée sur la route'),
   endurance: bonusRule('au-dessus des obstacles'),

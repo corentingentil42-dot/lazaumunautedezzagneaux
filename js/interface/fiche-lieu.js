@@ -84,7 +84,7 @@ function ficheLieuLancer(l, ind) {
 function ficheLieuApresQuete(zg, nouveau) {
   const ind = CASE_INDICES.find(i => i.trait === zg.indiceTrait);
   if (!ind || !nouveau) return;
-  openDialogue('La Voix des Ténèbres', ind.dialogue || [ind.trouvaille], () => {
+  openDialogue(ind.quete.temoin || 'La Voix des Ténèbres', ind.dialogue || [ind.trouvaille], () => {
     showToast(caseTousIndices()
       ? '🧩 Tous les indices sont réunis ! Barre les suspects qui ne collent pas (B)'
       : '🔎 Indice trouvé ! Ouvre le tableau des suspects (B) et barre ceux qui ne collent pas');
