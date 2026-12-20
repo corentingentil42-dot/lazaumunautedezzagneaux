@@ -20,16 +20,11 @@ for (const z of zones) {
   if (z.isHome) PATHS.push({ x0: HUB_X, y0: HUB_Y, x1: z.x + z.w / 2, y1: z.y + z.h + 6, hw: 21 });
   else PATHS.push({ x0: HUB_X, y0: HUB_Y, x1: z.x + z.w / 2, y1: z.y + z.h / 2, hw: 25 });
 }
-// Routes vers les zones d'enquête : elles finissent devant l'entrée (côté sud du bâtiment). Si le hub est au nord du bâtiment, la route
-// le contourne par le côté pour ne pas passer SOUS lui.
+// Routes vers les zones d'enquête (v20.45) : une route droite du hub jusqu'à l'entrée, seulement quand le hub est au nord de l'entrée.
+// (Avant, les zones du sud avaient une route en zigzag qui contournait le bâtiment : Coco la trouvait bizarre, elle a été retirée.)
 for (const l of lieux) {
-  const E = l.entree, cx = l.x + l.w / 2;
-  const seg = (ax, ay, bx, by) => PATHS.push({ x0: ax, y0: ay, x1: bx, y1: by, hw: 21 });
-  if (HUB_Y > E.y) seg(HUB_X, HUB_Y, E.x, E.y);
-  else {
-    const side = HUB_X >= cx ? 1 : -1, wx = cx + side * (l.w / 2 + 55);
-    seg(HUB_X, HUB_Y, wx, l.y + 20); seg(wx, l.y + 20, wx, E.y); seg(wx, E.y, E.x, E.y);
-  }
+  const E = l.entree;
+  if (HUB_Y > E.y) PATHS.push({ x0: HUB_X, y0: HUB_Y, x1: E.x, y1: E.y, hw: 21 });
 }
 for (const s of PATHS) {
   s.dx = s.x1 - s.x0; s.dy = s.y1 - s.y0; s.len2 = s.dx * s.dx + s.dy * s.dy;
@@ -87,7 +82,7 @@ function groundPixel(ax, ay, wx, wy, segs) {
   const nv = vnoise(wx, wy, 110, 3) * 0.5 + vnoise(wx, wy, 40, 4) * 0.34 + vnoise(wx, wy, 14, 5) * 0.16 + (hash2(ax, ay, 6) - 0.5) * 0.12;
   let col = nv < 0.41 ? GRASS[0] : nv < 0.51 ? GRASS[1] : nv < 0.60 ? GRASS[2] : GRASS[3];
   // touffes : origine (ax,ay) = pixel sombre, le pixel au-dessus = clair, un en biais
-  const tuft = (ox, oy) => hash2(ox, oy, 7) < 0.012;
+  const tuft = (ox, oy) => hash2(ox, oy, 7) < 0.005;
   if (tuft(ax, ay)) return TUFT_D;
   if (tuft(ax, ay + 1)) return TUFT_L;
   if (tuft(ax - 1, ay + 1) || tuft(ax + 1, ay + 1)) return TUFT_D;
@@ -136,7 +131,7 @@ const CHX = Math.ceil(WORLD_W / CH), CHY = Math.ceil(WORLD_H / CH);
 function drawGround(camX, camY) {
   const x0 = Math.max(0, Math.floor(camX / CH)), x1 = Math.min(CHX - 1, Math.floor((camX + SEE_W) / CH));
   const y0 = Math.max(0, Math.floor(camY / CH)), y1 = Math.min(CHY - 1, Math.floor((camY + SEE_H) / CH));
-  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) ctx.drawImage(getChunk(cx, cy), cx * CH, cy * CH);
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) ctx.drawImage(getChunk(cx, cy), 0, 0, CH, CH, cx * CH, cy * CH, CH + 1, CH + 1);   // +1 px de recouvrement : pas de fine ligne entre morceaux quand le zoom n'est pas entier
   // Pré-calcul des morceaux voisins, un seul par image, pour ne jamais saccader en marchant.
   for (let cy = Math.max(0, y0 - 1); cy <= Math.min(CHY - 1, y1 + 1); cy++) {
     for (let cx = Math.max(0, x0 - 1); cx <= Math.min(CHX - 1, x1 + 1); cx++) {
