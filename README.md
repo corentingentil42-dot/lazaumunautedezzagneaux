@@ -28,7 +28,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | Les **rochers solides** / collisions du hub | `js/moteur/mise-a-jour.js` (`rockHit`) |
 | La **course de Coco** : concurrents, difficulté, circuit | `js/minijeux/coco-course.js` (`COURSE`, `COURSE_RIVALS`) |
 | La **quête des Ténèbres** (3 actes) : difficulté, répliques de la Voix, décors | `js/minijeux/tenebres*.js` (réglages `LAN`, `GOUF`, `VOIX` / `VOIX_SCRIPT` en haut de chaque acte ; `tenebres.js` = chef d'orchestre) |
-| La **quête de l'École** « L'Interro de la salle B13 » (3 épreuves de mémoire) : difficulté, objets, mélodie | `js/minijeux/ecole*.js` (réglages `EC_PAIRES`, `EC_CLOCHES`, `EC_INTRUS` en haut de chaque épreuve ; `ecole.js` = chef d'orchestre, `EC.CRAYONS` = vies) |
+| La **quête de l'École** « L'Interro de la salle 211 » (3 épreuves de mémoire) : difficulté, objets, mélodie | `js/minijeux/ecole*.js` (réglages `EC_PAIRES`, `EC_CLOCHES`, `EC_INTRUS` en haut de chaque épreuve ; `ecole.js` = chef d'orchestre, `EC.CRAYONS` = vies) |
 | La **sauvegarde** | `js/moteur/sauvegarde.js` |
 | Le **look du décor** (sol, arbres, maisons, place, persos) | `js/rendu/*.js` |
 | Les **couleurs / tailles / mise en page** d'un écran | `css/*.css` (voir tableau CSS) |
@@ -184,7 +184,7 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/minijeux/tenebres-lanterne.js` | Ténèbres, acte I « La Lanterne » : crypte dans le noir, 6 lucioles à ramasser, Ombres qui chassent. |
 | `js/minijeux/tenebres-gouffre.js` | Ténèbres, acte II « Le Gouffre » : chute dans un puits, on glisse à gauche / droite entre dents de pierre et chauves-souris. |
 | `js/minijeux/tenebres-voix.js` | Ténèbres, acte III « La Voix » : esquive dans une boîte face à la Voix des Ténèbres, 4 épreuves, puis elle parle. |
-| `js/minijeux/ecole.js` | Quête d'indice de l'École « L'Interro de la salle B13 » (type 'ecole') : chef d'orchestre des 3 épreuves de mémoire (cartes, crayons, effets, barre du haut). |
+| `js/minijeux/ecole.js` | Quête d'indice de l'École « L'Interro de la salle 211 » (type 'ecole') : chef d'orchestre des 3 épreuves de mémoire (cartes, crayons, effets, barre du haut). |
 | `js/minijeux/ecole-paires.js` | École, épreuve 1 « Les Paires » : 12 cartes à retourner, 6 paires d'objets du cartable à retrouver (jeu de mémoire). |
 | `js/minijeux/ecole-cloches.js` | École, épreuve 2 « Les Cloches » : une mélodie de 4 cloches qui s'allonge (3 à 6 notes), à écouter puis rejouer (jeu de mémoire). |
 | `js/minijeux/ecole-intrus.js` | École, épreuve 3 « L'Intrus » : mémoriser des objets posés sur des pupitres, un rideau tombe, puis trouver celui qui a changé. |

@@ -1,11 +1,11 @@
 /* ============================================================
-   js/minijeux/ecole.js — Quête d'indice de l'École « L'Interro de la salle B13 » (type 'ecole') : chef d'orchestre des 3 épreuves de mémoire (cartes, crayons, effets, barre du haut).
+   js/minijeux/ecole.js — Quête d'indice de l'École « L'Interro de la salle 211 » (type 'ecole') : chef d'orchestre des 3 épreuves de mémoire (cartes, crayons, effets, barre du haut).
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
 /* =====================================================================
-   L'INTERRO DE LA SALLE B13 (v21.2) — la vraie quête de l'indice « cheveux clairs » (zone de l'École), à la place du bouton « Fouiller ».
-   Le grand tableau noir de la salle B13 a tout vu, mais on l'efface chaque soir : il n'aide que ceux qui prouvent qu'ils ont de la mémoire.
+   L'INTERRO DE LA SALLE 211 (v21.2) — la vraie quête de l'indice « cheveux clairs » (zone de l'École), à la place du bouton « Fouiller ».
+   Le grand tableau noir de la salle 211 a tout vu, mais on l'efface chaque soir : il n'aide que ceux qui prouvent qu'ils ont de la mémoire.
    UNE quête, TROIS épreuves de MÉMOIRE, trois façons de se souvenir (~2 min) — rien à voir avec l'action des Ténèbres :
      Épreuve 1  Les Paires  — retourner des cartes et retrouver les paires d'objets du cartable (ecole-paires.js)
      Épreuve 2  Les Cloches — réécouter une mélodie de cloches qui s'allonge et la rejouer (ecole-cloches.js)
@@ -67,7 +67,7 @@ function ecCarte(ctx, ec) {
   ecFond(ctx);
   ctx.fillStyle = 'rgba(8,20,16,0.5)'; ctx.fillRect(16, 16, W - 32, H - 32);
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 19px sans-serif'; tnTexte(ctx, 'L\'INTERRO DE LA SALLE B13', W / 2, 52, '#bfe3cf', '#0c1d18');
+  ctx.font = 'bold 19px sans-serif'; tnTexte(ctx, 'L\'INTERRO DE LA SALLE 211', W / 2, 52, '#bfe3cf', '#0c1d18');
   for (let i = 0; i < EC_ACTS.length; i++) { ctx.globalAlpha = a * (i <= ec.act ? 1 : 0.3); ecCrayon(ctx, W / 2 + (i - 1) * 46, 94, true); }   // les épreuves à venir sont pâles
   ctx.globalAlpha = a;
   ctx.font = 'bold 26px sans-serif'; tnTexte(ctx, 'ÉPREUVE ' + act.num + ' / ' + EC_ACTS.length, W / 2, 140, '#ffe38a', '#0c1d18');
