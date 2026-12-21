@@ -1,30 +1,30 @@
 /* ============================================================
-   js/minijeux/ecole-intrus.js — École, épreuve 3 « L'Intrus » : mémoriser des objets posés sur des pupitres, un rideau tombe, puis trouver celui qui a changé.
+   js/minijeux/ecole-intrus.js — École, épreuve 3 « L'Intrus » : mémoriser des objets posés sur des pupitres, un rideau tombe, tout se mélange, puis trouver l'objet intrus.
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
 /* =====================================================================
-   ÉPREUVE 3 — L'INTRUS (« qu'est-ce qui a changé ? »). Des objets sont posés sur des pupitres. On a quelques secondes pour les mémoriser, puis
-   un rideau d'ardoise tombe : pendant ce temps UN pupitre change (un autre objet à sa place, ou l'objet a disparu à partir de la 3ᵉ manche).
-   Le rideau se lève : on touche le pupitre qui a changé (9 s pour répondre). 5 manches : 6, 6, 8, 8 puis 9 pupitres, de moins en moins de temps.
-   Une erreur (ou le temps écoulé) casse un crayon ; on voit la bonne réponse, puis la manche recommence avec de nouveaux objets.
+   ÉPREUVE 3 — L'INTRUS. Des objets sont posés sur des pupitres. On a un bon moment pour les mémoriser, puis un rideau d'ardoise tombe : pendant
+   ce temps TOUS les objets changent de place (v21.3, demande de Coco : sinon il suffisait de repérer le pupitre qui avait bougé) et UN des objets
+   est remplacé par un INTRUS, un objet qui n'était pas là. Le rideau se lève : on touche l'intrus (9 s pour répondre). 5 manches : 6, 8, 8, 9 puis
+   10 objets. Une erreur (ou le temps écoulé) casse un crayon ; on voit la bonne réponse, puis la manche recommence avec de nouveaux objets.
    Réglages : EC_INTRUS (en haut). Souris / doigt uniquement.
    ===================================================================== */
 const EC_INTRUS = {
-  MANCHES: [ { n: 6, memo: 5.2 }, { n: 6, memo: 4.6 }, { n: 8, memo: 5.2 }, { n: 8, memo: 4.6 }, { n: 9, memo: 5.0 } ],
-  RIDEAU: 0.9, CHOIX_MAX: 9, VERDICT: 1.4, DISPARITION_DES: 2,   // DISPARITION_DES : index de la 1re manche où un objet peut disparaître (au lieu d'être remplacé)
+  MANCHES: [ { n: 6, memo: 7.0 }, { n: 8, memo: 8.0 }, { n: 8, memo: 7.0 }, { n: 9, memo: 8.0 }, { n: 10, memo: 8.5 } ],   // n objets, secondes pour les mémoriser
+  RIDEAU: 1.1, CHOIX_MAX: 10, VERDICT: 1.6,
   Y0: 92, Y1: 462, ECART: 14
 };
 function ecIntrusGrille(n) {   // colonnes, lignes et taille d'un pupitre selon le nombre d'objets
-  const P = EC_INTRUS, cols = n === 8 ? 4 : 3, lignes = Math.ceil(n / cols);
+  const P = EC_INTRUS, cols = n === 8 ? 4 : (n === 10 ? 5 : 3), lignes = Math.ceil(n / cols);
   const taille = Math.min(130, Math.floor((P.Y1 - P.Y0 - (lignes - 1) * P.ECART) / lignes));
   return { cols, lignes, taille };
 }
 
 EC_ACTS.push({
-  num: 3, nom: 'L\'Intrus', sous: 'Un pupitre a changé. Lequel ?',
-  tips: ['Mémorise les objets posés sur les pupitres. Un rideau tombe : pendant ce temps, UN pupitre change (un autre objet, ou plus rien du tout).',
-         'Quand le rideau se lève, touche le pupitre qui a changé. 5 manches, de plus en plus d\'objets. Une erreur casse un crayon.'],
+  num: 3, nom: 'L\'Intrus', sous: 'Un objet est un intrus. Lequel ?',
+  tips: ['Mémorise les objets posés sur les pupitres. Un rideau tombe : tout se MÉLANGE, et un objet est remplacé par un intrus qui n\'était pas là.',
+         'Quand le rideau se lève, touche l\'intrus. 5 manches, de plus en plus d\'objets. Une erreur casse un crayon.'],
 
   init(a, rnd) {
     a.rnd = rnd; a.manche = 0; a.ev = null; a.dernier = { x: EC.W / 2, y: EC.H / 2 }; a.t = 0; a.tt = 0;
@@ -34,10 +34,14 @@ EC_ACTS.push({
     const P = EC_INTRUS, m = P.MANCHES[a.manche], gr = ecIntrusGrille(m.n), rnd = a.rnd;
     const objets = ecMelange(EC_OBJETS, rnd);
     a.avant = objets.slice(0, m.n);
-    a.apres = a.avant.slice();
-    a.cible = Math.floor(rnd() * m.n);
-    const peutDisparaitre = a.manche >= P.DISPARITION_DES && rnd() < 0.4;
-    a.apres[a.cible] = peutDisparaitre ? null : objets[m.n];   // un nouvel objet (jamais déjà présent) ou rien
+    a.retire = a.avant[Math.floor(rnd() * m.n)];   // l'objet qui va disparaître
+    a.intrus = objets[m.n];                         // celui qui prend sa place (jamais déjà présent)
+    const nouveau = a.avant.map(e => e === a.retire ? a.intrus : e);
+    // tout change de place : on mélange jusqu'à ce qu'au plus un objet reste sur son pupitre
+    let melange, essais = 0;
+    do { melange = ecMelange(nouveau, rnd); essais++; } while (essais < 50 && melange.filter((e, i) => e === a.avant[i] || (e === a.intrus && a.avant[i] === a.retire)).length > 1);
+    a.apres = melange;
+    a.cible = a.apres.indexOf(a.intrus);
     a.grille = gr;
     const largeur = gr.cols * gr.taille + (gr.cols - 1) * P.ECART, x0 = (EC.W - largeur) / 2;
     const hauteur = gr.lignes * gr.taille + (gr.lignes - 1) * P.ECART, y0 = P.Y0 + (P.Y1 - P.Y0 - hauteur) / 2;
@@ -55,7 +59,7 @@ EC_ACTS.push({
     a.choisi = i; a.dernier = { x: a.cases[i].x + T / 2, y: a.cases[i].y + T / 2 };
     a.etat = 'verdict'; a.t = EC_INTRUS.VERDICT;
     if (i === a.cible) { a.juste = true; Snd.play('paire'); a.banner = { text: 'Bien vu !', t: 1.2, col: '#9ff0b0' }; }
-    else { a.juste = false; a.ev = 'hit'; if (i >= 0) a.banner = { text: 'Raté : c\'était ce pupitre-là.', t: 1.6, col: '#ffb3a8' }; }
+    else { a.juste = false; a.ev = 'hit'; if (i >= 0) a.banner = { text: 'Raté : l\'intrus, c\'était celui-là.', t: 1.6, col: '#ffb3a8' }; }
   },
   step(a, dt) {
     const P = EC_INTRUS;
@@ -87,9 +91,9 @@ EC_ACTS.push({
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
     let txt = '', col = '#cfe8d6';
     if (a.etat === 'memo') txt = 'Mémorise les objets !';
-    else if (a.etat === 'rideau') txt = 'Chut… le rideau tombe…';
-    else if (a.etat === 'choix') { txt = 'Quel pupitre a changé ? Touche-le !'; col = '#ffe38a'; }
-    else if (a.etat === 'verdict') txt = a.juste ? 'Bien vu !' : 'Voilà ce qui avait changé…';
+    else if (a.etat === 'rideau') txt = 'Chut… tout se mélange…';
+    else if (a.etat === 'choix') { txt = 'Quel objet est l\'intrus ? Touche-le !'; col = '#ffe38a'; }
+    else if (a.etat === 'verdict') txt = a.juste ? 'Bien vu !' : 'Voilà l\'intrus (il a pris la place de l\'objet en haut à droite)';
     tnTexte(ctx, txt, EC.W / 2, 64, col, '#0c1d18');
     // barre de temps (mémorisation : se vide ; réponse : se vide aussi)
     const max = a.etat === 'memo' ? a.tMax : (a.etat === 'choix' ? P.CHOIX_MAX : 0);
@@ -114,8 +118,8 @@ EC_ACTS.push({
       tnRect(g, c.x + 6, c.y + T - 12, T - 12, 6, '#b27b42');
       if (objets[i]) ecEmoji(g, objets[i], cx, cy + 2, Math.round(T / 4.6));
       else if (montrerApres) tnRect(g, cx - 14, cy - 2, 28, 4, 'rgba(120,80,40,0.5)');   // pupitre vide
-      if (a.etat === 'verdict' && i === a.cible && a.avant[i]) {   // rappel de ce qu'il y avait avant (petite pastille en coin)
-        tnRect(g, c.x + T - 36, c.y + 2, 34, 34, '#fff6dc'); ecEmoji(g, a.avant[i], c.x + T - 19, c.y + 20, 10);
+      if (a.etat === 'verdict' && i === a.cible) {   // rappel de l'objet qui a disparu (petite pastille en coin)
+        tnRect(g, c.x + T - 36, c.y + 2, 34, 34, '#fff6dc'); tnRect(g, c.x + T - 36, c.y + 32, 34, 3, '#e0504f'); ecEmoji(g, a.retire, c.x + T - 19, c.y + 18, 10);
       }
     }
     if (a.etat === 'rideau') {   // le rideau d'ardoise qui tombe, avec sa frange de craie

@@ -8,8 +8,8 @@
    Le grand tableau noir de la salle 211 a tout vu, mais on l'efface chaque soir : il n'aide que ceux qui prouvent qu'ils ont de la mémoire.
    UNE quête, TROIS épreuves de MÉMOIRE, trois façons de se souvenir (~2 min) — rien à voir avec l'action des Ténèbres :
      Épreuve 1  Les Paires  — retourner des cartes et retrouver les paires d'objets du cartable (ecole-paires.js)
-     Épreuve 2  Les Cloches — réécouter une mélodie de cloches qui s'allonge et la rejouer (ecole-cloches.js)
-     Épreuve 3  L'Intrus    — mémoriser des objets sur les pupitres, rideau, puis dire lequel a changé (ecole-intrus.js)
+     Épreuve 2  Les Cloches — réécouter une mélodie de 5 cloches qui s'allonge (jusqu'à 7 notes) et la rejouer (ecole-cloches.js)
+     Épreuve 3  L'Intrus    — mémoriser des objets sur les pupitres, rideau, tout se mélange, puis trouver l'intrus (ecole-intrus.js)
    RÈGLES COMMUNES : 4 crayons (= 4 vies) PAR ÉPREUVE, remis à neuf au début de chaque épreuve. Une erreur casse un crayon et l'épreuve continue
    (ou la manche recommence). À zéro crayon : défaite, et « Rejouer » reprend AU DÉBUT DE L'ÉPREUVE où l'on est tombé (zone.ecReprise).
    Étoiles (etoiles.js) : TOUS les crayons cassés sur l'interro comptent (ceux d'avant une défaite aussi) : 3★ = au plus 1, 2★ = au plus 4.

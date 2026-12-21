@@ -186,8 +186,8 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/minijeux/tenebres-voix.js` | Ténèbres, acte III « La Voix » : esquive dans une boîte face à la Voix des Ténèbres, 4 épreuves, puis elle parle. |
 | `js/minijeux/ecole.js` | Quête d'indice de l'École « L'Interro de la salle 211 » (type 'ecole') : chef d'orchestre des 3 épreuves de mémoire (cartes, crayons, effets, barre du haut). |
 | `js/minijeux/ecole-paires.js` | École, épreuve 1 « Les Paires » : 12 cartes à retourner, 6 paires d'objets du cartable à retrouver (jeu de mémoire). |
-| `js/minijeux/ecole-cloches.js` | École, épreuve 2 « Les Cloches » : une mélodie de 4 cloches qui s'allonge (3 à 6 notes), à écouter puis rejouer (jeu de mémoire). |
-| `js/minijeux/ecole-intrus.js` | École, épreuve 3 « L'Intrus » : mémoriser des objets posés sur des pupitres, un rideau tombe, puis trouver celui qui a changé. |
+| `js/minijeux/ecole-cloches.js` | École, épreuve 2 « Les Cloches » : une mélodie de 5 cloches qui s'allonge (3 à 7 notes), à écouter puis rejouer (jeu de mémoire). |
+| `js/minijeux/ecole-intrus.js` | École, épreuve 3 « L'Intrus » : mémoriser des objets posés sur des pupitres, un rideau tombe, tout se mélange, puis trouver l'objet intrus. |
 
 ---
 

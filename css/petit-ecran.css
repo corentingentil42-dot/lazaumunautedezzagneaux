@@ -11,7 +11,11 @@
 
 /* Fiche qui défile (zone d'enquête : bannière + plusieurs quêtes) : « Fermer » reste collé en bas de l'écran, toujours touchable.
    v20.42 : valable à TOUTES les hauteurs (avant, seulement ≤ 460 px) : avec les bannières des zones, « Fermer » sortait de l'écran sur PC / 1560×720. */
-#zoneOverlay .zoneActions { position: sticky; bottom: 0; width: 100%; justify-content: center; padding: 8px 0 2px; background: linear-gradient(to top, rgba(10,15,20,0.98) 78%, rgba(10,15,20,0)); z-index: 2; }
+/* v21.4 : plus de bande noire opaque qui cachait les descriptions et les boutons des quêtes : la barre est transparente et laisse passer les touchers,
+   seul le bouton « Fermer » (fond plein) reste collé en bas. */
+#zoneOverlay .zoneActions { position: sticky; bottom: 0; width: 100%; justify-content: center; padding: 8px 0 2px; background: none; pointer-events: none; z-index: 2; }
+#zoneOverlay .zoneActions button { pointer-events: auto; background: #0b1115; box-shadow: 0 0 0 4px rgba(11,17,21,0.9); }
+#zoneOverlay .zoneActions button:not(.secondary) { background: #ffd76b; box-shadow: 0 0 0 4px rgba(11,17,21,0.9); }
 
 #btnCaseClose {
   position: absolute; top: 6px; right: 8px; width: 34px; height: 34px; border-radius: 50%;

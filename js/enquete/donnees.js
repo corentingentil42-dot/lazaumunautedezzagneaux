@@ -59,7 +59,7 @@ const CASE_INDICES = [
     quete: { type: 'ecole', nom: "L'Interro de la salle 211", bouton: "▶ Passer l'interro", temoin: 'Le Tableau noir',
       victoire: "Tu as réussi l'interro de la salle 211 ! Le Tableau noir se souvient de quelque chose…",
       revictoire: "Tu as de nouveau réussi l'interro. L'indice est déjà dans ton dossier (J).",
-      desc: "Le grand tableau noir de la salle 211 a tout vu, la nuit du Vendredi 13. Problème : on l'efface tous les soirs, et sa mémoire flanche. Il n'aide que ceux qui lui prouvent qu'ils ont de la mémoire : trois épreuves (des paires de cartes, une mélodie de cloches, un pupitre qui a changé), quatre crayons par épreuve." },
+      desc: "Le grand tableau noir de la salle 211 a tout vu, la nuit du Vendredi 13. Problème : on l'efface tous les soirs, et sa mémoire flanche. Il n'aide que ceux qui lui prouvent qu'ils ont de la mémoire : trois épreuves (des paires de cartes, une mélodie de cloches, un intrus dans des objets qui se mélangent), quatre crayons par épreuve." },
     trouvaille: "Collé sur l'éponge du tableau de la salle 211 : un cheveu. Sur le blanc de la craie, il se voit comme le nez au milieu de la figure : sombre. Aucune mèche blonde, rien de clair. Le voleur n'a pas les cheveux clairs.",
     dialogue: [
       "Le Tableau noir se redresse, un nuage de craie s'envole. Une voix de craie, un peu rauque : « Pas mal, la mémoire. Moi, on m'efface chaque soir, alors je retiens ce que je peux. »",
