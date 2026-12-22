@@ -82,8 +82,17 @@ const CASE_INDICES = [
       { who: 'Coco', whoId: 'coco', text: "Un adulte. Je le note. Direction le tableau des suspects (touche B) : je barre tous ceux qui ne sont pas adultes." }
     ] },
   { trait: 'cheveux_longs', lieu: 'famille',
-    quete: { provisoire: true, nom: "L'album du repas de famille", desc: "Les photos de famille montrent toujours ce qu'on voulait cacher." },
-    trouvaille: "Dans l'album du repas de famille : une photo floue de 22h11, une silhouette de dos. Pas de queue-de-cheval, pas de chignon, rien qui dépasse. Les cheveux courts, donc : ni longs, ni attachés." },
+    // v21.8 : VRAIE quête (mini-jeu « La Maison de Mamie », 3 épreuves avec les photos des potes : js/minijeux/famille*.js). Le témoin est l'album lui-même.
+    quete: { type: 'famille', nom: "La Maison de Mamie", bouton: "▶ Chercher l'album", temoin: "L'Album de famille",
+      victoire: "Tu as fouillé la cave, le garage et le grenier de Mamie ! L'album est enfin à portée de main…",
+      revictoire: "Tu as de nouveau retourné la maison de Mamie. L'indice est déjà dans ton dossier (J).",
+      desc: "L'album du repas de famille doit bien être quelque part dans la maison de Mamie... mais chaque pièce a son casse-tête : des bocaux de photos à trier à la cave, les voitures de Papy qui bouchent le garage, et des fils tout emmêlés au grenier. Trois épreuves très différentes, quatre pelotes de laine par épreuve." },
+    trouvaille: "Dans l'album du repas de famille : une photo floue de 22h11, une silhouette de dos. Pas de queue-de-cheval, pas de chignon, rien qui dépasse. Les cheveux courts, donc : ni longs, ni attachés.",
+    dialogue: [
+      "Au fond du grenier, sous une pile de nappes, un gros album craque en s'ouvrant. Une odeur de vieux papier et de confiture de coings.",
+      "Parmi les photos du repas de famille, une image floue, prise à 22h11 : une silhouette de dos, penchée sur quelque chose. Pas de queue-de-cheval. Pas de chignon. Rien qui dépasse : les cheveux sont courts.",
+      { who: 'Coco', whoId: 'coco', text: "Cheveux courts, donc ni longs ni attachés. Je le note. Direction le tableau des suspects (touche B) : je barre tous ceux qui ont les cheveux longs ou attachés." }
+    ] },
   { trait: 'barbe', lieu: 'famille',
     quete: { provisoire: true, nom: "Le tiroir du fond", desc: "Dans toute cuisine de famille, il y a un tiroir où personne ne regarde jamais." },
     trouvaille: "Au fond du tiroir à couverts : une miette de cookie, avec un poil de barbe collé dessus. Dégoûtant, mais précieux. Le voleur porte la barbe (ou au moins la moustache)." }

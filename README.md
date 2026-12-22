@@ -30,6 +30,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | La **quête des Ténèbres** (3 actes) : difficulté, répliques de la Voix, décors | `js/minijeux/tenebres*.js` (réglages `LAN`, `GOUF`, `VOIX` / `VOIX_SCRIPT` en haut de chaque acte ; `tenebres.js` = chef d'orchestre) |
 | La **quête de l'École** « L'Interro de la salle 211 » (3 épreuves de mémoire) : difficulté, objets, mélodie | `js/minijeux/ecole*.js` (réglages `EC_PAIRES`, `EC_CLOCHES`, `EC_INTRUS` en haut de chaque épreuve ; `ecole.js` = chef d'orchestre, `EC.CRAYONS` = vies) |
 | La **quête des Amis** « Le Canapé de la bande » (3 épreuves : blocs à valises, cadre photo, pyramide de potes) : difficulté, pièces, objectifs | `js/minijeux/amis-canape.js` (`AMC`), `amis-puzzle.js` (`AMP`), `amis-pyramide.js` (`AMY`), `amis-outils.js` (`AM_FORMES`, photos) |
+| La **quête de la Famille** « La Maison de Mamie » (3 épreuves : bocaux à trier, garage Rush Hour, fils à démêler) : difficulté, niveaux, pelotes | `js/minijeux/famille-bocaux.js` (`FB`), `famille-garage.js` (`GA`, banque de casse-têtes `GA_BANQUE` régénérable par `node outils/generer-garage.js`), `famille-grenier.js` (`GT`), `famille.js` (`FM`, pelotes) |
 | La **sauvegarde** | `js/moteur/sauvegarde.js` |
 | Le **look du décor** (sol, arbres, maisons, place, persos) | `js/rendu/*.js` |
 | Les **couleurs / tailles / mise en page** d'un écran | `css/*.css` (voir tableau CSS) |
@@ -194,6 +195,10 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/minijeux/amis-canape.js` | Amis, épreuve 1 « Le grand rangement » : puzzle de blocs façon Block Blast (glisser des pièces à photos de potes sur une grille 8×8 encombrée de valises, lignes pleines effacées). |
 | `js/minijeux/amis-puzzle.js` | Amis, épreuve 2 « La photo de groupe » : remplir exactement un cadre avec toutes les pièces (photos de potes) avant la fin du temps. |
 | `js/minijeux/amis-pyramide.js` | Amis, épreuve 3 « La pyramide de la bande » : empiler des étages de potes qui glissent (jeu de timing, façon « Stack »), ce qui dépasse tombe. |
+| `js/minijeux/famille.js` | Quête d'indice de la Famille « La Maison de Mamie » (type 'famille') : chef d'orchestre des 3 épreuves (pelotes de laine, entrées souris/doigt, effets, barre du haut). |
+| `js/minijeux/famille-bocaux.js` | Famille, épreuve 1 « La cave : les bocaux » : tri façon Water Sort (verser les rangées de photos d'un bocal à l'autre, un seul pote par bocal). |
+| `js/minijeux/famille-garage.js` | Famille, épreuve 2 « Le garage de Papy » : voitures qui bloquent façon Rush Hour (glisser les voitures, libérer la sortie pour la voiture de Coco). |
+| `js/minijeux/famille-grenier.js` | Famille, épreuve 3 « Le grenier emmêlé » : démêler des fils façon Tangle Master (déplacer les photos des potes pour qu'aucun fil ne se croise). |
 
 ---
 

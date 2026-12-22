@@ -92,6 +92,9 @@ const STAR_RULES = {
   // Le Canapé de la bande (v21.5) : étoiles = coussins dégonflés sur les 3 épreuves (ceux perdus avant une défaite comptent, voir minijeux/amis.js)
   amis:      { goals: ['Perdre 4 coussins au maximum sur les 3 épreuves', 'Perdre 1 coussin au maximum sur les 3 épreuves'], calc: s => { const e = s.amLost || 0; return e <= 1 ? 3 : (e <= 4 ? 2 : 1); },
                detail: s => 'Coussins perdus : ' + (s.amLost || 0) },
+  // La Maison de Mamie (v21.8) : étoiles = pelotes de laine défaites sur les 3 épreuves (celles perdues avant une défaite comptent, voir minijeux/famille.js)
+  famille:   { goals: ['Défaire 4 pelotes au maximum sur les 3 épreuves', 'Défaire 1 pelote au maximum sur les 3 épreuves'], calc: s => { const e = s.fmLost || 0; return e <= 1 ? 3 : (e <= 4 ? 2 : 1); },
+               detail: s => 'Pelotes défaites : ' + (s.fmLost || 0) },
   esquive:   bonusRule('qui flotte dans l\'arène'),
   moto:      bonusRule('posée sur la route'),
   endurance: bonusRule('au-dessus des obstacles'),
