@@ -89,6 +89,9 @@ const STAR_RULES = {
   // L'Interro de la salle 211 (v21.2) : étoiles = crayons cassés sur les 3 épreuves (ceux perdus avant une défaite comptent, voir minijeux/ecole.js)
   ecole:     { goals: ['Casser 4 crayons au maximum sur les 3 épreuves', 'Casser 1 crayon au maximum sur les 3 épreuves'], calc: s => { const e = s.ecLost || 0; return e <= 1 ? 3 : (e <= 4 ? 2 : 1); },
                detail: s => 'Crayons cassés : ' + (s.ecLost || 0) },
+  // Le Canapé de la bande (v21.5) : étoiles = coussins dégonflés sur les 3 épreuves (ceux perdus avant une défaite comptent, voir minijeux/amis.js)
+  amis:      { goals: ['Perdre 4 coussins au maximum sur les 3 épreuves', 'Perdre 1 coussin au maximum sur les 3 épreuves'], calc: s => { const e = s.amLost || 0; return e <= 1 ? 3 : (e <= 4 ? 2 : 1); },
+               detail: s => 'Coussins perdus : ' + (s.amLost || 0) },
   esquive:   bonusRule('qui flotte dans l\'arène'),
   moto:      bonusRule('posée sur la route'),
   endurance: bonusRule('au-dessus des obstacles'),

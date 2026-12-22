@@ -70,8 +70,17 @@ const CASE_INDICES = [
     quete: { provisoire: true, nom: "La piste du couloir", desc: "Des traces de pas dans le couloir du gymnase. Elles racontent une fuite." },
     trouvaille: "Dans le couloir du gymnase, des traces de pas... en chaussons. Elles s'arrêtent au bout de dix mètres, à bout de souffle, devant la machine à café. Un coureur de fond, ça ? Non. Pas sportif." },
   { trait: 'adulte', lieu: 'amis',
-    quete: { provisoire: true, nom: "Sous les coussins du canapé", desc: "Dans le salon des amis, on retrouve toujours des choses qu'on ne cherchait pas." },
-    trouvaille: "Sous un coussin du canapé : un reçu de garage, avec une vraie signature d'adulte, au stylo plume, et le tampon de l'école en prime. Pas un gamin, pas un ado : un adulte." },
+    // v21.5 : VRAIE quête (mini-jeu « Le Canapé de la bande », 3 puzzles de blocs à têtes de potes : js/minijeux/amis*.js). Le témoin est le canapé lui-même.
+    quete: { type: 'amis', nom: "Le Canapé de la bande", bouton: "▶ Fouiller le canapé", temoin: 'Le Canapé',
+      victoire: "Tu as fait de la place dans le canapé ! Au fond, quelque chose dépasse…",
+      revictoire: "Tu as de nouveau vidé le canapé. L'indice est déjà dans ton dossier (J).",
+      desc: "Dans le salon des amis, le vieux canapé a tout avalé : des potes, des valises, des coussins, et peut-être un papier important. Pour atteindre le fond il faut faire de la place : trois puzzles de blocs (remplir des lignes, remplir un cadre photo, vider les bagages), quatre coussins par épreuve." },
+    trouvaille: "Sous un coussin du canapé : un reçu de garage, avec une vraie signature d'adulte, au stylo plume, et le tampon de l'école en prime. Pas un gamin, pas un ado : un adulte.",
+    dialogue: [
+      "Le canapé soupire, un nuage de poussière et de miettes de cookie s'envole. Tout au fond, coincé entre deux ressorts : un papier plié.",
+      "C'est un reçu de garage, avec une vraie signature d'adulte, au stylo plume, et le tampon de l'école en prime. Pas la signature d'un gamin, ni celle d'un ado.",
+      { who: 'Coco', whoId: 'coco', text: "Un adulte. Je le note. Direction le tableau des suspects (touche B) : je barre tous ceux qui ne sont pas adultes." }
+    ] },
   { trait: 'cheveux_longs', lieu: 'famille',
     quete: { provisoire: true, nom: "L'album du repas de famille", desc: "Les photos de famille montrent toujours ce qu'on voulait cacher." },
     trouvaille: "Dans l'album du repas de famille : une photo floue de 22h11, une silhouette de dos. Pas de queue-de-cheval, pas de chignon, rien qui dépasse. Les cheveux courts, donc : ni longs, ni attachés." },

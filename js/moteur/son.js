@@ -60,6 +60,8 @@ const Snd = (() => {
   const cloche = (f, t) => { tone(f, t, 0.55, { type: 'triangle', vol: 0.22 }); tone(f * 2.76, t, 0.3, { type: 'sine', vol: 0.07 }); };   // v21.2 : cloches de l'interro
   const SFX = {
     carte:  t => tone(420, t, 0.07, { type: 'triangle', vol: 0.16, to: 640 }),                                      // carte retournée (v21.2)
+    pose:   t => { tone(300, t, 0.06, { type: 'square', vol: 0.12, to: 200 }); noise(t, 0.05, 0.06); },   // pièce posée (v21.5)
+    ligne:  t => { tone(523, t, 0.08, { type: 'triangle', vol: 0.16 }); tone(659, t + 0.07, 0.08, { type: 'triangle', vol: 0.16 }); tone(784, t + 0.14, 0.14, { type: 'triangle', vol: 0.17 }); },   // ligne effacée (v21.5)
     paire:  t => { tone(784, t, 0.09, { type: 'triangle', vol: 0.17 }); tone(1047, t + 0.08, 0.16, { type: 'triangle', vol: 0.17 }); },
     rideau: t => { noise(t, 0.7, 0.18, 500); tone(260, t, 0.7, { type: 'sine', vol: 0.08, to: 130 }); },
     cloche0: t => cloche(523, t), cloche1: t => cloche(587, t), cloche2: t => cloche(659, t), cloche3: t => cloche(784, t), cloche4: t => cloche(880, t),

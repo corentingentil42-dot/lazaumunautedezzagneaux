@@ -29,6 +29,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | La **course de Coco** : concurrents, difficulté, circuit | `js/minijeux/coco-course.js` (`COURSE`, `COURSE_RIVALS`) |
 | La **quête des Ténèbres** (3 actes) : difficulté, répliques de la Voix, décors | `js/minijeux/tenebres*.js` (réglages `LAN`, `GOUF`, `VOIX` / `VOIX_SCRIPT` en haut de chaque acte ; `tenebres.js` = chef d'orchestre) |
 | La **quête de l'École** « L'Interro de la salle 211 » (3 épreuves de mémoire) : difficulté, objets, mélodie | `js/minijeux/ecole*.js` (réglages `EC_PAIRES`, `EC_CLOCHES`, `EC_INTRUS` en haut de chaque épreuve ; `ecole.js` = chef d'orchestre, `EC.CRAYONS` = vies) |
+| La **quête des Amis** « Le Canapé de la bande » (3 puzzles de blocs à têtes de potes, glisser-déposer) : difficulté, pièces, objectifs | `js/minijeux/amis-canape.js` (`AMC`, épreuves 1 et 3), `amis-puzzle.js` (`AMP`, épreuve 2), `amis-outils.js` (`AM_FORMES`, têtes) |
 | La **sauvegarde** | `js/moteur/sauvegarde.js` |
 | Le **look du décor** (sol, arbres, maisons, place, persos) | `js/rendu/*.js` |
 | Les **couleurs / tailles / mise en page** d'un écran | `css/*.css` (voir tableau CSS) |
@@ -188,6 +189,10 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/minijeux/ecole-paires.js` | École, épreuve 1 « Les Paires » : 12 cartes à retourner, 6 paires d'objets du cartable à retrouver (jeu de mémoire). |
 | `js/minijeux/ecole-cloches.js` | École, épreuve 2 « Les Cloches » : une mélodie de 5 cloches qui s'allonge (3 à 7 notes), à écouter puis rejouer (jeu de mémoire). |
 | `js/minijeux/ecole-intrus.js` | École, épreuve 3 « L'Intrus » : mémoriser des objets posés sur des pupitres, un rideau tombe, tout se mélange, puis trouver l'objet intrus. |
+| `js/minijeux/amis.js` | Quête d'indice des Amis « Le Canapé de la bande » (type 'amis') : chef d'orchestre des 3 épreuves de blocs (coussins, glisser-déposer, effets, barre du haut). |
+| `js/minijeux/amis-outils.js` | Quête des Amis (Le Canapé de la bande) : outils communs aux 3 épreuves (têtes des potes en pixels, pièces de puzzle, grille, dessin des tuiles). |
+| `js/minijeux/amis-canape.js` | Amis, épreuves 1 « Tous sur le canapé » et 3 « Le grand rangement » : puzzle de blocs façon Block Blast (glisser des pièces à têtes de potes sur une grille 8×8, lignes pleines effacées). |
+| `js/minijeux/amis-puzzle.js` | Amis, épreuve 2 « La photo de groupe » : remplir exactement un cadre avec toutes les pièces (têtes de potes) avant la fin du temps ; range aussi l'épreuve 3 à sa suite. |
 
 ---
 
