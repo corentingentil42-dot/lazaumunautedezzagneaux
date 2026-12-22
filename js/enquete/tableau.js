@@ -21,9 +21,13 @@ function tbCase(v) { return v === true ? '<span class="tbOui">✔</span>' : (v =
 // Le suspect colle-t-il à TOUS les indices trouvés ? (une case « Pas sûr » ne le contredit pas)
 function tbColleAuxIndices(s) { return !state.indices.some(t => suspectDiffere(s, t)); }
 
+function tbZoneFermee(s) { const z = lieuPar(s.lieu); return z && lieuOuvert(z) ? 0 : 1; }   // 1 = zone pas encore ouverte (suspect grisé)
+
 function tbSuspectsVisibles() {
-  let l = CASE_SUSPECTS.filter(s => { const z = lieuPar(s.lieu); return z && lieuOuvert(z); });
+  // v21.6 : on voit TOUS les suspects, ceux des zones pas encore ouvertes sont grisés (et ne se barrent pas) ; les zones ouvertes passent en premier
+  let l = CASE_SUSPECTS.filter(s => lieuPar(s.lieu));
   if (tbZone !== 'tous') l = l.filter(s => s.lieu === tbZone);
+  l = l.map((s, i) => [s, i]).sort((a, b) => (tbZoneFermee(a[0]) - tbZoneFermee(b[0])) || a[1] - b[1]).map(x => x[0]);
   if (tbTri.trait && tbTri.dir) {
     const rang = v => (tbTri.dir === 1 ? (v === true ? 0 : v === null ? 1 : 2) : (v === false ? 0 : v === null ? 1 : 2));
     l = l.map((s, i) => [s, i]).sort((a, b) => rang(a[0].traits[tbTri.trait]) - rang(b[0].traits[tbTri.trait]) || a[1] - b[1]).map(x => x[0]);
@@ -32,8 +36,8 @@ function tbSuspectsVisibles() {
 }
 
 function tbLigneHtml(s, c) {
-  const barre = suspectBarre(s);
-  let h = '<tr data-id="' + caseEsc(s.id) + '" class="' + (barre ? 'barre' : '') + '" title="' + caseEsc(s.note) + '"><th scope="row" class="tbNom"><b>' + caseEsc(s.court) + '</b>' +
+  const barre = suspectBarre(s), ferme = tbZoneFermee(s);
+  let h = '<tr data-id="' + caseEsc(s.id) + '" class="' + (barre ? 'barre' : '') + (ferme ? ' verrou' : '') + '" title="' + caseEsc(ferme ? '🔒 Zone pas encore ouverte' : s.note) + '"><th scope="row" class="tbNom">' + (ferme ? '<span class="tbCadenas">🔒</span> ' : '') + '<b>' + caseEsc(s.court) + '</b>' +
     (s.relation ? ' <small>(' + caseEsc(s.relation) + ')</small>' : '') + '<span class="tbNote">' + caseEsc(s.note) + '</span></th>';
   for (const t of TABLEAU_TRAITS) {
     const trouve = indiceTrouve(t);
@@ -83,7 +87,7 @@ function tbRender() {
   for (const l of lieux) {
     const sl = CASE_SUSPECTS.filter(s => s.lieu === l.id);
     if (lieuOuvert(l)) tabs += '<button type="button" class="tbOnglet' + (tbZone === l.id ? ' on' : '') + '" data-zone="' + l.id + '">' + caseEsc(l.emoji + ' ' + l.nom) + ' <small>' + sl.filter(s => !suspectBarre(s)).length + '/' + sl.length + '</small></button>';
-    else tabs += '<button type="button" class="tbOnglet ferme" disabled>🔒 ' + caseEsc(l.nom) + ' <small>' + sl.length + '</small></button>';
+    else tabs += '<button type="button" class="tbOnglet ferme' + (tbZone === l.id ? ' on' : '') + '" data-zone="' + l.id + '">🔒 ' + caseEsc(l.nom) + ' <small>' + sl.length + '</small></button>';
   }
   tabs += '<span class="tbSep"></span>' +
     '<button type="button" class="tbOption' + (tbAide ? ' on' : '') + '" data-opt="aide" title="Teinte en rouge les cases qui contredisent un indice trouvé">💡 Aide</button>' +
@@ -98,8 +102,8 @@ function tbRender() {
   // zones fermées + zone vide
   let bas = '';
   const fermees = lieux.filter(l => !lieuOuvert(l));
-  if (!lieux.some(lieuOuvert)) bas += '<p class="tbVide">Aucun suspect pour l\'instant : réconcilie des potes pour ouvrir des zones d\'enquête (la carte, touche M, les montre). Chaque zone ouverte ajoute ses suspects ici.</p>';
-  for (const l of fermees) bas += '<p class="tbFerme">🔒 ' + caseEsc(l.emoji + ' ' + l.nom) + ' : ' + CASE_SUSPECTS.filter(s => s.lieu === l.id).length + ' suspects à rencontrer (zone fermée).</p>';
+  if (!lieux.some(lieuOuvert)) bas += '<p class="tbVide">Aucune zone d\'enquête ouverte pour l\'instant : tous les suspects sont grisés. Réconcilie des potes pour ouvrir des zones (la carte, touche M, les montre) : chaque zone ouverte dégrise ses suspects.</p>';
+  if (fermees.length) bas += '<p class="tbFerme">🔒 Les suspects grisés viennent de zones pas encore ouvertes (' + fermees.map(l => caseEsc(l.emoji + ' ' + l.nom)).join(', ') + ') : réconcilie d\'autres potes pour les débloquer, tu pourras alors les barrer.</p>';
   document.getElementById('tbBas').innerHTML = bas;
   if (sc) { sc.scrollTop = top; sc.scrollLeft = left; }
 }
@@ -113,6 +117,7 @@ function tbMsg(txt, ton) {
 // Barrer / remettre un suspect (un seul toucher sur sa ligne)
 function tbBarrer(id) {
   const s = CASE_SUSPECTS.find(x => x.id === id); if (!s) return;
+  if (tbZoneFermee(s)) { tbMsg('🔒 Zone pas encore ouverte : tu pourras barrer ce suspect quand tu l\'auras débloquée.'); return; }
   const i = state.elimines.indexOf(id), barre = i < 0;
   if (barre) state.elimines.push(id); else state.elimines.splice(i, 1);
   saveGame();

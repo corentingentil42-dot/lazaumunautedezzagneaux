@@ -70,6 +70,11 @@
 #tbTable tbody tr.barre th.tbNom b, #tbTable tbody tr.barre th.tbNom small { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #e0645a; }
 #tbTable tbody tr.barre th.tbNom::before { content: '❌ '; }
 #tbTable.cacheBarres tbody tr.barre { display: none; }
+/* v21.6 : suspects des zones pas encore ouvertes : visibles mais grisés, non barrables */
+#tbTable tbody tr.verrou td, #tbTable tbody tr.verrou th.tbNom { opacity: 0.38; filter: grayscale(1); }
+#tbTable tbody tr.verrou { cursor: default; }
+#tbTable tbody tr.verrou td.tbIndice, #tbTable tbody tr.verrou td.tbConflit { background: none; box-shadow: none; }
+.tbCadenas { font-size: 0.85em; }
 #tbBas { margin-top: 0; }
 .tbFerme, .tbVide { margin: 0; padding: 8px 12px; color: #857a62; font-style: italic; font-size: 13px; text-align: left; }
 #tbPanel .closeHint { margin: 6px 0 0; color: #9a8f76; font-size: 12.5px; }
