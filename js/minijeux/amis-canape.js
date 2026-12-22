@@ -1,24 +1,23 @@
 /* ============================================================
-   js/minijeux/amis-canape.js — Amis, épreuves 1 « Tous sur le canapé » et 3 « Le grand rangement » : puzzle de blocs façon Block Blast (glisser des pièces à têtes de potes sur une grille 8×8, lignes pleines effacées).
+   js/minijeux/amis-canape.js — Amis, épreuve 1 « Le grand rangement » : puzzle de blocs façon Block Blast (glisser des pièces à têtes de potes sur une grille 8×8, lignes pleines effacées).
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
 /* =====================================================================
-   ÉPREUVES 1 ET 3 — LE CANAPÉ (puzzle de blocs). Une grille 8×8 (le canapé) et trois pièces à glisser-déposer, chacune faite de tuiles à la tête
-   d'un pote. Une ligne ou une colonne entièrement remplie DISPARAÎT (plusieurs d'un coup = combo). Quand les trois pièces sont posées, trois
-   nouvelles arrivent. Si plus AUCUNE des pièces restantes ne rentre nulle part : un coussin se dégonfle, un coup de balai libère quelques
-   cases (AMC.LIBERE) et trois nouvelles pièces arrivent.
-     Épreuve 1 « Tous sur le canapé » (mode 'libre') : effacer AMC.BUT lignes/colonnes en tout.
-     Épreuve 3 « Le grand rangement » (mode 'rangement') : la grille est encombrée de potes et de BAGAGES (valises) ; on gagne quand il n'y a plus
-       un seul bagage. Les bagages ne partent qu'avec une ligne ou une colonne pleine (le coup de balai, lui, ne les touche pas).
-   Pièces : tirage pondéré (AM_FORMES, amis-outils.js), au moins 2 des 3 rentrent toujours quelque part au moment du tirage (tout le monde n'est
-   pas un champion de Block Blast). La pièce tenue se pose AMC.OFFSET px au-dessus du doigt pour qu'on la voie ; elle s'accroche à la case la plus
-   proche, avec un fantôme (cases gagnantes surlignées en or). Robots de test (logique seule, voir à la fin du fichier AMC_TEST) : un « glouton » qui
-   choisit le placement qui efface le plus et laisse la grille la plus propre, avec une part d'erreurs réglable.
+   ÉPREUVE 1 — LE GRAND RANGEMENT (puzzle de blocs). Une grille 8×8 (le canapé), encombrée de potes et de BAGAGES (valises), et trois pièces à
+   glisser-déposer, chacune faite de tuiles à la photo d'un pote. Une ligne ou une colonne entièrement remplie DISPARAÎT (plusieurs d'un coup =
+   combo). Quand les trois pièces sont posées, trois nouvelles arrivent. On gagne quand il n'y a plus un seul bagage ; les valises ne partent
+   qu'avec une ligne ou une colonne pleine. Si plus AUCUNE des pièces restantes ne rentre nulle part : un coussin se dégonfle, un coup de balai libère
+   quelques cases (AMC.LIBERE, jamais les valises) et trois nouvelles pièces arrivent.
+   v21.7 : l'ancienne épreuve 1 « Tous sur le canapé » (même jeu sur grille vide, mode 'libre') a été retirée (Coco : trop répétitif avec la 3) ; celle-ci
+   passe en premier et la 3 est maintenant la pyramide (amis-pyramide.js). Le mode reste un paramètre (`a.mode`) de amcNouveau.
+   Pièces : tirage pondéré (AM_FORMES, amis-outils.js), au moins 2 des 3 rentrent toujours quelque part au moment du tirage. La pièce tenue se pose
+   AMC.OFFSET px au-dessus du doigt pour qu'on la voie ; elle s'accroche à la case la plus proche, avec un fantôme (cases gagnantes surlignées en or).
+   Robots de test (logique seule) : un « glouton » qui choisit le placement qui efface le plus de bagages / de lignes avec une part d'erreurs réglable
+   (voir CLAUDE.md pour les scores).
    ===================================================================== */
 const AMC = {
   N: 8, GX: 30, GY: 62, TX: 440, TY: 56, TW: 340, TH: 128, TG: 6, OFFSET: 56,
-  BUT: 8,          // épreuve 1 : lignes/colonnes à effacer
   LIBERE: 12       // cases libérées par le coup de balai après un blocage
 };
 
@@ -177,7 +176,7 @@ function amcDessin(a, ctx, am) {
   // une aide au tout début
   if (a.poses === 0 && !a.tenue && am.t < 12) {
     ctx.save(); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(am.time * 4); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
-    tnTexte(ctx, a.mode === 'libre' ? '← Glisse une pièce sur le canapé' : '← Fais partir les bagages : remplis des lignes', AMC.GX + 192, 475, '#fff6dd', '#1b0f22'); ctx.restore();
+    tnTexte(ctx, '← Glisse les pièces : une ligne pleine fait partir les bagages', AMC.GX + 192, 475, '#fff6dd', '#1b0f22'); ctx.restore();
   }
 }
 
@@ -187,7 +186,6 @@ function amcFabrique(opts) {
     init(a, rnd) { amcNouveau(a, rnd, opts.mode); },
     entree: amcEntree,
     step(a, dt, am) {
-      if (a.mode === 'libre' && a.cleared >= AMC.BUT) return 'win';
       if (a.mode === 'rangement' && amcBagages(a) === 0) return 'win';
       if (!a.tenue && a.tray.some(p => p) && !a.tray.some(p => p && amTientQuelquePart(a.grille, p))) return 'hit';
       return null;
@@ -195,18 +193,14 @@ function amcFabrique(opts) {
     onHit(a, am) { amcBalai(a, am); },
     pos(a) { return { x: AMC.GX + 192, y: AMC.GY + 192 }; },
     draw: amcDessin,
-    hud(a) { return a.mode === 'libre' ? 'Lignes ' + Math.min(a.cleared, AMC.BUT) + ' / ' + AMC.BUT : 'Bagages : ' + amcBagages(a); }
+    hud(a) { return 'Bagages : ' + amcBagages(a); }
   };
 }
 
 AM_ACTS.push(amcFabrique({
-  num: 1, nom: 'Tous sur le canapé', sous: 'Glisse les potes, remplis des lignes', mode: 'libre',
-  tips: ['Glisse les pièces sur le canapé : chaque pièce est faite de têtes de potes. Une ligne ou une colonne pleine disparaît !',
-         'Efface ' + AMC.BUT + ' lignes ou colonnes. Si plus aucune pièce ne rentre, un coussin se dégonfle et un coup de balai libère de la place.']
+  echec: { titre: 'PLUS DE PLACE SUR LE CANAPÉ…', msg: 'Plus aucune pièce ne rentre et les valises sont toujours là.' },
+  num: 1, nom: 'Le grand rangement', sous: 'Glisse les potes, fais partir les bagages', mode: 'rangement',
+  tips: ['Le canapé est encombré de valises ! Glisse les pièces (des photos de potes) sur la grille : une ligne ou une colonne pleine disparaît, valises comprises.',
+         'Fais disparaître TOUTES les valises. Si plus aucune pièce ne rentre, un coussin se dégonfle et un coup de balai libère de la place (mais il ne touche pas aux valises).']
 }));
-// l'épreuve 2 (la photo de groupe) est dans amis-puzzle.js, chargé juste après : l'ordre du tableau AM_ACTS compte, donc c'est LUI qui range l'épreuve 3 (AMC_EP3, ci-dessous) à la suite
-const AMC_EP3 = {
-  num: 3, nom: 'Le grand rangement', sous: 'Fais partir tous les bagages', mode: 'rangement',
-  tips: ['Le canapé est encombré de valises ! Elles ne partent que si tu remplis une ligne ou une colonne qui en contient.',
-         'Il faut faire disparaître TOUS les bagages. Le coup de balai (quand plus rien ne rentre) ne touche pas aux valises.']
-};
+// les épreuves 2 (amis-puzzle.js) et 3 (amis-pyramide.js) se rangent à la suite : l'ordre de chargement des fichiers = l'ordre des épreuves

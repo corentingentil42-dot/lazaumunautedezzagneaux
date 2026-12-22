@@ -1,5 +1,5 @@
 /* ============================================================
-   js/minijeux/amis-puzzle.js — Amis, épreuve 2 « La photo de groupe » : remplir exactement un cadre avec toutes les pièces (têtes de potes) avant la fin du temps ; range aussi l'épreuve 3 à sa suite.
+   js/minijeux/amis-puzzle.js — Amis, épreuve 2 « La photo de groupe » : remplir exactement un cadre avec toutes les pièces (photos de potes) avant la fin du temps.
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
@@ -10,7 +10,7 @@
    touchant (elle repart en main). Lâcher une pièce ailleurs que dans le cadre la remet dans le tas.
    Génération : le cadre est découpé au hasard en régions connexes (graine + croissance aléatoire), ce qui garantit qu'il existe une solution ;
    les régions trop grosses / petites / trop larges sont refusées (ampGenere). Pièces de 2 à 6 cases, 4×4 au plus.
-   Cette épreuve range aussi l'épreuve 3 (AMC_EP3, amis-canape.js) dans AM_ACTS : l'ordre du tableau (1, 2, 3) compte.
+   L'ordre de chargement des fichiers amis-*.js fixe l'ordre des épreuves dans AM_ACTS (canape = 1, puzzle = 2, pyramide = 3).
    ===================================================================== */
 const AMP = {
   TEMPS: [45, 60, 80],
@@ -81,6 +81,10 @@ function ampQuiEst(a, r, c) {   // la pièce posée qui couvre la case (r, c) du
 }
 function ampPeutPoser(a, p, r0, c0) {
   for (const [dr, dc] of p.cells) { const r = r0 + dr, c = c0 + dc; if (!a.occ[r * 10 + c]) return false; const q = ampQuiEst(a, r, c); if (q && q !== p) return false; }
+  return true;
+}
+function ampCadrePlein(a) {   // garde-fou (v21.7) : chaque case du cadre est bien couverte par une pièce, sinon on ne passe pas à la suite
+  for (const [r, c] of a.cadre.cases) if (!ampQuiEst(a, r, c)) return false;
   return true;
 }
 function ampCible(a, x, y) {
@@ -165,13 +169,14 @@ function ampBarre(a, ctx) {   // le chrono : une fine barre sous la barre du hau
 }
 
 AM_ACTS.push({
+  echec: { titre: 'LE PHOTOGRAPHE A PERDU PATIENCE…', msg: 'Le temps filait et le cadre n\'a pas pu être rempli.' },
   num: 2, nom: 'La photo de groupe', sous: 'Fais entrer toute la bande dans le cadre',
   tips: ['Une photo de groupe ! Glisse toutes les pièces dans le cadre, sans trou ni chevauchement (on ne peut pas les tourner).',
          'Trois photos d\'affilée (4, 5 puis 6 pièces), chacune avec un chrono. Temps écoulé : un coussin se dégonfle et on refait une photo. Touche une pièce posée pour la reprendre.'],
   init(a, rnd) { a.rnd = rnd; a.niveau = 0; a.banner = null; ampNouveau(a); },
   entree: ampEntree,
   step(a, dt, am) {
-    if (a.pieces.every(p => p.place) && !a.tenue) {
+    if (a.pieces.every(p => p.place) && !a.tenue && ampCadrePlein(a)) {
       if (a.niveau >= AMP.NIVEAUX.length - 1) return 'win';
       a.niveau++; Snd.play('paire');
       const x = a.FX + a.cadre.W * a.S / 2, y = a.FY + a.cadre.H * a.S / 2;
@@ -187,7 +192,10 @@ AM_ACTS.push({
   onHit(a, am) { ampNouveau(a, am); a.banner = { text: 'Trop lent ! On refait la photo.', t: 1.8, col: '#ffb3cd', x: 220, y: 250 }; },
   pos(a) { return { x: a.FX + a.cadre.W * a.S / 2, y: a.FY + a.cadre.H * a.S / 2 }; },
   draw: ampDessin,
-  drawHud(a, ctx) { ampBarre(a, ctx); },
-  hud(a) { return 'Photo ' + (a.niveau + 1) + '/' + AMP.NIVEAUX.length + ' · ' + Math.max(0, Math.ceil(a.temps)) + ' s'; }
+  drawHud(a, ctx) {
+    ampBarre(a, ctx);
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
+    tnTexte(ctx, 'Photo ' + (a.niveau + 1) + ' sur ' + AMP.NIVEAUX.length, 220, 68, '#ffe9a0', '#1b0f22'); ctx.restore();
+  },
+  hud(a) { const r = a.pieces.filter(p => !p.place).length; return r + ' pièce' + (r > 1 ? 's' : '') + ' · ' + Math.max(0, Math.ceil(a.temps)) + ' s'; }
 });
-AM_ACTS.push(amcFabrique(AMC_EP3));

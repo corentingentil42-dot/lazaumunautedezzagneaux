@@ -1,29 +1,28 @@
 /* ============================================================
-   js/minijeux/amis-outils.js — Quête des Amis (Le Canapé de la bande) : outils communs aux 3 épreuves (têtes des potes en pixels, pièces de puzzle, grille, dessin des tuiles).
+   js/minijeux/amis-outils.js — Quête des Amis (Le Canapé de la bande) : outils communs aux 3 épreuves (vraies photos des potes, pièces de puzzle, grille, dessin des tuiles).
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
 /* =====================================================================
    OUTILS DE LA QUÊTE DES AMIS (v21.5). Les 3 épreuves (amis-canape.js, amis-puzzle.js) posent des PIÈCES faites de TUILES : chaque tuile montre
-   la tête d'un pote (assets/portraits/<id>.jpg, réduite à 12×12 pixels pour garder le look pixel art). Tout est dessiné directement sur le canevas
-   800×500 (pas de décor basse résolution ici : les visages ont besoin de pixels nets, taille de tuile = multiple de 12 : 48 sur la grille, 36 dans
-   le plateau de pièces). Aucun sprite à créer : si un portrait manque, la tuile prend la couleur et l'initiale du pote.
+   la vraie photo d'un pote (assets/portraits/<id>.jpg, recadrée en carré et réduite à 96×96 lissés : v21.7, Coco ne voulait plus de pixels). Tout est
+   dessiné directement sur le canevas 800×500 (pas de décor basse résolution ici : 48 px la tuile sur la grille, 36 dans le plateau de pièces). Aucun sprite à créer : si un portrait manque, la tuile prend la couleur et l'initiale du pote.
    Une pièce = { cells: [[ligne, colonne], …], w, h, pote } ; une grille = tableau de lignes, case vide = null, sinon { p: idDuPote } ou { bag: true } (bagage).
    ===================================================================== */
 const AM = { W: 800, H: 500, COUSSINS: 4, CARTE_AUTO: 9, CASE: 48, CASE_T: 36 };
 const AM_ACTS = [];   // remplis par amis-canape.js (épreuves 1 et 3) et amis-puzzle.js (épreuve 2)
 
 /* ---------- les têtes des potes ---------- */
-const AM_VISAGES = {};   // id -> { img, bmp (12×12 ou null tant que la photo n'est pas chargée) }
+const AM_VISAGES = {};   // id -> { img, bmp (96×96 lissé ou null tant que la photo n'est pas chargée) }
 function amChargerVisages() {
   for (const p of PERSONNAGES) {
     if (AM_VISAGES[p.id]) continue;
     const v = AM_VISAGES[p.id] = { img: new Image(), bmp: null };
     v.img.onload = () => {
       const w = v.img.naturalWidth, h = v.img.naturalHeight, s = Math.min(w, h * 0.8);
-      const c = document.createElement('canvas'); c.width = c.height = 12;
+      const c = document.createElement('canvas'); c.width = c.height = 96;
       const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      g.drawImage(v.img, (w - s) / 2, h * 0.03, s, s, 0, 0, 12, 12);   // carré centré, collé en haut : les visages sont plutôt dans la moitié haute
+      g.drawImage(v.img, (w - s) / 2, h * 0.03, s, s, 0, 0, 96, 96);   // carré centré, collé en haut : les visages sont plutôt dans la moitié haute
       v.bmp = c;
     };
     v.img.src = 'assets/portraits/' + p.id + '.jpg';
@@ -41,7 +40,7 @@ function amTuile(ctx, id, x, y, s, alpha) {
   ctx.fillStyle = '#1b1320'; ctx.fillRect(x, y, s, s);                         // contour sombre
   ctx.fillStyle = amCouleur(id); ctx.fillRect(x + 2, y + 2, s - 4, s - 4);       // cadre de la couleur du pote
   const v = AM_VISAGES[id], pad = 4;
-  if (v && v.bmp) { ctx.imageSmoothingEnabled = false; ctx.drawImage(v.bmp, x + pad, y + pad, s - pad * 2, s - pad * 2); }
+  if (v && v.bmp) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(v.bmp, x + pad, y + pad, s - pad * 2, s - pad * 2); }   // v21.7 : vraies photos, plus de pixels (demande de Coco)
   else { ctx.fillStyle = '#fff6dc'; ctx.fillRect(x + pad, y + pad, s - pad * 2, s - pad * 2); ctx.fillStyle = '#3a2a4a'; ctx.font = 'bold ' + Math.round(s * 0.5) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((id[0] || '?').toUpperCase(), x + s / 2, y + s / 2 + 2); }
   ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(x + pad, y + pad, s - pad * 2, 3);   // petit reflet
   ctx.restore();

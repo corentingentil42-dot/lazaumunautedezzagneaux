@@ -70,11 +70,11 @@ const CASE_INDICES = [
     quete: { provisoire: true, nom: "La piste du couloir", desc: "Des traces de pas dans le couloir du gymnase. Elles racontent une fuite." },
     trouvaille: "Dans le couloir du gymnase, des traces de pas... en chaussons. Elles s'arrêtent au bout de dix mètres, à bout de souffle, devant la machine à café. Un coureur de fond, ça ? Non. Pas sportif." },
   { trait: 'adulte', lieu: 'amis',
-    // v21.5 : VRAIE quête (mini-jeu « Le Canapé de la bande », 3 puzzles de blocs à têtes de potes : js/minijeux/amis*.js). Le témoin est le canapé lui-même.
+    // v21.5 : VRAIE quête (mini-jeu « Le Canapé de la bande », 3 épreuves avec les photos des potes : js/minijeux/amis*.js). Le témoin est le canapé lui-même.
     quete: { type: 'amis', nom: "Le Canapé de la bande", bouton: "▶ Fouiller le canapé", temoin: 'Le Canapé',
       victoire: "Tu as fait de la place dans le canapé ! Au fond, quelque chose dépasse…",
       revictoire: "Tu as de nouveau vidé le canapé. L'indice est déjà dans ton dossier (J).",
-      desc: "Dans le salon des amis, le vieux canapé a tout avalé : des potes, des valises, des coussins, et peut-être un papier important. Pour atteindre le fond il faut faire de la place : trois puzzles de blocs (remplir des lignes, remplir un cadre photo, vider les bagages), quatre coussins par épreuve." },
+      desc: "Dans le salon des amis, le vieux canapé a tout avalé : des potes, des valises, des coussins, et peut-être un papier important. Pour atteindre le fond il faut faire de la place : trois épreuves très différentes (un puzzle de blocs pour vider les valises, un cadre photo à remplir pièce par pièce, une pyramide de potes à empiler), quatre coussins par épreuve." },
     trouvaille: "Sous un coussin du canapé : un reçu de garage, avec une vraie signature d'adulte, au stylo plume, et le tampon de l'école en prime. Pas un gamin, pas un ado : un adulte.",
     dialogue: [
       "Le canapé soupire, un nuage de poussière et de miettes de cookie s'envole. Tout au fond, coincé entre deux ressorts : un papier plié.",

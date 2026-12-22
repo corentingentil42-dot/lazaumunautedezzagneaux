@@ -1,22 +1,24 @@
 /* ============================================================
-   js/minijeux/amis.js — Quête d'indice des Amis « Le Canapé de la bande » (type 'amis') : chef d'orchestre des 3 épreuves de blocs (coussins, glisser-déposer, effets, barre du haut).
+   js/minijeux/amis.js — Quête d'indice des Amis « Le Canapé de la bande » (type 'amis') : chef d'orchestre des 3 épreuves (coussins, entrées souris/doigt/espace, effets, barre du haut).
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
 /* =====================================================================
    LE CANAPÉ DE LA BANDE (v21.5) — la vraie quête de l'indice « adulte » (zone des Amis), à la place du bouton « Fouiller ».
    Le reçu du garage est coincé tout au fond du vieux canapé du salon, sous des piles de coussins, de valises et de potes. Pour l'atteindre il faut
-   faire de la place : trois puzzles de BLOCS (inspirés des jeux « Block Blast » du Play Store) où chaque bloc porte la TÊTE d'un des potes.
-     Épreuve 1  Tous sur le canapé — glisser des pièces sur une grille 8×8 ; une ligne ou une colonne pleine disparaît (amis-canape.js)
+   faire de la place : trois épreuves TRÈS différentes, où les pièces et les étages portent les vraies PHOTOS des potes (assets/portraits).
+     Épreuve 1  Le grand rangement — puzzle de blocs façon Block Blast : glisser des pièces sur une grille 8×8 encombrée de valises (amis-canape.js)
      Épreuve 2  La photo de groupe — remplir EXACTEMENT un cadre avec toutes les pièces, avant la fin du temps (amis-puzzle.js)
-     Épreuve 3  Le grand rangement — la grille est déjà encombrée de bagages : tous les faire disparaître (amis-canape.js, 2e mode)
-   RÈGLES COMMUNES : 4 coussins (= 4 vies) PAR ÉPREUVE, remis à neuf au début de chaque épreuve. Plus de place pour poser une pièce (épreuves 1 et 3) ou
-   temps écoulé (épreuve 2) : un coussin se dégonfle et l'épreuve continue (un coup de balai libère de la place, ou un nouveau cadre arrive). À zéro :
-   défaite, et « Rejouer » reprend AU DÉBUT DE L'ÉPREUVE où l'on est tombé (zone.amReprise). Étoiles (etoiles.js) : tous les coussins perdus comptent
-   (★★★ ≤ 1, ★★ ≤ 4). Commandes : souris ou doigt, en GLISSER-DÉPOSER (la pièce se pose au-dessus du doigt pour qu'on la voie). Aucun joystick.
-   Chaque épreuve est un objet rangé dans AM_ACTS : { num, nom, sous, tips, init(a, rnd, am), entree(a, ev, am) (ev = { t: 'd' | 'm' | 'u', x, y }),
-   step(a, dt, am) -> 'hit' | 'win' | null, onHit(a, am), pos(a), draw(a, ctx, am), hud(a), drawHud(a, ctx, am) (facultatif) }. La logique ne touche jamais au
-   dessin : elle se teste sans navigateur (robots : voir l'en-tête d'amis-canape.js). Outils partagés (tnRng, tnTexte, tnBurst…) : tenebres.js ; ecMelange : ecole.js.
+     Épreuve 3  La pyramide de la bande — jeu de timing : lâcher des étages de potes qui glissent, pile les uns sur les autres (amis-pyramide.js)
+   (v21.7 : l'ancienne épreuve 1 « Tous sur le canapé » a été retirée, trop proche de l'ancienne 3 ; la pyramide est nouvelle.)
+   RÈGLES COMMUNES : 4 coussins (= 4 vies) PAR ÉPREUVE, remis à neuf au début de chaque épreuve. Plus de place pour poser une pièce (épreuve 1), temps
+   écoulé (épreuve 2) ou étage complètement raté (épreuve 3) : un coussin se dégonfle et l'épreuve continue. À zéro : défaite, et « Rejouer » reprend
+   AU DÉBUT DE L'ÉPREUVE où l'on est tombé (zone.amReprise). Étoiles (etoiles.js) : tous les coussins perdus comptent (★★★ ≤ 1, ★★ ≤ 4).
+   Commandes : souris ou doigt (glisser-déposer pour 1 et 2, simple toucher pour 3, espace aussi). Aucun joystick.
+   Chaque épreuve est un objet rangé dans AM_ACTS (l'ORDRE DE CHARGEMENT des fichiers amis-*.js = l'ordre des épreuves) :
+   { num, nom, sous, tips, init(a, rnd, am), entree(a, ev, am) (ev = { t: 'd' | 'm' | 'u', x, y }), step(a, dt, am) -> 'hit' | 'win' | null, onHit(a, am), pos(a),
+   draw(a, ctx, am), hud(a), drawHud(a, ctx, am) (facultatif) }. La logique ne touche jamais au dessin : elle se teste sans navigateur. Outils partagés
+   (tnRng, tnTexte, tnBurst…) : tenebres.js ; ecMelange : ecole.js.
    ===================================================================== */
 
 // Le fond de toutes les épreuves : le papier peint du salon, une plinthe et un bout de tapis.
@@ -111,7 +113,7 @@ function amTick(s, dt) {   // toute la logique d'un pas de temps (sans dessin : 
         const z = s.zone;
         z.amReprise = am.act; z.amPerdus = (z.amPerdus || 0) + am.lost;   // am.lost compte aussi le dernier coussin, et ceux des épreuves déjà passées
         am.phase = 'fini';
-        mgFail(z, 'Ton dernier coussin est aplati... Le canapé est trop encombré pour continuer l\'épreuve ' + act.num + ' (' + act.nom + '). Pas de panique : tu la reprendras au début, avec quatre coussins tout neufs. 🛋️');
+        mgFail(z, 'Ton dernier coussin est aplati... ' + (act.echec ? act.echec.msg : 'Le canapé est trop encombré') + ' (épreuve ' + act.num + ' : ' + act.nom + '). Pas de panique : tu la reprendras au début, avec quatre coussins tout neufs. 🛋️');
       }
       break;
     case 'final':
@@ -148,7 +150,7 @@ function amRender(ctx, canvas, s) {
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (am.phase === 'dead') {
       ctx.fillStyle = 'rgba(14,6,20,' + Math.min(0.85, am.t * 0.7).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = Math.min(1, am.t * 2); ctx.font = 'bold 40px sans-serif'; tnTexte(ctx, 'PLUS DE PLACE SUR LE CANAPÉ…', W / 2, H / 2, '#ffb3cd', '#1b0f22');
+      ctx.globalAlpha = Math.min(1, am.t * 2); ctx.font = 'bold 40px sans-serif'; tnTexte(ctx, act.echec ? act.echec.titre : 'PLUS DE PLACE SUR LE CANAPÉ…', W / 2, H / 2, '#ffb3cd', '#1b0f22');
     } else if (am.phase === 'clear') {
       ctx.globalAlpha = Math.min(1, am.t * 3) * Math.min(1, (2.1 - am.t) * 3); ctx.font = 'bold 54px sans-serif'; ctx.shadowColor = '#ffd1e1'; ctx.shadowBlur = 20;
       tnTexte(ctx, 'ÉPREUVE ' + act.num + ' RÉUSSIE', W / 2, H / 2 - 8, '#ffe9a0', '#1b0f22'); ctx.shadowBlur = 0;
@@ -176,7 +178,11 @@ MINIGAMES['amis'] = {
     };
     s.lastT = performance.now();
     s.amLost = 0;
-    s._kd = (e) => { if (e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta' && !e.repeat) am.confirm = true; };
+    s._kd = (e) => {
+      if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta' || e.repeat) return;
+      am.confirm = true;
+      if (e.key === ' ' || e.key === 'Enter') { am.evq.push({ t: 'd', x: -999, y: -999 }); if (e.cancelable) e.preventDefault(); }   // espace = « toucher » (la pyramide ; hors de tout, donc sans effet sur les épreuves à glisser)
+    };
     s._pd = (e) => {
       am.confirm = true;
       const p = mgPointerPos(canvas, e); am.evq.push({ t: 'd', x: p.x, y: p.y });
