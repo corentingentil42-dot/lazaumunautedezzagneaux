@@ -20,6 +20,8 @@ const VOLLEY_SKINS = { ballon: null, filet: null };
   f.src = 'assets/mini-jeu-maxime-michel/filet.png';
 })();
 
+const VOLLEY_DECOMPTE = 2.4; // secondes de décompte (M.M. peut déjà bouger)
+
 MINIGAMES['volley'] = {
   type: 'canvas',
   init(canvas, zone, s) {
@@ -41,13 +43,15 @@ MINIGAMES['volley'] = {
       vy: 2.2,
       r: 15
     };
+    s.wait = VOLLEY_DECOMPTE; // v21.9 : « 3, 2, 1 » avant que la balle tombe
     s.lastT = performance.now();
   },
   update(ctx, canvas, s) {
     const now = performance.now();
     const dt = Math.min(0.05, (now - s.lastT)/1000);
     s.lastT = now;
-    s.elapsed += dt;
+    const attente = s.wait > 0;
+    if (attente) s.wait -= dt; else s.elapsed += dt;
 
     // M.M. — sprite affiché de face (vue "down"), plus large de dossier que
     // son sprite visuel pour rester généreux sur les touches un peu ratées.
@@ -74,9 +78,11 @@ MINIGAMES['volley'] = {
     // la vitesse globale) augmente doucement avec le temps écoulé.
     const speedMult = 1 + Math.min(0.85, s.elapsed / 35);
     const b = s.ball;
-    b.vy += 5.2 * speedMult * dt;
-    b.x += b.vx * 60 * dt;
-    b.y += b.vy * 60 * dt;
+    if (!attente) {
+      b.vy += 5.2 * speedMult * dt;
+      b.x += b.vx * 60 * dt;
+      b.y += b.vy * 60 * dt;
+    }
     if (b.x - b.r < 0) { b.x = b.r; b.vx *= -1; }
     if (b.x + b.r > canvas.width) { b.x = canvas.width - b.r; b.vx *= -1; }
     if (b.y - b.r < 40) { b.y = 40 + b.r; b.vy *= -1; }
@@ -165,6 +171,11 @@ MINIGAMES['volley'] = {
     ctx.fillStyle = '#ffd76b'; ctx.font = 'bold 18px sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillText(`🏐 Renvois : ${s.hits} / ${s.target}`, 22, 18);
+    if (s.wait > 0) {
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 90px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(Math.ceil(s.wait / (VOLLEY_DECOMPTE / 3))), canvas.width / 2, canvas.height / 2);
+    }
   },
   cleanup() {
     if (mgState) {

@@ -31,11 +31,12 @@ const CASE_TRAITS = {
 };
 
 // Les suspects : tirés tels quels du tableau (rien n'est écrit ici à la main).
+// v21.9 : rangés par ordre alphabétique (dans le tableau .ods le coupable est sur la 1re ligne, ça se voyait).
 const CASE_SUSPECTS = TABLEAU_SUSPECTS.map(s => ({
   id: s.id, n: s.n, court: s.nom, relation: s.relation,
   nom: s.nom + (s.relation ? ' (' + s.relation + ')' : ''),
   note: s.desc, lieu: s.lieu, traits: s.traits, coupable: !!s.coupable
-}));
+})).sort((a, b) => a.court.localeCompare(b.court, 'fr'));
 const CASE_COUPABLE = (CASE_SUSPECTS.find(s => s.coupable) || {}).id;
 
 // LES INDICES, dans l'ordre où on peut les trouver. trait = la colonne du tableau ; lieu = la zone où il se cache.

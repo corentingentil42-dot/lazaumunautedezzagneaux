@@ -70,7 +70,7 @@ function updateTodo(force) {
   const show = (gameState === 'playing' || gameState === 'dialogue');
   if (panel.classList.contains('show') !== show) panel.classList.toggle('show', show);
   if (!show) return;
-  const html = todoLines().map(t => '<li>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</li>').join('');
+  const html = todoLines().map(t => '<li>' + pourAppareil(t).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</li>').join('');
   if (html !== todoLast || force) { todoLast = html; document.getElementById('todoList').innerHTML = html; }
 }
 function toggleTodo() {

@@ -104,7 +104,7 @@ function tbRender() {
   const fermees = lieux.filter(l => !lieuOuvert(l));
   if (!lieux.some(lieuOuvert)) bas += '<p class="tbVide">Aucune zone d\'enquête ouverte pour l\'instant : tous les suspects sont grisés. Réconcilie des potes pour ouvrir des zones (la carte, touche M, les montre) : chaque zone ouverte dégrise ses suspects.</p>';
   if (fermees.length) bas += '<p class="tbFerme">🔒 Les suspects grisés viennent de zones pas encore ouvertes (' + fermees.map(l => caseEsc(l.emoji + ' ' + l.nom)).join(', ') + ') : réconcilie d\'autres potes pour les débloquer, tu pourras alors les barrer.</p>';
-  document.getElementById('tbBas').innerHTML = bas;
+  document.getElementById('tbBas').innerHTML = pourAppareil(bas);
   if (sc) { sc.scrollTop = top; sc.scrollLeft = left; }
 }
 

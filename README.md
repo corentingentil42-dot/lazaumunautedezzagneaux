@@ -1,6 +1,6 @@
 # 🐑 La Z'aumunauté dez Z'Agneaux
 
-Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on recrute toute la bande en réussissant leur mini-jeu, on remplit le journal d'enquête (touche **J**), on allume le Grand Feu... et la suite continue au **Camp** (v21.0) : reconstruction, cookies 🍪 et combats contre les Ombres des Ténèbres.
+Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on recrute toute la bande en réussissant leur mini-jeu, on remplit le journal d'enquête (touche **J**), on allume le Grand Feu (bande au complet **et** tous les indices trouvés)... et la suite continue au **Camp** (v21.0) : reconstruction, cookies 🍪 et combats contre les Ombres des Ténèbres.
 
 **Jouer :** ouvrir `index.html` (ou le lien GitHub Pages du dépôt). Au premier lancement, le jeu demande sur quel appareil tu joues : **Ordinateur** (clavier) ou **Téléphone** (commandes tactiles, joystick) ; le choix est mémorisé et on peut le changer sur l'écran-titre. La partie se sauvegarde toute seule dans le navigateur (`localStorage`) — voir « Limites de la sauvegarde » plus bas.
 

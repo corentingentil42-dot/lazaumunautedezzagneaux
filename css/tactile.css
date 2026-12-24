@@ -52,10 +52,12 @@
   .tb:active { background: rgba(255,215,107,0.5); color: #1b2735; }
   .tb.small { width: var(--smallbtn, 44px); height: var(--smallbtn, 44px); font-size: calc(var(--smallbtn, 44px) * 0.32); }
   .tb.big { width: var(--bigbtn, 82px); height: var(--bigbtn, 82px); font-size: calc(var(--bigbtn, 82px) * 0.32); background: rgba(255,215,107,0.88); color: #1b2735; }
-  /* Touches du rythme : collées en bas (6 px) pour ne pas cacher la ligne de réussite du jeu (à ~84 % de la hauteur) */
+  /* Touches du rythme : collées en bas, chacune SOUS sa colonne, et la ligne de réussite du jeu passe au-dessus d'elles (v21.9 :
+     rythmePlacer(), js/minijeux/naomi-rythme.js, leur donne la largeur et la position du jeu). */
   #touchRhythm {
     position: absolute; left: 50%; bottom: max(6px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-    display: none; gap: 16px; pointer-events: none;
+    width: min(var(--app-w), calc(var(--app-h) * 1.6)); justify-content: space-around;   /* avant la 1re mesure */
+    display: none; pointer-events: none;
   }
   /* Touches du rythme grosses mais translucides : on voit les notes passer derrière, juste avant la ligne de réussite */
   .tb.rh { width: var(--rhbtn, 70px); height: var(--rhbtn, 70px); font-size: calc(var(--rhbtn, 70px) * 0.34); background: rgba(27,39,53,0.5); }

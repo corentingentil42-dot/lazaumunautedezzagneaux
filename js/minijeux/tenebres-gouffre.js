@@ -249,7 +249,7 @@ function gouffreHud(a, ctx, tn) {
 TN_ACTS[1] = {
   num: 'II', nom: 'Le Gouffre',
   sous: 'Le sol a cédé. Il va falloir tomber avec classe.',
-  tips: ['← → pour glisser dans le vide. Passe entre les dents de pierre et évite les chauves-souris 🦇.', 'Un éclat de lune 🌙 te protège d\'un coup. Ça va de plus en plus vite !'],
+  get tips() { return [(tnTactile() ? 'Joystick à gauche ou à droite' : '← →') + ' pour glisser dans le vide. Passe entre les dents de pierre et évite les chauves-souris 🦇.', 'Un éclat de lune 🌙 te protège d\'un coup. Ça va de plus en plus vite\u00a0!']; },
   init: gouffreInit, step: gouffreStep, onHit: gouffreOnHit, pos: a => ({ x: a.x, y: GOUF.PY }), draw: gouffreDraw,
   hud: a => '⬇ ' + Math.round(a.depth / 12) + ' m', drawHud: gouffreHud
 };

@@ -79,14 +79,28 @@ function rythmeLoadAudio(s) {
   tryNext();
 }
 const RYTHME_SPEED = 260;    // px/s de chute des notes
-const RYTHME_HIT_Y = 420;    // hauteur de la zone de réussite
+const RYTHME_HIT_Y = 420;    // hauteur de la zone de réussite (clavier)
+const RYTHME_HIT_Y_MIN = 260; // v21.9 : sur téléphone la ligne remonte au-dessus des boutons (rythmePlacer), jamais plus haut que ça
 const RYTHME_WINDOW = 0.16;  // fenêtre de réussite, en secondes
 const RYTHME_TARGET_HITS = 30;
+
+// Téléphone : chaque bouton A S D F se met SOUS sa colonne et la ligne de réussite se place juste au-dessus des boutons.
+// On mesure le jeu à l'écran (sa taille change selon le téléphone, avec ou sans le titre au-dessus).
+function rythmePlacer(canvas, s) {
+  const rangee = document.getElementById('touchRhythm');
+  const c = canvas.getBoundingClientRect(), b = rangee.firstElementChild.getBoundingClientRect();
+  if (!b.height || !c.height) return;   // boutons pas encore affichés
+  rangee.style.left = (c.left + c.width / 2 - rangee.offsetParent.getBoundingClientRect().left) + 'px';
+  rangee.style.width = c.width + 'px';
+  const libre = (b.top - c.top - 6) * canvas.height / c.height - 28;   // 28 = demi-hauteur de la zone de réussite + marge
+  s.hitY = Math.max(RYTHME_HIT_Y_MIN, Math.min(RYTHME_HIT_Y, libre));
+}
 
 MINIGAMES['rythme'] = {
   type: 'canvas',
   init(canvas, zone, s) {
     s.zone = zone;
+    s.hitY = RYTHME_HIT_Y;
     s.songT = 0;
     s.audio = null;
     rythmeLoadAudio(s);
@@ -122,6 +136,7 @@ MINIGAMES['rythme'] = {
     const now = performance.now();
     const dt = Math.min(0.05, (now - s.lastT) / 1000);
     s.lastT = now;
+    if (document.body.classList.contains('touch')) rythmePlacer(canvas, s);
     // Horloge calée sur la musique (aucune dérive possible) si le fichier
     // est présent, sinon horloge interne en mode silencieux.
     if (s.audio && !s.audio.paused && !s.audio.ended) {
@@ -163,27 +178,27 @@ MINIGAMES['rythme'] = {
 
     // Zone de réussite
     ctx.fillStyle = 'rgba(255,215,107,0.15)';
-    ctx.fillRect(0, RYTHME_HIT_Y - 26, canvas.width, 52);
+    ctx.fillRect(0, s.hitY - 26, canvas.width, 52);
     ctx.strokeStyle = '#ffd76b'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(0, RYTHME_HIT_Y); ctx.lineTo(canvas.width, RYTHME_HIT_Y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, s.hitY); ctx.lineTo(canvas.width, s.hitY); ctx.stroke();
 
     // Rondes de touche A S D F
     RYTHME_LABELS.forEach((lbl, i) => {
       const cx = i * laneW + laneW / 2;
       ctx.fillStyle = RYTHME_COLORS[i] + '55';
-      ctx.beginPath(); ctx.arc(cx, RYTHME_HIT_Y, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, s.hitY, 24, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = RYTHME_COLORS[i]; ctx.lineWidth = 3; ctx.stroke();
       ctx.fillStyle = '#fff';
       ctx.font = 'bold 18px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(lbl, cx, RYTHME_HIT_Y + 1);
+      ctx.fillText(lbl, cx, s.hitY + 1);
     });
 
     // Notes qui tombent (les réussies disparaissent, les manquées grisent)
     s.notes.forEach(n => {
       if (n.judged && n.hit) return;
       const cx = n.lane * laneW + laneW / 2;
-      const y = RYTHME_HIT_Y - (n.t - s.songT) * RYTHME_SPEED;
+      const y = s.hitY - (n.t - s.songT) * RYTHME_SPEED;
       if (y < -30 || y > canvas.height + 30) return;
       ctx.globalAlpha = (n.judged && !n.hit) ? 0.25 : 1;
       ctx.fillStyle = (n.judged && !n.hit) ? '#5a6b7a' : RYTHME_COLORS[n.lane];
@@ -203,7 +218,7 @@ MINIGAMES['rythme'] = {
       const p = f.age / 0.35;
       ctx.strokeStyle = f.ok ? `rgba(76,175,80,${1 - p})` : `rgba(224,75,75,${1 - p})`;
       ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(cx, RYTHME_HIT_Y, 26 + p * 30, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, s.hitY, 26 + p * 30, 0, Math.PI * 2); ctx.stroke();
     }
 
     // Violon de Naomi en déco

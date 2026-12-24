@@ -71,7 +71,9 @@ function campfireInteract() {
     openCampPanel();
     return;
   }
-  if (complete) {
+  // v21.9 : il faut aussi avoir trouvé TOUS les indices (sinon on pouvait sauter toute l'enquête).
+  const nbIndices = CASE_INDICES.filter(i => indiceTrouve(i.trait)).length;
+  if (complete && caseTousIndices()) {
     openDialogue('Grand Feu 🔥', ["Tout est prêt : la bande est RÉUNIE au complet autour du feu. Recule un peu... il est temps d'allumer le Grand Feu ! 🔥"], () => {
       state.feuAllume = true;
       // v21.0 : le Grand Feu allumé, le Camp ouvre (cookies de bienvenue mis en commun par la bande).
@@ -83,8 +85,15 @@ function campfireInteract() {
     });
     return;
   }
+  if (complete) {
+    openDialogue('Grand Feu 🔥', [
+      "La bande est au complet... mais on ne fête rien tant que l'enquête n'est pas bouclée.",
+      `Indices trouvés : ${nbIndices}/${CASE_INDICES.length}. Fouille les zones d'enquête (la carte, touche M, les montre).`
+    ], null);
+    return;
+  }
   openDialogue('Grand Feu 🔥', [
-    "C'est ici que la Z'aumunauté célèbre ses grandes occasions. Il ne s'allume que si la bande est réunie AU COMPLET.",
+    "C'est ici que la Z'aumunauté célèbre ses grandes occasions. Il ne s'allume que si la bande est réunie AU COMPLET et que tous les indices sont trouvés.",
     `Potes recrutés : ${state.persosDebloques.length}/${PERSONNAGES.length}. Continue de gagner leurs défis !`
   ], null);
 }

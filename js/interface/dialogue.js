@@ -97,7 +97,7 @@ function showExprPortrait(line, persoId) {
 }
 // Affiche la réplique ; si elle est longue (> 140 caractères), la boîte prend la classe `longText` (texte un peu plus petit sur téléphone, voir css/tactile.css).
 function setDialogueText(text) {
-  const t = text == null ? '' : String(text);
+  const t = pourAppareil(text);
   document.getElementById('dialogueText').textContent = t;
   document.getElementById('dialogueBox').classList.toggle('longText', t.length > 140);
 }

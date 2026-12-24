@@ -102,7 +102,7 @@ function caseJournalHtml() {
       ? 'Aucun pote ne donne d\'indice : ils ouvrent des zones, et ce sont les zones qui cachent les indices. Va fouiller les zones ouvertes (touche E devant l\'entrée), et réconcilie le reste de la bande pour ouvrir les autres.'
       : 'Aucun pote ne donne d\'indice : réconcilie-les pour ouvrir les zones (la carte, touche M, les montre). Ce sont les zones qui cachent les indices.') + '</div>';
   }
-  return h;
+  return pourAppareil(h);
 }
 function toggleCaseJournal() {
   const el = document.getElementById('caseJournal');

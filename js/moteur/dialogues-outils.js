@@ -3,6 +3,15 @@
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
+// v21.9 : les textes écrits pour le clavier (« touche B »…) traduits au moment de l'affichage sur téléphone,
+// où il y a des boutons E R M J 🏕 mais pas de bouton B (le tableau des suspects s'ouvre depuis le dossier J).
+function pourAppareil(texte) {
+  const t = String(texte == null ? '' : texte);
+  if (!document.body.classList.contains('touch')) return t;
+  return t.replace(/\((?:touche )?B\)/g, '(bouton J, puis « tableau »)')
+    .replace(/\(C([),])/g, '(🏕$1')
+    .replace(/([Tt])ouche ([CEJMR])(?![A-Za-zÀ-ÿ'])/g, (m, maj, k) => (maj === 'T' ? 'Bouton ' : 'bouton ') + (k === 'C' ? '🏕' : k));
+}
 function persoNom(id) {
   const p = PERSONNAGES.find(q => q.id === id);
   return p ? p.surnom : '???';

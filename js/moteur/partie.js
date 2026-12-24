@@ -35,8 +35,8 @@ function startGame(fresh) {
     { text: "Salut ! Moi c'est Coco, le grand chef de la Z'aumunauté dez Z'Agneaux. Enfin... de ce qu'il en reste. 😎", expr: 'hello' },
     { text: "Six mois qu'un truc a tout cassé : le Vendredi 13, le Cookie Sacré de la Grande Surprise a disparu. À 22h13, pile. Depuis, plus personne ne se parle, chacun est retranché dans SA zone.", expr: 'explain' },
     { text: "Et devine qui écope ? Moi. Le gars qui a déjà avoué un cookie dans sa vie. Sauf que c'était l'AUTRE, le cookie de secours. Bref : je vais trouver le vrai coupable, et ce sera pas moi.", expr: 'determined' },
-    { text: "Le plan : réveiller la bande en gagnant leurs défis. Chaque pote recruté verse SA version au dossier — et chaque version élimine des suspects de la liste. La vérité, elle se recoupe.", expr: 'explain' },
-    { text: "Commandes : flèches ou ZQSD, E pour parler, R pour l'équipe, M pour la carte, J pour le dossier. Mais d'abord, prouve que t'es digne : MA course d'entraînement ! 🚴", expr: 'happy' }
+    { text: "Le plan : réveiller la bande en gagnant leurs défis. Aucun pote n'a d'indice, mais chaque réconciliation rouvre des coins à fouiller. La vérité, elle s'y cache.", expr: 'explain' },
+    { text: "Commandes : " + (document.body.classList.contains('touch') ? "le joystick pour marcher, le bouton E" : "flèches ou ZQSD, E") + " pour parler, R pour l'équipe, M pour la carte, J pour le dossier. Mais d'abord, prouve que t'es digne : MA course d'entraînement ! 🚴", expr: 'happy' }
   ], () => { launchMiniGame(zones.find(z => z.id === 'coco')); }, 'coco');
 }
 function updateHUD() {
