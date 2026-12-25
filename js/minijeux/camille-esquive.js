@@ -13,6 +13,20 @@ const ESQUIVE_TETE = { img: null, cx: 70, cy: 76, echelle: 0.48 };
   img.src = 'assets/mini-jeu-camille/tete.png';
 })();
 
+// Les projectiles (v21.11) : des morceaux de citron découpés dans une photo envoyée par Coco
+// (citrons entiers, rondelles, moitiés), qui tournent sur eux-mêmes en volant.
+// Les PNG sont à l'échelle « 128 px = 56 unités du canevas », pour coller à la zone de
+// collision (rayon 26). Images absentes = rond jaune.
+const ESQUIVE_CITRONS = [];
+const ESQUIVE_CITRON_ECHELLE = 56 / 128;
+(function chargerCitrons() {
+  for (let n = 1; n <= 7; n++) {
+    const img = new Image();
+    img.onload = () => { ESQUIVE_CITRONS.push(img); };
+    img.src = `assets/mini-jeu-camille/citron-${n}.png`;
+  }
+})();
+
 MINIGAMES['esquive'] = {
   type: 'canvas',
   init(canvas, zone, s) {
@@ -87,13 +101,17 @@ MINIGAMES['esquive'] = {
       const w = s.pending[i];
       w.t -= dt;
       if (w.t <= 0) {
-        s.citrons.push({ x: w.cx, y: w.cy, vx: w.vx, vy: w.vy, r: 26 });
+        s.citrons.push({ x: w.cx, y: w.cy, vx: w.vx, vy: w.vy, r: 26,
+          img: ESQUIVE_CITRONS[Math.floor(Math.random() * ESQUIVE_CITRONS.length)],
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() < 0.5 ? -1 : 1) * (3.5 + Math.random() * 3) }); // radians par seconde
         s.pending.splice(i, 1);
       }
     }
     for (let i = s.citrons.length - 1; i >= 0; i--) {
       const c = s.citrons[i];
       c.x += c.vx * k; c.y += c.vy * k;
+      c.angle += c.spin * dt;
       if (c.x < -50 || c.x > canvas.width + 50 || c.y < -50 || c.y > canvas.height + 50) {
         s.citrons.splice(i, 1); continue;
       }
@@ -115,9 +133,17 @@ MINIGAMES['esquive'] = {
       ctx.stroke();
     });
     s.citrons.forEach(c => {
-      ctx.fillStyle = '#f5d020';
-      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = '#a88a10'; ctx.lineWidth = 2; ctx.stroke();
+      if (c.img) {
+        const w = c.img.width * ESQUIVE_CITRON_ECHELLE, h = c.img.height * ESQUIVE_CITRON_ECHELLE;
+        ctx.save();
+        ctx.translate(c.x, c.y); ctx.rotate(c.angle);
+        ctx.drawImage(c.img, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#f5d020';
+        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#a88a10'; ctx.lineWidth = 2; ctx.stroke();
+      }
     });
     s.bonusStars.forEach(b => bonusDraw(ctx, b.x, b.y, b.r, b.life < 2));
     const tete = ESQUIVE_TETE;
