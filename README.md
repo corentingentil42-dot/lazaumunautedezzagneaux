@@ -175,7 +175,6 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/minijeux/noah-avis.js` | Mini-jeu de Noah : l'avis de la honte (type 'avis', 3 vies). |
 | `js/minijeux/naomi-rythme.js` | Mini-jeu de Naomi : concert improvisé, jeu de rythme (type 'rythme'). |
 | `js/minijeux/saint-pierre-charme.js` | Mini-jeu de Saint-Pierre : la soirée mondaine, 3 jauges de séduction (type 'charme'). |
-| `js/minijeux/maeva-basket.js` | Mini-jeu de Maeva : concours de tirs façon Dunk Shot (type 'basket'). |
 | `js/minijeux/mm-volley.js` | Mini-jeu de M.M. : volley (type 'volley', étoiles bonus). |
 | `js/minijeux/magir-quiz.js` | Mini-jeu de Magir : quiz des private jokes (type 'meme', 3 vies). |
 | `js/minijeux/lawisse-collecte.js` | Mini-jeu de Lawisse : collecte de pièces d'or (type 'collecte'). |

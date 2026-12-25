@@ -15,13 +15,13 @@ Ce fichier regroupe **tous les prompts** pour redonner un look cohérent à tes 
 
 | Quoi | Où | Verdict |
 |---|---|---|
-| 14 feuilles de marche des persos | `assets/sprites/*.png` | ✅ déjà dans le style (Naomi n'a **pas** de sprite : prompt en 2.1) |
+| 13 feuilles de marche des persos | `assets/sprites/*.png` | ✅ déjà dans le style (Naomi n'a **pas** de sprite : prompt en 2.1) |
 | 4 grandes images de Coco (tuto) | `assets/tuto-coco/*.png` | ✅ déjà dans le style (prompts en 3 pour les refaire ou en ajouter) |
 | Têtes du salon de coiffure (Lawisse, Noah, Magir) | `assets/minijeu-elais/tete-*.png` | ✅ déjà pixel art |
-| 15 portraits de la bande | `assets/portraits/*.jpg` | 📷 vraies photos (voulu) : on ne les génère pas |
+| 14 portraits de la bande | `assets/portraits/*.jpg` | 📷 vraies photos (voulu) : on ne les génère pas |
 | Photos du quiz de Magir (q1 à q10), affiches du salon, portrait de Coco en icône | `assets/mini-jeu-magir/`, `assets/minijeu-elais/portrait*.png`, `assets/icones/` | 📷 vraies photos / mèmes : à garder tels quels (icône : prompt en 8 si tu veux la version pixel art) |
-| Photos d'objets : cailloux de Léonie (pilotes F1), ballon de volley (marque visible), tenues de Lilie, ballon et panier de Maeva, bandit/piège/drapeau de Lawisse | `assets/mini-jeu-*/` | ⚠️ ce sont des photos ou des images « de banque » : elles détonnent à côté du pixel art. Prompts en 7 pour des versions pixel art **de même nom** |
-| Décor du hub : maisons, fontaine, arbres, sol | dessiné par le code | 🎨 les maisons des 15 potes sont une même maison recolorée : prompts en 5 pour 15 maisons à thème |
+| Photos d'objets : cailloux de Léonie (pilotes F1), ballon de volley (marque visible), tenues de Lilie, bandit/piège/drapeau de Lawisse | `assets/mini-jeu-*/` | ⚠️ ce sont des photos ou des images « de banque » : elles détonnent à côté du pixel art. Prompts en 7 pour des versions pixel art **de même nom** |
+| Décor du hub : maisons, fontaine, arbres, sol | dessiné par le code | 🎨 les maisons des 14 potes sont une même maison recolorée : prompts en 5 pour 14 maisons à thème |
 
 ## 1. Le style du jeu — les blocs à coller
 
@@ -114,7 +114,7 @@ Chunky pixel art in the style of a modern indie 16-bit RPG (think Stardew Valley
 Character: Naomi, a girl, the musician of the group (she studies at the conservatoire). [REMPLACE CETTE PARTIE par sa vraie apparence : couleur et longueur des cheveux, lunettes ou non, haut, bas, chaussures, accessoires.] Optional music detail: a small violin case worn on her back (clearly visible on the side and back views). White sneakers. Calm, focused look.
 ```
 
-### 2.2 Les 14 sprites existants (facultatif : pour les refaire ou les changer de tenue)
+### 2.2 Les 13 sprites existants (facultatif : pour les refaire ou les changer de tenue)
 
 Les descriptions ci-dessous sont lues sur tes sprites actuels : si tu les passes telles quelles, tu retrouves le même perso. Change une ligne pour changer de tenue.
 
@@ -233,15 +233,6 @@ Character: Tristan, a younger-looking, slightly smaller boy. Short tousled brown
 ```
 [STYLE PERSO] [FEUILLE 4x5]
 Character: Saint-Pierre, a boy with a stockier build. Very short buzz-cut brown hair. Light-blue t-shirt with a tiny logo, light-blue denim shorts, black wristbands on both wrists, blue-and-white sneakers. A cool, slightly smug look.
-```
-
-#### Maeva
-
-`assets/sprites/maeva.png · feuille 4×5` · ✅ branché tout de suite
-
-```
-[STYLE PERSO] [FEUILLE 4x5]
-Character: Maeva, a girl. Long dark-brown wavy hair worn loose. Black t-shirt, black trousers, a black wristband, white sneakers. Sporty look.
 ```
 
 ---
@@ -428,9 +419,9 @@ Subject: a wide warm dining-room scene for a family gathering: a long table with
 
 ---
 
-## 5. Maisons des 15 potes (à thème)
+## 5. Maisons des 14 potes (à thème)
 
-Aujourd'hui toutes les maisons sont **la même maison recolorée** (dessinée par le code, 76 × 70 « pixels d'art » ×2 = **152 × 140 px** dans le jeu). Ces 15 prompts donnent à chacun une maison qui lui ressemble (le thème vient du nom de sa zone). **Une seule image par pote** : je fabrique la version *fermée* (volets clos + cadenas) comme pour les zones. Génère en **carré 1024 × 1024** (porte au centre en bas, base touchant le bas de l'image), je recadre. Fichier visé : `assets/maisons/<id>.png`.
+Aujourd'hui toutes les maisons sont **la même maison recolorée** (dessinée par le code, 76 × 70 « pixels d'art » ×2 = **152 × 140 px** dans le jeu). Ces 14 prompts donnent à chacun une maison qui lui ressemble (le thème vient du nom de sa zone). **Une seule image par pote** : je fabrique la version *fermée* (volets clos + cadenas) comme pour les zones. Génère en **carré 1024 × 1024** (porte au centre en bas, base touchant le bas de l'image), je recadre. Fichier visé : `assets/maisons/<id>.png`.
 
 > 🔜 Pas encore branché : dès que tu m'envoies une ou plusieurs images, je les mets (chaque maison sans image garde le dessin actuel).
 
@@ -558,15 +549,6 @@ Subject: a small conservatoire music hall with a warm tan roof, two columns, a r
 ```
 [STYLE MAISON]
 Subject: a classy small bar with a black roof with gold trim, a dark glass door, a glowing neon-pink cocktail-glass sign (no letters), a velvet rope between two brass posts at the entrance, a wisp of smoke rising from the chimney, and two tiny round tables with candles.
-```
-
-### Maeva — Le Gymnase
-
-`assets/maisons/maeva.png · 152 × 140 (génère 1024²)` · 🔜 à brancher (je le fais dès que tu m'envoies l'image ; repli sur le dessin actuel)
-
-```
-[STYLE MAISON]
-Subject: a small gymnasium with an orange roof, a big basketball hoop mounted on the front wall above the door, a basketball on the steps, sporty pennant flags (no text) and a wooden bench.
 ```
 
 ---
@@ -715,27 +697,7 @@ Subject: the classic cartoon pile of brown poop, three stacked swirls with a cur
 Subject: a small flag on a short wooden pole, waving slightly: a white flag with two horizontal blue stripes and a blue six-pointed star in the middle. Pixel-art cloth folds with 3 shades. Flag fills most of the width.
 ```
 
-### 7.3 Maeva — le basket
-
-#### Ballon de basket
-
-`assets/mini-jeu-maeva/ballon_de_basket.png · carré 1:1` · ✅ branché tout de suite
-
-```
-[STYLE OBJET]
-Subject: a basketball, orange (#e8722c with #f59a52 highlights and #b4531a shadows), black seam lines, a small white highlight.
-```
-
-#### Panier de basket
-
-`assets/mini-jeu-maeva/panier_de_basket.png · ratio 1,05:1 (ex. 1024 × 972)` · ✅ branché tout de suite
-
-```
-[STYLE OBJET]
-Subject: a basketball backboard seen from the front (white rectangle with a red square outline) and a red rim with a white net below it, the net slightly wavy. Nothing else, no pole.
-```
-
-### 7.4 M.M. — le volley
+### 7.3 M.M. — le volley
 
 #### Ballon de volley
 
@@ -755,7 +717,7 @@ Subject: a volleyball with yellow and blue panels (bright yellow #ffd23a, royal 
 Subject: a volleyball net seen from the front: two thin vertical posts at the far left and far right, a white tape band across the top, a dark mesh grid with small diamond holes between the posts. Wide and flat, no ground.
 ```
 
-### 7.5 Lilie — le défilé (12 pièces)
+### 7.4 Lilie — le défilé (12 pièces)
 
 > Les tenues sont posées sur un mannequin invisible, de face, **carré 1:1**, fond transparent. Garde les noms des pièces (ils sont dans le jeu) ; les points ne changent pas.
 
@@ -899,8 +861,8 @@ Subject: a square app icon showing the face of Coco, a cheerful boy with big vol
 
 1. **Naomi** (2.1) : c'est le seul vrai trou, elle n'a pas de sprite.
 2. **Les 4 bâtiments de zones** (4) : ils sont sur la carte dès maintenant.
-3. **Les 15 maisons** (5) : c'est ce qu'on voit le plus dans le hub, et c'est le plus gros gain de personnalité.
-4. **Les objets des mini-jeux** (7) : surtout Léonie, Maeva, M.M. et Lawisse, pour en finir avec les photos qui détonnent.
+3. **Les 14 maisons** (5) : c'est ce qu'on voit le plus dans le hub, et c'est le plus gros gain de personnalité.
+4. **Les objets des mini-jeux** (7) : surtout Léonie, M.M. et Lawisse, pour en finir avec les photos qui détonnent.
 5. **La Voix** (6), l'illustration du titre (8.1), l'icône (8.2), les expressions bonus de Coco (3) : le glaçage.
 
 ## ✅ Avant de me l'envoyer

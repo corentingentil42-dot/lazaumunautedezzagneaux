@@ -5,7 +5,7 @@
 
 // ---- Quiz de Magir : private jokes du groupe de potes ----
 // Dépose une image par question dans assets/mini-jeu-magir/ sous l'un de ces noms :
-// q1.jpg (ou .jpeg/.png/.webp), q2.jpg, ... q10.jpg — une image par question, dans l'ordre ci-dessous.
+// q1.jpg (ou .jpeg/.png/.webp), q2.jpg, ... — une image par question, au nom de son « id » ci-dessous.
 // Sans image, la question s'affiche simplement sans illustration : aucune erreur.
 const MEME_QUIZ_IMG_PATH = 'assets/mini-jeu-magir/';
 function loadMemeQuizImage(id, imgEl) {
@@ -95,12 +95,6 @@ const MEME_QUIZ_QUESTIONS = [
       "Gratter les cheveux de la sœur de Perline car de dos il les a confondus"
     ],
     correct: 2
-  },
-  {
-    id: 'q9',
-    q: "D'après Maeva, quel est l'avenir de Coco ?",
-    options: ["Ingénieur automobile", "Il va redoubler", "Il va finir à la rue", "Il a pas d'avenir"],
-    correct: 3
   },
   {
     id: 'q10',

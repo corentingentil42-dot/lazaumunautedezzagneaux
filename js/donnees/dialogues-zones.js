@@ -81,10 +81,5 @@ const AFFIN_ZONE = {
     [[null, "« Trois invités à charmer. Après le troisième, tu sais qui tu es. »"]],
     [[null, "« Ici, un sourire, ça vaut une conversation. Et une conversation, ça vaut le bar. »"]],
     [[null, "« Le bar ferme quand je pars. C'est la règle. Officieuse, mais c'est la règle. »"]]
-  ],
-  maeva: [
-    [[null, "« Dix paniers, trois ballons, zéro filet. Le filet, c'est pour les entraînements. »"]],
-    [[null, "« Le gymnase sent le basket. Enfin, l'effort. Enfin, tu vois ce que je veux dire. »"]],
-    [[null, "« Ici, j'ai jamais perdu. Enfin, presque jamais. Presque jamais. »"]]
   ]
 };

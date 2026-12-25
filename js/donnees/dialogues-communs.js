@@ -144,12 +144,5 @@ const AFFIN_COMMON = {
     [[null, "« Y'a une soirée, quelque part, ce week-end. Et si y'en a pas, y'en aura une, parce que je serai là. »"]],
     [[null, "« On me voit partout, mais on me connaît peu. C'est voulu, tu vois. »"]],
     [[null, "« Bonne journée, toi. Voilà. C'est dit. »"]]
-  ],
-  maeva: [
-    [[null, "« J'ai gagné ce matin. Non, personne n'avait demandé, mais je le dis. »"]],
-    [[null, "« Tu fais quoi là ? Rien ? Ok, moi aussi. On fait rien ensemble, alors. »"]],
-    [[null, "« Aujourd'hui, une personne m'a dit que j'étais directe. Je lui ai dit merci. C'était pas un compliment, apparemment. »"]],
-    [[null, "« Y'a un truc chiant à faire et personne veut le faire. Donc je vais le faire, mais en râlant. »"]],
-    [[null, "« T'as vu mes tirs d'hier ? Non ? T'as raté quelque chose, là. »"]]
   ]
 };

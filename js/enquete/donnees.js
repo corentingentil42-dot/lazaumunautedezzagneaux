@@ -239,15 +239,5 @@ const CASE_TEMOIGNAGES = {
       "« Un indice ? Je les garde pour moi. Ou plutôt : j'en ai pas. Mais je souris, ça donne l'impression. »",
       "📎 Version de Saint-Pierre versée au dossier : un ticket de bus, jamais utilisé. Aucun indice."
     ]
-  },
-  maeva: {
-    court: "Elle avait un match. Elle l'a gagné. Pour l'enquête : démerde-toi avec ça. Aucun indice.",
-    piece: "Le score du match, authentifié",
-    lines: [
-      "« Ce soir-là, j'avais un match. On a gagné. Voilà ma soirée. »",
-      "« En rentrant, j'ai croisé personne. Un témoin de moins, un panier de plus. »",
-      "« Mon témoignage : le match, la victoire. Pour l'enquête, tu te démerdes avec ça. Aucun indice, mais une belle victoire. »",
-      "📎 Version de Maëva versée au dossier : le score du match, authentifié. Aucun indice."
-    ]
   }
 };

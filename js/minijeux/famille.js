@@ -58,7 +58,7 @@ function fmCarte(ctx, am) {
   let y = 305;
   for (const tip of act.tips) { for (const l of tnWrap(ctx, tip, 660)) { tnTexte(ctx, l, W / 2, y, '#fff6dd', '#1b0f22'); y += 28; } y += 8; }
   const ids = amPotes();   // une rangée de têtes en bas : la bande
-  for (let i = 0; i < Math.min(ids.length, 15); i++) amTuile(ctx, ids[i], W / 2 - 15 * 24 + i * 48 + 6, 410, 36, 0.85);
+  for (let i = 0, n = Math.min(ids.length, 15); i < n; i++) amTuile(ctx, ids[i], W / 2 - n * 24 + i * 48 + 6, 410, 36, 0.85);
   if (t > 0.6 && Math.floor(t * 2) % 2 === 0) { ctx.font = 'bold 20px sans-serif'; tnTexte(ctx, tnTactile() ? '▶  Touche l\'écran pour commencer' : '▶  Clique ou appuie sur une touche pour commencer', W / 2, 470, '#ffe38a', '#1b0f22'); }
   ctx.restore();
 }

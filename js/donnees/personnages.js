@@ -39,7 +39,7 @@ const PERSONNAGES = [
     quete:{ nom:'Le Défilé Éclair', desc:'Assemble la tenue parfaite : pas de chrono, le jury juge ton style !', type:'mode' } },
   { id:'noe', nom:'Magir', surnom:'Magir', zone:'Le Studio Meme',
     theme:'memes / gifs', emoji:'😂', couleur:'#4caf50',
-    quete:{ nom:'Le Meme Parfait', desc:'Réponds à 10 questions sur les private jokes du groupe (3 vies) !', type:'meme' } },
+    quete:{ nom:'Le Meme Parfait', desc:'Réponds à 9 questions sur les private jokes du groupe (3 vies) !', type:'meme' } },
   { id:'tristan', nom:'Tristan', surnom:'Tristan', zone:'L\'Autoroute Folle',
     theme:'moto / vitesse', emoji:'🏍️', couleur:'#c62828',
     quete:{ nom:'La Course de Moto', desc:'Survis 25s en esquivant les obstacles !', type:'moto' } },
@@ -51,8 +51,5 @@ const PERSONNAGES = [
     quete:{ nom:'Le Concert Improvisé', desc:'Joue la mélodie en rythme (A S D F) !', type:'rythme' } },
   { id:'sinclair', nom:'Saint-Pierre', surnom:'Saint-Pierre', zone:'Le Bar Mondain',
     theme:'charme / fumée', emoji:'🍸', couleur:'#2a2a2a',
-    quete:{ nom:'La Soirée Mondaine', desc:'Remplis les jauges de 3 invités !', type:'charme' } },
-  { id:'maeva', nom:'Maeva', surnom:'Maeva', zone:'Le Gymnase',
-    theme:'basket', emoji:'🏀', couleur:'#e8722c',
-    quete:{ nom:'Le Concours de Tirs', desc:'10 paniers, 3 ballons, zéro filet !', type:'basket' } }
+    quete:{ nom:'La Soirée Mondaine', desc:'Remplis les jauges de 3 invités !', type:'charme' } }
 ];

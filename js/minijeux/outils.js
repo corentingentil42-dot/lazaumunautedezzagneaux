@@ -6,7 +6,7 @@
 /* =====================================================================
    v20 — LES 7 MINI-JEUX QUI MANQUAIENT
    enigmes (Emma), mode (Lilie), moto (Tristan), avis (Noah),
-   rythme (Naomi), charme (Saint-Pierre), basket (Maeva)
+   rythme (Naomi), charme (Saint-Pierre)
    ===================================================================== */
 
 // Mélange de Fisher-Yates : uniforme, contrairement à sort(() => Math.random()

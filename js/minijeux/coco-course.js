@@ -40,7 +40,7 @@ const COURSE_RIVALS = [
   // skill : vitesse (Coco = 1) · aggr : tendance à te couper la route · steer : vitesse de braquage (px/s)
   // aware : chance de voir un rocher à temps · stumble : risque de faire une gaffe (chute) pendant la course
   { id: 'tristan',   skill: 0.88, aggr: 0.40, steer: 185, aware: 0.92, stumble: 0.60 },
-  { id: 'maeva',     skill: 0.86, aggr: 0.10, steer: 165, aware: 0.94, stumble: 0.45 },
+  { id: 'mm',        skill: 0.86, aggr: 0.10, steer: 165, aware: 0.94, stumble: 0.45 },
   { id: 'callipyge', skill: 0.84, aggr: 0.00, steer: 150, aware: 0.95, stumble: 0.40 },
   { id: 'noah',      skill: 0.82, aggr: 0.50, steer: 175, aware: 0.88, stumble: 0.65 },
   { id: 'camille',   skill: 0.80, aggr: 0.15, steer: 145, aware: 0.86, stumble: 0.60 }

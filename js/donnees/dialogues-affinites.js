@@ -88,11 +88,6 @@ const AFFIN_DIAL = {
     [null, "« C'était marrant pourtant. »"],
     ['sinclair', "« Ouais, c'était marrant. Je te le pardonne presque pour ça. »"]
   ],
-  'coco|maeva': [
-    [null, "« Maëva ! On fait un match ? »"],
-    ['maeva', "« Ok. T'as peu de chances, mais je te laisse croire un peu. »"],
-    [null, "« Elle est gentille, mais genre, à moitié. »"]
-  ],
 
   // ======================= LAWISE / LOÏS (PNJ) =======================
   'lawisse|coco': [
@@ -168,12 +163,6 @@ const AFFIN_DIAL = {
     ['sinclair', "« Ça va, ça va. Et toi ? »"],
     [null, "« Ouais. Bon, on se garde à distance respectable et tout se passe bien. »"],
     ['sinclair', "« Je connais le contrat, Lawisse. »"]
-  ],
-  'lawisse|maeva': [
-    [null, "« Maëva, tu t'entraînes encore ? »"],
-    ['maeva', "« Évidemment. Toi, tu fais quoi de tes journées ? »"],
-    [null, "« Des trucs. »"],
-    ['maeva', "« Ça a l'air passionnant, franchement. »"]
   ],
 
   // ======================= M.M. (PNJ) =======================
@@ -251,14 +240,6 @@ const AFFIN_DIAL = {
     [null, "« Le truc avec les gens et les soirées. »"],
     ['sinclair', "« Souris et laisse faire. C'est le même plan que d'habitude. »"]
   ],
-  'mm|maeva': [
-    [null, "« Maëva. »"],
-    ['maeva', "« M.M. »"],
-    [null, "« ...Ça va ? »"],
-    ['maeva', "« Ouais. Toi ? »"],
-    [null, "« Ouais. »"],
-    ['maeva', "« Bon. »"]
-  ],
 
   // ======================= CALLIPYGE / LÉONIE (PNJ) =======================
   'callipyge|coco': [
@@ -335,12 +316,6 @@ const AFFIN_DIAL = {
     [null, "« Saint-Pierre, tu touches pas à mes cheveux, on s'est compris ? »"],
     ['sinclair', "« Jamais touché de ta vie, Léonie. »"],
     [null, "« C'est le ton qu'il faut. Continue comme ça. »"]
-  ],
-  'callipyge|maeva': [
-    [null, "« Maëva, on fait un match un de ces jours ? »"],
-    ['maeva', "« Course ou basket ? »"],
-    [null, "« Les deux, comme ça on gagne une fois chacune. »"],
-    ['maeva', "« Deal. »"]
   ],
 
   // ======================= BERLINE / PERLINE (PNJ) =======================
@@ -423,11 +398,6 @@ const AFFIN_DIAL = {
     [null, "« Ok. »"],
     ['sinclair', "« Atroces et indispensables. Y'en a qui font les deux, c'est rare. »"]
   ],
-  'berline|maeva': [
-    [null, "« Maëva, tu penses quoi de ma nouvelle blague ? »"],
-    ['maeva', "« Elle est nulle, mais tu le sais déjà, alors ça va. »"],
-    [null, "« C'est ça, au moins c'est honnête. »"]
-  ],
 
   // ======================= ELAIS (PNJ) =======================
   'elais|coco': [
@@ -507,11 +477,6 @@ const AFFIN_DIAL = {
     ['sinclair', "« On riait pour absolument rien. »"],
     [null, "« C'était le mieux, rien. »"],
     ['sinclair', "« Un jour on remet ça. Un jour. »"]
-  ],
-  'elais|maeva': [
-    [null, "« Maëva, tu as passé un bon week-end ? »"],
-    ['maeva', "« Ouais, j'ai joué au basket, j'ai gagné. Bon week-end automatique. »"],
-    [null, "« J'adore ta logique. »"]
   ],
 
   // ======================= CAMILLE (PNJ) =======================
@@ -597,12 +562,6 @@ const AFFIN_DIAL = {
     ['sinclair', "« Rien. Salut. »"],
     [null, "« Parfait. Salut. »"]
   ],
-  'camille|maeva': [
-    [null, "« Maëva, on fait un match un jour ? »"],
-    ['maeva', "« Toi au basket ? Ok, mais je viens juste te regarder. »"],
-    [null, "« C'est déjà ça. »"],
-    ['maeva', "« J'apporte les snacks. »"]
-  ],
 
   // ======================= EMMA (PNJ) =======================
   'emma|coco': [
@@ -686,12 +645,6 @@ const AFFIN_DIAL = {
     [null, "« Le nécessaire selon Saint-Pierre, c'est jamais que le nécessaire. »"],
     ['sinclair', "« C'est une marque de confiance. Je te laisse le superflu. »"]
   ],
-  'emma|maeva': [
-    [null, "« Maëva, tu penses à quoi ? »"],
-    ['maeva', "« Au basket. Et toi ? »"],
-    [null, "« À un livre. On est très prévisibles, toutes les deux. »"],
-    ['maeva', "« Ouais, mais au moins on est cohérentes. »"]
-  ],
 
   // ======================= LILIE (PNJ) =======================
   'lilie|coco': [
@@ -773,12 +726,6 @@ const AFFIN_DIAL = {
     [null, "« Non, l'autre. »"],
     ['sinclair', "« On a eu trop de délires, c'est trop loin pour que je me souvienne. »"],
     [null, "« C'est le meilleur problème qu'on puisse avoir. »"]
-  ],
-  'lilie|maeva': [
-    [null, "« Maëva, tu trouves pas que mon style est mieux que le tien ? »"],
-    ['maeva', "« Non. »"],
-    [null, "« Ok, bah voilà, au moins c'est clair. »"],
-    ['maeva', "« C'était le but. »"]
   ],
 
   // ======================= NOE / MAGIR (PNJ) =======================
@@ -864,14 +811,6 @@ const AFFIN_DIAL = {
     ['sinclair', "« Ouais, t'as raté un bon moment. »"],
     [null, "« Je dormais. C'était un bon moment aussi. »"],
     ['sinclair', "« C'est une manière de voir. »"]
-  ],
-  'noe|maeva': [
-    [null, "« Maëva. »"],
-    ['maeva', "« Magir. »"],
-    [null, "« ...Ça va ? »"],
-    ['maeva', "« Ça va. »"],
-    [null, "« Ok. »"],
-    ['maeva', "« Ok. »"]
   ],
 
   // ======================= TRISTAN / TITAN (PNJ) =======================
@@ -961,13 +900,6 @@ const AFFIN_DIAL = {
     [null, "« Comme d'hab. On fait ça bien. »"],
     ['sinclair', "« On fait ça mieux que bien. »"]
   ],
-  'tristan|maeva': [
-    [null, "« Maëva, tu viens ce soir ? »"],
-    ['maeva', "« Je sais même pas où c'est. »"],
-    [null, "« Je t'envoie l'adresse. Tu viens ? »"],
-    ['maeva', "« ...Ouais, ok. »"],
-    [null, "« Yes. »"]
-  ],
 
   // ======================= NOAH (PNJ) =======================
   'noah|coco': [
@@ -1049,13 +981,6 @@ const AFFIN_DIAL = {
     ['sinclair', "« Ma part. Et toi ? »"],
     [null, "« L'enceinte et mon avis sur tout. »"],
     ['sinclair', "« On est un duo complet, nous. »"]
-  ],
-  'noah|maeva': [
-    [null, "« Maëva, on fait quoi ce soir ? »"],
-    ['maeva', "« Traditionnel : tu parles, je gagne. »"],
-    [null, "« Ouais... en fait je parlais de la soirée. »"],
-    ['maeva', "« Ah. Bah tu parles, et je viens. »"],
-    [null, "« Voilà. On a notre équilibre. »"]
   ],
 
   // ======================= NAOMI (PNJ) =======================
@@ -1142,12 +1067,6 @@ const AFFIN_DIAL = {
     ['sinclair', "« D'accord. Le message est clair. »"],
     [null, "« Parfait. »"]
   ],
-  'naomi|maeva': [
-    [null, "« Maëva, tu peux écouter un truc ? »"],
-    ['maeva', "« Ça dépend de quoi ça parle. »"],
-    [null, "« De rien. C'est instrumental. »"],
-    ['maeva', "« Alors ouais. »"]
-  ],
 
   // ======================= SINCLAIR / SAINT-PIERRE (PNJ) =======================
   'sinclair|coco': [
@@ -1233,104 +1152,4 @@ const AFFIN_DIAL = {
     [null, "« Bonne journée. »"],
     ['naomi', "« Bonne journée. »"]
   ],
-  'sinclair|maeva': [
-    [null, "« Maëva, tu viens ce soir ? »"],
-    ['maeva', "« Peut-être. »"],
-    [null, "« C'est une réponse correcte. »"],
-    ['maeva', "« C'est ma réponse standard. »"]
-  ],
-
-  // ======================= MAEVA (PNJ) =======================
-  'maeva|coco': [
-    [null, "« Coco, t'as déjà joué au basket, une fois ? »"],
-    ['coco', "« Ouais, au collège. »"],
-    [null, "« C'est ce que je pensais. »"],
-    ['coco', "« Attends, c'est un jugement ? »"],
-    [null, "« C'est une observation. »"]
-  ],
-  'maeva|lawisse': [
-    [null, "« Lawisse, tu fais quoi de ta journée ? »"],
-    ['lawisse', "« Des trucs calmes. »"],
-    [null, "« Donc rien. »"],
-    ['lawisse', "« C'est une version de rien, oui. »"]
-  ],
-  'maeva|mm': [
-    [null, "« M.M. »"],
-    ['mm', "« Maëva. »"],
-    [null, "« ... »"],
-    ['mm', "« ... »"],
-    [null, "« Bon. »"],
-    ['mm', "« Ouais. Bon. »"]
-  ],
-  'maeva|callipyge': [
-    [null, "« Léonie, demain, t'es là ? »"],
-    ['callipyge', "« Ouais, pourquoi ? »"],
-    [null, "« Pour le match. Sois pas en retard. »"],
-    ['callipyge', "« Je suis jamais en retard. C'est toi qui arrives en avance. »"]
-  ],
-  'maeva|berline': [
-    [null, "« Perline, ta blague d'hier, ouais. »"],
-    ['berline', "« T'as aimé ? »"],
-    [null, "« Elle était nulle. Mais ouais, j'ai ri. »"],
-    ['berline', "« C'est tout ce que je demande. »"]
-  ],
-  'maeva|elais': [
-    [null, "« Elaïs, tu peux pas rester tranquille cinq minutes ? »"],
-    ['elais', "« Si. Mais c'est moins drôle. »"],
-    [null, "« C'est... ok, ouais, c'est moins drôle. »"]
-  ],
-  'maeva|camille': [
-    [null, "« Camille, on fait un match un jour ? »"],
-    ['camille', "« Toi au basket ? Ok, mais je viens juste te regarder. »"],
-    [null, "« C'est déjà ça. »"],
-    ['camille', "« J'apporte les snacks. »"]
-  ],
-  'maeva|emma': [
-    [null, "« Emma, t'as lu combien de livres ce mois ? »"],
-    ['emma', "« Quatre. »"],
-    [null, "« Ok. Moi, quatre matchs. »"],
-    ['emma', "« On est équivalentes, quelque part. »"],
-    [null, "« On est équivalentes, oui. »"]
-  ],
-  'maeva|lilie': [
-    [null, "« Lily, tu me rates pas trop au basket, toi ? »"],
-    ['lilie', "« Pas du tout, je suis dans mon domaine. »"],
-    [null, "« C'est bien, le domaine. »"],
-    ['lilie', "« Tu devrais essayer. »"],
-    [null, "« Non. Le basket me va mieux. »"]
-  ],
-  'maeva|noe': [
-    [null, "« Magir. »"],
-    ['noe', "« Maëva. »"],
-    [null, "« ...Ça va ? »"],
-    ['noe', "« Ça va. »"],
-    [null, "« Ok. »"]
-  ],
-  'maeva|tristan': [
-    [null, "« Tristan, c'est où, samedi ? »"],
-    ['tristan', "« Je te l'envoie ! Tu viens ? »"],
-    [null, "« Peut-être. »"],
-    ['tristan', "« Ta réponse standard. J'adore. »"]
-  ],
-  'maeva|noah': [
-    [null, "« Noah, tu fais quoi ce soir ? »"],
-    ['noah', "« Je sais pas encore. Pourquoi ? »"],
-    [null, "« On fait rien ensemble ? »"],
-    ['noah', "« Ouais, faire rien ensemble, c'est notre spécialité. »"],
-    [null, "« La meilleure du groupe. »"]
-  ],
-  'maeva|naomi': [
-    [null, "« Naomi, t'as un morceau pour moi ? »"],
-    ['naomi', "« Un calme ou un rapide ? »"],
-    [null, "« Surprends-moi. »"],
-    ['naomi', "« Ok. Mais tu dis rien après. »"],
-    [null, "« Je promets rien. »"],
-    ['naomi', "« Voilà pourquoi je t'en mets deux. »"]
-  ],
-  'maeva|sinclair': [
-    [null, "« Saint-Pierre, pourquoi tu souris tout le temps ? »"],
-    ['sinclair', "« Parce que ça marche. »"],
-    [null, "« C'est une bonne réponse, en fait. »"],
-    ['sinclair', "« Je sais. »"]
-  ]
 };

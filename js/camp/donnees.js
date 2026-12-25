@@ -74,8 +74,7 @@ const STATS_POTES = {
   tristan:   { pv: 58, atk: 13, def: 9,  spd: 9,  attaque: 'Roue Avant',           desc: "La moto passe, l'Ombre tombe." },
   noah:      { pv: 55, atk: 12, def: 8,  spd: 8,  attaque: 'Tir de la Honte',      desc: "Un avis si mauvais qu'il fait mal." },
   naomi:     { pv: 51, atk: 15, def: 6,  spd: 9,  attaque: 'Note Grave',           desc: 'Une basse qui fait trembler les ténèbres.' },
-  sinclair:  { pv: 62, atk: 11, def: 11, spd: 5,  attaque: 'Charme Étouffant',     desc: "Un sourire de trop, l'Ombre suffoque." },
-  maeva:     { pv: 59, atk: 15, def: 8,  spd: 8,  attaque: 'Panier Perfide',       desc: 'Tir à trois points, zéro filet.' }
+  sinclair:  { pv: 62, atk: 11, def: 11, spd: 5,  attaque: 'Charme Étouffant',     desc: "Un sourire de trop, l'Ombre suffoque." }
 };
 
 /* ---------- Les Ombres des Ténèbres ----------
