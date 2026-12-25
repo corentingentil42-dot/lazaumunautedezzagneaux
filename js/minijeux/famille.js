@@ -47,18 +47,18 @@ function fmCarte(ctx, am) {
   fmFond(ctx);
   ctx.fillStyle = 'rgba(22,12,4,0.62)'; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 19px sans-serif'; tnTexte(ctx, 'LA MAISON DE MAMIE', W / 2, 50, '#ffe0b0', '#2a1608');
-  for (let i = 0; i < FM_ACTS.length; i++) { ctx.globalAlpha = a * (i <= am.act ? 1 : 0.3); fmPelote(ctx, W / 2 + (i - 1) * 46, 92, true); }
+  ctx.font = 'bold 19px sans-serif'; tnTexte(ctx, 'LA MAISON DE MAMIE', W / 2, 30, '#ffe0b0', '#2a1608');
+  for (let i = 0; i < FM_ACTS.length; i++) { ctx.globalAlpha = a * (i <= am.act ? 1 : 0.3); fmPelote(ctx, W / 2 + (i - 1) * 46, 62, true); }
   ctx.globalAlpha = a;
-  ctx.font = 'bold 26px sans-serif'; tnTexte(ctx, 'ÉPREUVE ' + act.num + ' / ' + FM_ACTS.length, W / 2, 138, '#ffe38a', '#1b0f22');
+  ctx.font = 'bold 26px sans-serif'; tnTexte(ctx, 'ÉPREUVE ' + act.num + ' / ' + FM_ACTS.length, W / 2, 98, '#ffe38a', '#1b0f22');
   ctx.font = 'bold 52px sans-serif'; ctx.shadowColor = '#ffe0b0'; ctx.shadowBlur = 14;
-  tnTexte(ctx, act.nom, W / 2, 200, '#fff6e4', '#1b0f22'); ctx.shadowBlur = 0;
-  ctx.font = 'italic 23px sans-serif'; tnTexte(ctx, act.sous, W / 2, 250, '#f3d6ff', '#1b0f22');
+  tnTexte(ctx, act.nom, W / 2, 146, '#fff6e4', '#1b0f22'); ctx.shadowBlur = 0;
+  ctx.font = 'italic 23px sans-serif'; tnTexte(ctx, act.sous, W / 2, 190, '#f3d6ff', '#1b0f22');
   ctx.font = '21px sans-serif';
-  let y = 305;
+  let y = 230;   // v21.13 : en-tête remonté, sinon la rangée de têtes passait sur le texte
   for (const tip of act.tips) { for (const l of tnWrap(ctx, tip, 660)) { tnTexte(ctx, l, W / 2, y, '#fff6dd', '#1b0f22'); y += 28; } y += 8; }
   const ids = amPotes();   // une rangée de têtes en bas : la bande
-  for (let i = 0, n = Math.min(ids.length, 15); i < n; i++) amTuile(ctx, ids[i], W / 2 - n * 24 + i * 48 + 6, 410, 36, 0.85);
+  for (let i = 0, n = Math.min(ids.length, 15); i < n; i++) amTuile(ctx, ids[i], W / 2 - n * 24 + i * 48 + 6, 414, 36, 0.85);
   if (t > 0.6 && Math.floor(t * 2) % 2 === 0) { ctx.font = 'bold 20px sans-serif'; tnTexte(ctx, tnTactile() ? '▶  Touche l\'écran pour commencer' : '▶  Clique ou appuie sur une touche pour commencer', W / 2, 470, '#ffe38a', '#1b0f22'); }
   ctx.restore();
 }
