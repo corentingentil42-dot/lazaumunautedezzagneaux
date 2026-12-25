@@ -22,12 +22,20 @@ const VOLLEY_SKINS = { ballon: null, filet: null };
 
 const VOLLEY_DECOMPTE = 2.4; // secondes de décompte (M.M. peut déjà bouger)
 
+// La « raquette » dorée au-dessus de la tête de M.M. EST la zone de collision (v21.10) :
+// ce qu'on voit = ce qui renvoie la balle. Sa largeur est celle du sprite + une petite marge.
+const VOLLEY_RAQUETTE = { depuisLeBas: 100, epaisseur: 12 };
+// La raquette est plus haute que l'ancienne zone invisible : la gravité est un peu
+// réduite (5,2 → 4,5) pour que la balle mette toujours le même temps à redescendre.
+const VOLLEY_GRAVITE = 4.5;
+
 MINIGAMES['volley'] = {
   type: 'canvas',
   init(canvas, zone, s) {
     s.zone = zone;
-    s.paddle = { x: canvas.width/2, y: canvas.height - 46, speed: 6.5, animFrame: 0, animTimer: 0 };
+    s.paddle = { x: canvas.width/2, y: canvas.height - VOLLEY_RAQUETTE.depuisLeBas, speed: 6.5, animFrame: 0, animTimer: 0 };
     s.hits = 0;
+    s.flash = 0; // la raquette s'allume à chaque renvoi
     s.target = 20;
     s.elapsed = 0;
     bonusInit(s); s.bonusPlan = [5, 12]; s.bonusStar = null; // 2 étoiles bonus qui tombent après 5 puis 12 renvois
@@ -53,8 +61,8 @@ MINIGAMES['volley'] = {
     const attente = s.wait > 0;
     if (attente) s.wait -= dt; else s.elapsed += dt;
 
-    // M.M. — sprite affiché de face (vue "down"), plus large de dossier que
-    // son sprite visuel pour rester généreux sur les touches un peu ratées.
+    // M.M. — sprite affiché de face (vue "down"), sous sa raquette ; la raquette
+    // est un peu plus large que lui pour rester généreux sur les touches excentrées.
     const mmEntry = SPRITES['mm'];
     const hasSprite = mmEntry && mmEntry.img.complete && mmEntry.img.naturalWidth > 0;
     const visualH = hasSprite ? 78 : 64;
@@ -78,8 +86,9 @@ MINIGAMES['volley'] = {
     // la vitesse globale) augmente doucement avec le temps écoulé.
     const speedMult = 1 + Math.min(0.85, s.elapsed / 35);
     const b = s.ball;
+    const yAvant = b.y;
     if (!attente) {
-      b.vy += 5.2 * speedMult * dt;
+      b.vy += VOLLEY_GRAVITE * speedMult * dt;
       b.x += b.vx * 60 * dt;
       b.y += b.vy * 60 * dt;
     }
@@ -87,14 +96,15 @@ MINIGAMES['volley'] = {
     if (b.x + b.r > canvas.width) { b.x = canvas.width - b.r; b.vx *= -1; }
     if (b.y - b.r < 40) { b.y = 40 + b.r; b.vy *= -1; }
 
-    // Collision avec M.M. — zone de collision élargie (hitW) par rapport au
-    // sprite affiché (visualW), pour rester jouable même un peu excentré.
-    if (b.vy > 0 &&
-        b.y + b.r >= s.paddle.y &&
-        b.y + b.r <= s.paddle.y + 26 &&
-        b.x > s.paddle.x - hitW/2 - b.r &&
-        b.x < s.paddle.x + hitW/2 + b.r) {
-      b.vy = -Math.abs(b.vy) - 0.4;
+    // Collision avec la raquette : la balle rebondit dès qu'elle la touche à l'écran
+    // (point de la raquette le plus proche à moins d'un rayon). « yAvant » évite qu'une
+    // balle rapide passe au travers, et qu'on la repêche par en dessous.
+    const dxRaquette = Math.max(0, Math.abs(b.x - s.paddle.x) - hitW/2);
+    const dyRaquette = Math.max(0, s.paddle.y - b.y);
+    if (b.vy > 0 && yAvant <= s.paddle.y + 6 && dxRaquette * dxRaquette + dyRaquette * dyRaquette <= b.r * b.r) {
+      if (dxRaquette === 0) b.y = s.paddle.y - b.r;
+      s.flash = 0.18;
+      b.vy = -Math.abs(b.vy) - 0.35;
       b.vx += (b.x - s.paddle.x) / (hitW/2) * 2.2 * speedMult;
       s.hits++;
       if (s.hits >= s.target) { mgSuccess(s.zone); return; }
@@ -110,7 +120,7 @@ MINIGAMES['volley'] = {
     if (s.bonusStar) {
       const st = s.bonusStar;
       st.y += st.vy * dt;
-      if (st.y + st.r >= s.paddle.y - 6 && st.y - st.r <= s.paddle.y + 40 && Math.abs(st.x - s.paddle.x) < hitW / 2 + st.r) {
+      if (st.y + st.r >= s.paddle.y && st.y - st.r <= canvas.height - 8 && Math.abs(st.x - s.paddle.x) < hitW / 2 + st.r) {
         bonusCollect(s, st.x, st.y); s.bonusStar = null;
       } else if (st.y - st.r > canvas.height) s.bonusStar = null;
     }
@@ -138,20 +148,27 @@ MINIGAMES['volley'] = {
 
     // M.M. : sprite de face si dispo, sinon rectangle comme avant
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.beginPath(); ctx.ellipse(s.paddle.x, s.paddle.y + visualH + 2, visualW*0.4, 5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(s.paddle.x, canvas.height - 7, visualW*0.4, 5, 0, 0, Math.PI*2); ctx.fill();
     if (hasSprite) {
       const img = mmEntry.img;
       const row = SPRITE_ROW_INDEX.down;
       const col = s.paddle.animFrame;
       const cell = mgSpriteCell(mmEntry, row, col);
       ctx.drawImage(img, cell.x, cell.y, cell.w, cell.h,
-        s.paddle.x - visualW/2, s.paddle.y - visualH + 16, visualW, visualH);
+        s.paddle.x - visualW/2, canvas.height - visualH - 6, visualW, visualH);
     } else {
       ctx.fillStyle = '#c9622a';
-      ctx.fillRect(s.paddle.x - visualW/2, s.paddle.y, visualW, 16);
-      ctx.strokeStyle = '#7a3a10'; ctx.lineWidth = 2;
-      ctx.strokeRect(s.paddle.x - visualW/2, s.paddle.y, visualW, 16);
+      ctx.fillRect(s.paddle.x - visualW/2, canvas.height - visualH - 6, visualW, visualH);
     }
+
+    // La raquette = la zone de collision
+    if (s.flash > 0) s.flash -= dt;
+    const rx = s.paddle.x - hitW/2, ry = s.paddle.y, rh = VOLLEY_RAQUETTE.epaisseur;
+    ctx.fillStyle = s.flash > 0 ? '#ffffff' : '#ffd76b';
+    mgRoundRect(ctx, rx, ry, hitW, rh, rh/2); ctx.fill();
+    ctx.strokeStyle = '#8a5a10'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillRect(rx + rh/2, ry + 2, hitW - rh, 3);
 
     // Ballon : image si dispo, sinon dessin vectoriel comme avant
     if (VOLLEY_SKINS.ballon && VOLLEY_SKINS.ballon.complete) {

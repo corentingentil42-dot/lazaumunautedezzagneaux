@@ -3,6 +3,16 @@
    (script classique : partage les variables globales des autres fichiers js/ ; l'ordre de chargement est dans index.html)
    ============================================================ */
 
+// Le personnage qu'on déplace = la tête de Camille, découpée dans son sprite (v21.10).
+// (cx, cy) = centre du visage dans l'image : c'est là qu'est la zone de collision.
+// Image absente = on retombe sur le rond bleu.
+const ESQUIVE_TETE = { img: null, cx: 70, cy: 76, echelle: 0.48 };
+(function chargerTeteCamille() {
+  const img = new Image();
+  img.onload = () => { ESQUIVE_TETE.img = img; };
+  img.src = 'assets/mini-jeu-camille/tete.png';
+})();
+
 MINIGAMES['esquive'] = {
   type: 'canvas',
   init(canvas, zone, s) {
@@ -34,8 +44,9 @@ MINIGAMES['esquive'] = {
       const len = Math.hypot(dx, dy);
       p.x += (dx/len) * 4.5 * k; p.y += (dy/len) * 4.5 * k;
     }
-    p.x = Math.max(p.r, Math.min(canvas.width - p.r, p.x));
-    p.y = Math.max(p.r, Math.min(canvas.height - p.r, p.y));
+    const marge = 32; // pour que la tête ne sorte pas de l'écran
+    p.x = Math.max(marge, Math.min(canvas.width - marge, p.x));
+    p.y = Math.max(marge, Math.min(canvas.height - marge, p.y));
     // Étoiles bonus : posées loin de toi, elles disparaissent après 8 s
     if (s.bonusPlan.length && (30 - s.timeLeft) >= s.bonusPlan[0]) {
       s.bonusPlan.shift();
@@ -109,9 +120,15 @@ MINIGAMES['esquive'] = {
       ctx.strokeStyle = '#a88a10'; ctx.lineWidth = 2; ctx.stroke();
     });
     s.bonusStars.forEach(b => bonusDraw(ctx, b.x, b.y, b.r, b.life < 2));
-    ctx.fillStyle = '#7bc8ff';
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+    const tete = ESQUIVE_TETE;
+    if (tete.img) {
+      ctx.drawImage(tete.img, p.x - tete.cx * tete.echelle, p.y - tete.cy * tete.echelle,
+        tete.img.width * tete.echelle, tete.img.height * tete.echelle);
+    } else {
+      ctx.fillStyle = '#7bc8ff';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+    }
     bonusDrawPops(ctx, s, dt);
     bonusHud(ctx, s, canvas.width - 10, 10);
     ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(10, 10, 200, 40);
