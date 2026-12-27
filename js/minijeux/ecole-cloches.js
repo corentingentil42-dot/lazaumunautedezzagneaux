@@ -22,13 +22,27 @@ const EC_CLOCHES = {
 };
 function ecPadX(i) { const P = EC_CLOCHES, N = P.PADS.length, tot = N * P.L + (N - 1) * P.ECART_X; return (EC.W - tot) / 2 + i * (P.L + P.ECART_X) + P.L / 2; }
 function ecSymbole(g, sym, x, y, r, col) {
-  g.fillStyle = col; g.beginPath();
-  if (sym === 'tri') { g.moveTo(x, y - r); g.lineTo(x + r * 1.05, y + r * 0.8); g.lineTo(x - r * 1.05, y + r * 0.8); }
-  else if (sym === 'rond') g.arc(x, y, r, 0, 6.2832);
-  else if (sym === 'carre') g.rect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7);
-  else if (sym === 'etoile') { for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.5 : r * 1.2; if (k) g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); else g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } }
-  else { g.moveTo(x, y - r * 1.15); g.lineTo(x + r * 0.9, y); g.lineTo(x, y + r * 1.15); g.lineTo(x - r * 0.9, y); }
-  g.fill();
+  const c = daPixeliser('sym:' + sym + col, 28, 28, h => {
+    h.fillStyle = col; h.beginPath(); const x = 14, y = 14, r = 11;
+    if (sym === 'tri') { h.moveTo(x, y - r); h.lineTo(x + r * 1.05, y + r * 0.8); h.lineTo(x - r * 1.05, y + r * 0.8); }
+    else if (sym === 'rond') h.arc(x, y, r, 0, 6.2832);
+    else if (sym === 'carre') h.rect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7);
+    else if (sym === 'etoile') { for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.5 : r * 1.2; if (k) h.lineTo(x + Math.cos(a) * rr, y + 1 + Math.sin(a) * rr); else h.moveTo(x + Math.cos(a) * rr, y + 1 + Math.sin(a) * rr); } }
+    else { h.moveTo(x, y - r * 1.15); h.lineTo(x + r * 0.9, y); h.lineTo(x, y + r * 1.15); h.lineTo(x - r * 0.9, y); }
+    h.fill();
+  });
+  daPose(g, c, x, y, 2);
+}
+// une cloche dessinée en pixel art (56×56), à la couleur demandée
+function ecCloche(col) {
+  return daPixeliser('cloche:' + col, 58, 58, h => {
+    const corps = c => { h.fillStyle = c; h.beginPath(); h.moveTo(29, 6); h.bezierCurveTo(44, 6, 45, 22, 46, 32); h.bezierCurveTo(47, 40, 50, 42, 54, 45); h.lineTo(4, 45); h.bezierCurveTo(8, 42, 11, 40, 12, 32); h.bezierCurveTo(13, 22, 14, 6, 29, 6); h.fill(); };
+    h.fillStyle = '#c58f52'; h.fillRect(24, 0, 10, 8);                                   // l'anse
+    corps(col);
+    h.save(); h.globalCompositeOperation = 'source-atop'; h.fillStyle = 'rgba(0,0,0,0.25)'; h.fillRect(38, 0, 20, 46); h.fillStyle = 'rgba(255,255,255,0.3)'; h.fillRect(17, 12, 5, 26); h.restore();
+    h.fillStyle = col; h.fillRect(2, 45, 54, 6); h.fillStyle = 'rgba(255,255,255,0.3)'; h.fillRect(2, 45, 54, 2);
+    h.fillStyle = '#c58f52'; h.beginPath(); h.arc(29, 54, 4.5, 0, 6.2832); h.fill();       // le battant
+  });
 }
 
 EC_ACTS.push({
@@ -98,26 +112,24 @@ EC_ACTS.push({
   pos(a) { return { x: ecPadX(a.dernier), y: EC_CLOCHES.Y }; },
   hud(a) { return 'Manche ' + Math.min(a.manche + 1, EC_CLOCHES.LONGUEURS.length) + ' / ' + EC_CLOCHES.LONGUEURS.length; },
   drawHud(a, ctx) {
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
-    const txt = a.etat === 'joue' ? 'À toi : rejoue la mélodie (touche les cloches, ou 1 2 3 4 5)' : (a.etat === 'bravo' ? 'Bien joué !' : 'Regarde et écoute…');
-    tnTexte(ctx, txt, EC.W / 2, 64, a.etat === 'joue' ? '#ffe38a' : '#cfe8d6', '#0c1d18');
-    ctx.font = 'bold 18px sans-serif'; ctx.fillStyle = '#fff6dd';
-    for (let i = 0; i < EC_CLOCHES.PADS.length; i++) ctx.fillText(EC_CLOCHES.PADS[i].touche, ecPadX(i), EC_CLOCHES.Y + EC_CLOCHES.L / 2 - 23);   // le chiffre sur la pastille
-    ctx.restore();
+    const txt = a.etat === 'joue' ? (tnTactile() ? 'À toi : rejoue la mélodie !' : 'À toi : rejoue la mélodie (clic, ou 1 2 3 4 5)') : (a.etat === 'bravo' ? 'Bien joué !' : 'Regarde et écoute…');
+    daTexte(ctx, txt, EC.W / 2, 68, a.etat === 'joue' ? '#ffe38a' : '#cfe8d6', 2);
+    for (let i = 0; i < EC_CLOCHES.PADS.length; i++) daTexte(ctx, EC_CLOCHES.PADS[i].touche, ecPadX(i), EC_CLOCHES.Y + EC_CLOCHES.L / 2 - 16, '#fff6dd', 2);   // le chiffre sous la cloche
   },
   draw(a, g, ec) {
     const P = EC_CLOCHES, n = P.LONGUEURS[Math.min(a.manche, P.LONGUEURS.length - 1)];
     ecFond(g);
+    // la poutre où pendent les cloches
+    daCadre(g, 44, P.Y - P.L / 2 - 34, EC.W - 88, 22, '#a8723a', 4); daR(g, 48, P.Y - P.L / 2 - 30, EC.W - 96, 4, '#d39b55');
     for (let i = 0; i < P.PADS.length; i++) {
-      const pad = P.PADS[i], cx = ecPadX(i), allume = a.lueur[i] > 0, k = allume ? 1.06 : 1, r = P.L / 2 * k;
-      const cy = P.Y - (allume ? 4 : 0);
-      tnRect(g, cx - r + 5, cy - r + 9, r * 2, r * 2, 'rgba(0,0,0,0.3)');
-      tnRect(g, cx - r - 4, cy - r - 4, r * 2 + 8, r * 2 + 8, '#1e1612');
-      tnRect(g, cx - r, cy - r, r * 2, r * 2, allume ? pad.vif : pad.sombre);
-      tnRect(g, cx - r + 8, cy - r + 8, r * 2 - 16, 10, allume ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.14)');
-      if (allume) { tnHalo(g, cx, cy, r * 1.9, '255,240,170', 0.55); }
-      ecSymbole(g, pad.sym, cx, cy - 4, 26, allume ? '#fffbe8' : 'rgba(255,255,255,0.55)');
-      tnRect(g, cx - 14, cy + r - 34, 28, 22, 'rgba(0,0,0,0.35)');   // la pastille du numéro (le chiffre, lui, est écrit en texte net par drawHud)
+      const pad = P.PADS[i], cx = ecPadX(i), allume = a.lueur[i] > 0;
+      const bal = allume ? Math.sin(a.tt * 28) * 4 : 0, x = Math.round((cx + bal) / 2) * 2, cy = P.Y - 12 + (allume ? 4 : 0);
+      daR(g, cx - 2, P.Y - P.L / 2 - 14, 4, 26, OUT); daR(g, cx - 1, P.Y - P.L / 2 - 14, 2, 26, '#8a8f9a');   // la corde
+      if (allume) tnHalo(g, cx, cy, P.L * 0.95, '255,240,170', 0.6);
+      daPose(g, ecCloche(allume ? pad.vif : cMix(pad.sombre, pad.vif, 0.22)), x, cy, 2);
+      ecSymbole(g, pad.sym, x, cy - 6, 22, allume ? '#fffbe8' : '#f3e6c8');
+      if (allume) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) daR(g, cx + s * (66 + k * 2), cy - 26 + k * 24, 10, 4, '#fff0a8');   // les ondes du son
+      daCadre(g, cx - 18, P.Y + P.L / 2 - 30, 36, 28, pad.sombre, 2);   // la plaque du numéro
     }
     // les points de progression : tous les points de la mélodie, remplis quand on les a bien joués (ou quand on les entend)
     const prog = a.etat === 'joue' ? a.pos : (a.etat === 'montre' ? a.i + (a.phase === 'on' ? 1 : 0) : (a.etat === 'bravo' ? n : 0));

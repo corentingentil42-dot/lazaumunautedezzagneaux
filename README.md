@@ -12,6 +12,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 |---|---|
 | Ajouter / changer un perso (nom, couleurs, traits) | `js/donnees/personnages.js` |
 | Changer la **difficulté des étoiles** (seuils ★★ / ★★★, étoiles bonus) | `js/minijeux/etoiles.js` |
+| Le **style des quêtes d'indices** (couleurs des panneaux, bandeau du haut, écrans d'intro, police en pixels) | `js/minijeux/da-pixel.js`, `js/rendu/police-pixel.js` |
 | Modifier **un mini-jeu** précis | `js/minijeux/<perso>-<jeu>.js` (1 fichier par jeu, voir tableau) |
 | Changer ce qui se passe quand on lance / gagne / perd un mini-jeu, l'écran de fin, « Rejouer » | `js/minijeux/noyau.js` |
 | Modifier les **dialogues** d'un perso | `js/donnees/dialogues-*.js` (affinités, communs, zones, ambiance) |
@@ -154,6 +155,7 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/rendu/sol.js` | Sol : herbe, chemins de terre, place pavée (rendu par morceaux de 256 px, mis en cache). |
 | `js/rendu/arbres.js` | Arbres, buissons, rochers. |
 | `js/rendu/emoji-pixel.js` | Emojis redessinés en gros pixels avec contour. |
+| `js/rendu/police-pixel.js` | La police en gros pixels du jeu pour les canevas (lettres « Jersey 10 », licence OFL, recopiées en code) : daTexte, daMesure, daCoupe. |
 | `js/rendu/maisons.js` | Maisons des persos (verrouillée = volets clos et cadenas ; recrutée = fenêtres allumées). |
 | `js/rendu/lieux.js` | Dessin des zones d'enquête dans le hub (portail des Ténèbres, école, maisons des amis / de la famille) + leur pancarte. |
 | `js/rendu/place.js` | La place centrale : fontaine, Grand Feu, bancs, lampadaires. |
@@ -167,6 +169,7 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/minijeux/noyau.js` | Cœur des mini-jeux : lancement, tutoriel, victoire / défaite (mgSuccess, mgFail), bouton Rejouer, écran de fin. |
 | `js/minijeux/etoiles.js` | ÉTOILES : règles de chaque mini-jeu (seuils 2★ / 3★), étoiles bonus ⭐. C'est ICI qu'on règle la difficulté des étoiles. |
 | `js/minijeux/outils.js` | Petits outils partagés par les mini-jeux : mélange (mgShuffle), position du pointeur, retour à la ligne, rectangles arrondis. |
+| `js/minijeux/da-pixel.js` | DA pixel art des quêtes d'indices : canevas net en double définition, thèmes (bois, ardoise, pierre), bandeau, cartes d'intro, panneaux, jauges, icônes de vies, perso du hub. |
 | `js/minijeux/coco-course.js` | Mini-jeu de Coco : la course à vélo contre 5 concurrents, en pixel art (type 'course'). Podium obligatoire : 1er ★★★, 2ᵉ ★★, 3ᵉ ★. |
 | `js/minijeux/camille-esquive.js` | Mini-jeu de Camille : esquive des citrons (type 'esquive', étoiles bonus). |
 | `js/minijeux/emma-enigmes.js` | Mini-jeu d'Emma : énigmes du sarcasme (type 'enigmes', 3 vies). |

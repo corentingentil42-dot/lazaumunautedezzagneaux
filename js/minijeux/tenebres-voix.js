@@ -133,8 +133,7 @@ function voixOnHit(a, tn) {
 
 /* ---------- dessin ---------- */
 function voixFond(g, a) {
-  const f = g.createLinearGradient(0, 0, 0, 500); f.addColorStop(0, '#0a0517'); f.addColorStop(1, '#150a2c');
-  g.fillStyle = f; g.fillRect(0, 0, 800, 500);
+  for (let k = 0; k < 8; k++) { g.fillStyle = cMix('#0a0517', '#180c32', k / 7); g.fillRect(0, k * 64, 800, 64); }
   for (let i = 0; i < 40; i++) {
     const x = tnHash(i, 7) * 800, y = tnHash(i, 8) * 330, tw = 0.2 + 0.25 * Math.sin(a.t * (1 + tnHash(i, 9) * 2) + i);
     g.fillStyle = 'rgba(190,160,255,' + tw.toFixed(2) + ')'; g.fillRect(x, y, 2, 2);
@@ -148,32 +147,33 @@ function voixFond(g, a) {
   // sol de brume
   for (let i = 0; i < 6; i++) tnHalo(g, ((i * 190 + a.t * 14) % 1000) - 100, 470, 120, '110,70,200', 0.1);
 }
+function voixCape(colere, ph) {   // dôme du capuchon, épaules et ourlet déchiqueté qui ondule, dessinés une fois par image d'animation
+  return daPixeliser('cape:' + (colere ? 1 : 0) + ':' + ph, 118, 90, h => {
+    h.translate(59, 41); h.scale(0.5, 0.5);
+    const cape = (k, col) => {
+      h.fillStyle = col; h.beginPath();
+      h.moveTo(-104 * k, 74 + 4 * k); h.lineTo(-70 * k, -6); h.quadraticCurveTo(-54 * k, -70 * k, 0, -72 * k); h.quadraticCurveTo(54 * k, -70 * k, 70 * k, -6); h.lineTo(104 * k, 78 * k);
+      for (let i = 0; i <= 10; i++) { const x = 104 * k - i * 20.8 * k; h.lineTo(x, 74 * k + (i % 2 ? 14 : -2) + Math.sin(ph * 1.047 + x * 0.06) * 4); }
+      h.closePath(); h.fill();
+    };
+    cape(1.06, colere ? '#a8305f' : '#5a37b8'); cape(1, '#0b0519');
+    h.fillStyle = '#1a0e36'; for (let i = -3; i <= 3; i++) h.fillRect(i * 22 - 2, 20, 4, 54);   // les plis
+  });
+}
 function voixBoss(g, a) {
   const cx = VOIX.BOSS_X, cy = VOIX.BOSS_Y, t = a.t, seg = VOIX_SCRIPT[Math.min(a.i, VOIX_SCRIPT.length - 1)];
   g.save(); g.globalAlpha = Math.max(0, a.fade);
   const colere = a.beams.length > 0 || (seg.t === 'pat' && seg.id === 'serpents');
   tnHalo(g, cx, cy, 230, colere ? '200,50,110' : '120,60,220', 0.34);
-  const onde = (x) => Math.sin(t * 2.4 + x * 0.06) * 4;
-  const cape = (k, col) => {   // la grande cape : dôme du capuchon, épaules, ourlet déchiqueté qui ondule
-    g.fillStyle = col; g.beginPath();
-    g.moveTo(cx - 104 * k, cy + 74 + 4 * k);
-    g.lineTo(cx - 70 * k, cy - 6);
-    g.quadraticCurveTo(cx - 54 * k, cy - 70 * k, cx, cy - 72 * k);
-    g.quadraticCurveTo(cx + 54 * k, cy - 70 * k, cx + 70 * k, cy - 6);
-    g.lineTo(cx + 104 * k, cy + 78 * k);
-    for (let i = 0; i <= 10; i++) { const x = cx + 104 * k - i * 20.8 * k; g.lineTo(x, cy + 74 * k + (i % 2 ? 14 : -2) + onde(x)); }
-    g.closePath(); g.fill();
-  };
-  cape(1.06, colere ? '#a8305f' : '#5a37b8'); cape(1, '#0b0519');
-  // plis de la cape
-  g.fillStyle = '#150a2c'; for (let i = -3; i <= 3; i++) g.fillRect(cx + i * 22 - 2, cy + 20, 4, 60);
+  // la grande cape en pixel art (6 images d'ondulation mises en cache)
+  daPose(g, voixCape(colere, Math.floor(t * 7) % 6), cx, cy + 10, 2);
   // visage dans le capuchon : un trou noir, deux yeux, une bouche
   tnEll(g, cx, cy - 12, 36, 42, '#020108');
   tnHalo(g, cx, cy - 12, 60, colere ? '255,60,100' : '170,120,255', 0.16);
   const ex = tnClamp((a.px - cx) / 50, -1, 1) * 3, ey = tnClamp((a.py - cy) / 160, -0.4, 1) * 3, ceil = colere ? '#ff5a78' : '#e4d4ff';
   for (const sx of [-15, 15]) { tnHalo(g, cx + sx, cy - 16, 24, colere ? '255,70,100' : '200,170,255', 0.6); tnEll(g, cx + sx, cy - 16, 7, 10, ceil); tnEll(g, cx + sx + ex, cy - 15 + ey, 3, 5, '#14082a'); }
   const parle = seg.t === 'dit' && a.fade > 0.2, ouv = parle ? 2 + Math.abs(Math.sin(a.t * 14)) * 7 : 1.5;
-  g.fillStyle = ceil; g.beginPath(); g.moveTo(cx - 17, cy + 14); for (let i = 0; i <= 6; i++) g.lineTo(cx - 17 + i * 5.67, cy + 14 + (i % 2 ? ouv : 0)); g.lineTo(cx + 17, cy + 14); g.closePath(); g.fill();
+  g.fillStyle = ceil; g.fillRect(cx - 18, cy + 14, 36, 2); for (let i = 0; i < 6; i++) g.fillRect(cx - 18 + i * 6, cy + 16, 4, Math.round(((i % 2) ? ouv : ouv * 0.5) / 2) * 2);
   // mains flottantes : elles se lèvent quand un rayon se prépare
   for (const sg of [-1, 1]) {
     const hx = cx + sg * (138 + Math.sin(t * 1.6 + sg) * 8), hy = tnLerp(cy + 40 + Math.cos(t * 2 + sg) * 8, cy - 22, a.main);
@@ -214,25 +214,30 @@ function voixRayons(g, a) {
   }
 }
 function voixBalles(g, a) {
+  const goutte = daPixeliser('goutte', 14, 14, h => {
+    h.fillStyle = '#9a5ff0'; h.beginPath(); h.moveTo(7, 0); h.quadraticCurveTo(13, 8, 11, 10); h.arc(7, 9, 4.5, 0, Math.PI); h.quadraticCurveTo(1, 8, 7, 0); h.fill();
+    h.fillStyle = '#2a1257'; h.fillRect(5, 7, 4, 5);
+    h.fillStyle = '#f1e8ff'; h.fillRect(5, 7, 1, 2);
+  }, '#d9c2ff');
   for (const b of a.bullets) {
     if (b.k === 'goutte') {
       tnHalo(g, b.x, b.y, 26, '170,90,255', 0.4);
-      g.fillStyle = '#7a3fd6'; g.beginPath(); g.moveTo(b.x, b.y - 14); g.quadraticCurveTo(b.x + 11, b.y + 2, b.x, b.y + 9); g.quadraticCurveTo(b.x - 11, b.y + 2, b.x, b.y - 14); g.fill();
-      g.fillStyle = '#1b0b3a'; g.beginPath(); g.moveTo(b.x, b.y - 10); g.quadraticCurveTo(b.x + 8, b.y + 2, b.x, b.y + 6); g.quadraticCurveTo(b.x - 8, b.y + 2, b.x, b.y - 10); g.fill();
-      tnRect(g, b.x - 3, b.y - 2, 2, 3, '#e4d4ff');
+      daPose(g, goutte, b.x, b.y - 2, 2);
     } else {
       tnHalo(g, b.x, b.y, 24, '255,90,160', 0.5);
-      tnDisc(g, b.x, b.y, b.r + 2, '#ff5a9e'); tnDisc(g, b.x, b.y, b.r - 1, '#ffd1ea');
+      tnDisc(g, b.x, b.y, b.r + 4, OUT); tnDisc(g, b.x, b.y, b.r + 2, '#ff5a9e'); tnDisc(g, b.x, b.y, b.r - 1, '#ffd1ea');
     }
   }
 }
 function voixFlamme(g, a) {
   if (a.inv > 0 && Math.floor(a.t * 14) % 2 === 0) return;
-  const x = a.px, y = a.py, f = 0.9 + 0.1 * Math.sin(a.t * 18);
+  const x = Math.round(a.px / 2) * 2, y = Math.round(a.py / 2) * 2, f = Math.floor(a.t * 12) % 2;
   tnHalo(g, x, y, 46, '255,190,90', 0.45);
-  g.fillStyle = '#ff9d3a'; g.beginPath(); g.moveTo(x, y - 12 * f); g.quadraticCurveTo(x + 9, y + 1, x, y + 8); g.quadraticCurveTo(x - 9, y + 1, x, y - 12 * f); g.fill();
-  g.fillStyle = '#ffe27a'; g.beginPath(); g.moveTo(x, y - 7 * f); g.quadraticCurveTo(x + 5, y + 2, x, y + 6); g.quadraticCurveTo(x - 5, y + 2, x, y - 7 * f); g.fill();
-  tnRect(g, x - 1, y - 1, 2, 3, '#fff');
+  const c = daPixeliser('flamme:' + f, 10, 12, h => {
+    h.fillStyle = '#ff9d3a'; h.beginPath(); h.moveTo(5 + (f ? 1 : -1), 0); h.quadraticCurveTo(10, 6, 9, 8); h.arc(5, 8, 4, 0, Math.PI); h.quadraticCurveTo(0, 6, 5 + (f ? 1 : -1), 0); h.fill();
+    h.fillStyle = '#ffe27a'; h.fillRect(3, 6, 4, 5); h.fillRect(4, 4, 2, 2); h.fillStyle = '#fff6dc'; h.fillRect(4, 8, 2, 3);
+  });
+  daPose(g, c, x, y - 2, 2);
 }
 function voixDraw(a, g, tn) {
   voixFond(g, a);
@@ -244,22 +249,16 @@ function voixDraw(a, g, tn) {
 }
 function voixHud(a, ctx, tn) {
   const seg = VOIX_SCRIPT[Math.min(a.i, VOIX_SCRIPT.length - 1)];
-  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (seg.t === 'dit' && tn.phase === 'play') {
-    const x = 100, y = 172, w = 600, h = 74;
-    ctx.fillStyle = 'rgba(10,5,24,0.9)'; ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = '#8a6cf0'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = '#ffd76b'; ctx.fillRect(x + 12, y - 11, 92, 22); ctx.fillStyle = '#1a1020'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('LA VOIX', x + 58, y);
-    ctx.font = '21px sans-serif'; ctx.textAlign = 'left';
-    const n = Math.floor(a.st * 42), texte = seg.txt.slice(0, n), lignes = tnWrap(ctx, seg.txt, w - 36);
-    let y2 = y + 28 - (lignes.length > 1 ? 12 : 0), reste = n;
-    for (const l of lignes) { const part = l.slice(0, Math.max(0, reste)); ctx.fillStyle = '#fff6dd'; ctx.fillText(part, x + 18, y2); reste -= l.length + 1; y2 += 28; }
+    const x = 80, w = 640, lignes = daCoupe(seg.txt, w - 56, 2), h = 44 + lignes.length * 24, y = 214 - h / 2;
+    daFeuille(ctx, x, y, w, h, DA_THEMES.pierre);
+    daPlanche(ctx, x + 22, y - 14, daMesure('LA VOIX', 2) + 24, 28, DA_THEMES.pierre);
+    daTexte(ctx, 'LA VOIX', x + 34, y - 1, '#ffd76b', 2, { align: 'left' });
+    let reste = Math.floor(a.st * 42), y2 = y + 30;
+    for (const l of lignes) { const part = l.slice(0, Math.max(0, reste)); if (part) daTexte(ctx, part, x + 30, y2, '#fff6dd', 2, { align: 'left' }); reste -= l.length + 1; y2 += 24; }
   } else if (seg.t === 'pat' && a.st < 2) {
-    ctx.globalAlpha = Math.min(1, (2 - a.st) * 1.6) * Math.min(1, a.st * 4);
-    ctx.font = 'bold 32px sans-serif'; ctx.shadowColor = '#8a5cff'; ctx.shadowBlur = 16;
-    tnTexte(ctx, '— ' + seg.nom + ' —', 400, 220, '#e4d4ff');
+    daEtiquette(ctx, '— ' + seg.nom + ' —', 400, 220, '#f1e8ff', 3, 'pierre', Math.min(1, (2 - a.st) * 1.6) * Math.min(1, a.st * 4));
   }
-  ctx.restore();
 }
 
 TN_ACTS[2] = {

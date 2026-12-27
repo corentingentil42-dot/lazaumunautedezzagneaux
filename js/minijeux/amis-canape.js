@@ -128,11 +128,10 @@ function amcDessin(a, ctx, am) {
   const N = AMC.N, S = AM.CASE;
   amFond(ctx);
   // le plateau (le canapé)
-  ctx.fillStyle = '#2a1830'; ctx.fillRect(AMC.GX - 8, AMC.GY - 8, N * S + 16, N * S + 16);
-  ctx.fillStyle = '#7a4b6e'; ctx.fillRect(AMC.GX - 6, AMC.GY - 6, N * S + 12, 3);
+  amPlateau(ctx, AMC.GX, AMC.GY, N * S - 2, N * S - 2);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const x = AMC.GX + c * S, y = AMC.GY + r * S;
-    amCaseVide(ctx, x, y, S - 2, (r + c) % 2 ? 'rgba(255,214,235,0.10)' : 'rgba(255,214,235,0.17)');
+    amCaseVide(ctx, x, y, S - 2, (r + c) % 2 === 0);
     const cell = a.grille[r][c];
     if (cell) { if (cell.bag) amBagage(ctx, x + 1, y + 1, S - 2); else amTuile(ctx, cell.p, x + 1, y + 1, S - 2); }
   }
@@ -159,8 +158,7 @@ function amcDessin(a, ctx, am) {
   // le plateau de pièces
   for (let i = 0; i < 3; i++) {
     const s = amcSlotRect(i);
-    ctx.fillStyle = 'rgba(255,214,235,0.10)'; ctx.fillRect(s.x, s.y, s.w, s.h);
-    ctx.strokeStyle = 'rgba(255,214,235,0.28)'; ctx.lineWidth = 2; ctx.strokeRect(s.x + 1, s.y + 1, s.w - 2, s.h - 2);
+    amCasier(ctx, s.x, s.y, s.w, s.h);
     const p = a.tray[i]; if (!p) continue;
     const T = AM.CASE_T, ox = s.x + (s.w - p.w * T) / 2, oy = s.y + (s.h - p.h * T) / 2, tenu = a.tenue && a.tenue.slot === i;
     for (const [r, c] of p.cells) amTuile(ctx, p.pote, ox + c * T, oy + r * T, T - 1, tenu ? 0.25 : 1);
@@ -171,13 +169,10 @@ function amcDessin(a, ctx, am) {
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     for (const [r, c] of p.cells) ctx.fillRect(x0 + c * S + 5, y0 + r * S + 9, S - 2, S - 2);
     for (const [r, c] of p.cells) amTuile(ctx, p.pote, x0 + c * S + 1, y0 + r * S + 1, S - 2);
-    ctx.fillStyle = 'rgba(255,246,220,0.85)'; ctx.beginPath(); ctx.arc(a.tenue.x, a.tenue.y, 4, 0, 6.2832); ctx.fill();   // le point où est le doigt
+    daCadre(ctx, a.tenue.x - 6, a.tenue.y - 6, 12, 12, '#fff6dc', 2);   // le point où est le doigt
   }
   // une aide au tout début
-  if (a.poses === 0 && !a.tenue && am.t < 12) {
-    ctx.save(); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(am.time * 4); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
-    tnTexte(ctx, '← Glisse les pièces : une ligne pleine fait partir les bagages', AMC.GX + 192, 475, '#fff6dd', '#1b0f22'); ctx.restore();
-  }
+  if (a.poses === 0 && !a.tenue && am.t < 12) daEtiquette(ctx, 'Glisse les pièces : une ligne pleine fait partir les valises', DA_W / 2, 476, '#fff6dd', 2, 'bois', 0.75 + 0.25 * Math.sin(am.time * 4));
 }
 
 function amcFabrique(opts) {

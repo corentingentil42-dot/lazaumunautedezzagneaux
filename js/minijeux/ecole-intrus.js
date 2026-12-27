@@ -88,21 +88,15 @@ EC_ACTS.push({
   hud(a) { return 'Manche ' + Math.min(a.manche + 1, EC_INTRUS.MANCHES.length) + ' / ' + EC_INTRUS.MANCHES.length; },
   drawHud(a, ctx) {
     const P = EC_INTRUS;
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
     let txt = '', col = '#cfe8d6';
     if (a.etat === 'memo') txt = 'Mémorise les objets !';
     else if (a.etat === 'rideau') txt = 'Chut… tout se mélange…';
     else if (a.etat === 'choix') { txt = 'Quel objet est l\'intrus ? Touche-le !'; col = '#ffe38a'; }
-    else if (a.etat === 'verdict') txt = a.juste ? 'Bien vu !' : 'Voilà l\'intrus (il a pris la place de l\'objet en haut à droite)';
-    tnTexte(ctx, txt, EC.W / 2, 64, col, '#0c1d18');
+    else if (a.etat === 'verdict') txt = a.juste ? 'Bien vu !' : 'Voilà l\'intrus !';
+    daTexte(ctx, txt, EC.W / 2, 60, col, 2);
     // barre de temps (mémorisation : se vide ; réponse : se vide aussi)
     const max = a.etat === 'memo' ? a.tMax : (a.etat === 'choix' ? P.CHOIX_MAX : 0);
-    if (max) {
-      const w = 360, x = (EC.W - w) / 2, f = Math.max(0, a.t / max);
-      ctx.fillStyle = 'rgba(8,20,16,0.7)'; ctx.fillRect(x - 3, 76, w + 6, 14);
-      ctx.fillStyle = f > 0.3 ? '#8fe0a8' : '#ff8a7a'; ctx.fillRect(x, 79, w * f, 8);
-    }
-    ctx.restore();
+    if (max) { const f = Math.max(0, a.t / max); daJauge(ctx, (EC.W - 360) / 2, 80, 360, 8, f, daColJauge(f)); }
   },
   draw(a, g, ec) {
     const T = a.grille.taille, montrerApres = a.etat === 'choix' || a.etat === 'verdict';
@@ -111,11 +105,12 @@ EC_ACTS.push({
     for (let i = 0; i < a.cases.length; i++) {
       const c = a.cases[i], cx = c.x + T / 2, cy = c.y + T / 2;
       const bon = a.etat === 'verdict' && i === a.cible, faux = a.etat === 'verdict' && !a.juste && i === a.choisi;
-      tnRect(g, c.x + 5, c.y + 8, T, T, 'rgba(0,0,0,0.3)');
-      tnRect(g, c.x - 3, c.y - 3, T + 6, T + 6, bon ? '#58c46a' : (faux ? '#e0504f' : '#1e1612'));
-      tnRect(g, c.x, c.y, T, T, '#c58f52');
-      tnRect(g, c.x + 6, c.y + 6, T - 12, T - 12, '#e2b67a');
-      tnRect(g, c.x + 6, c.y + T - 12, T - 12, 6, '#b27b42');
+      // un pupitre d'écolier vu de face : plateau en bois, trou à encre, pieds
+      daR(g, c.x + 8, c.y + 10, T, T, 'rgba(0,0,0,0.28)');
+      daCadre(g, c.x - 4, c.y - 4, T + 8, T + 8, bon ? '#58c46a' : (faux ? '#e0504f' : '#a8723a'), 4);
+      daR(g, c.x, c.y, T, T, '#d39b55'); daR(g, c.x, c.y, T, 4, '#f3c985'); daR(g, c.x, c.y, 4, T, '#f3c985'); daR(g, c.x, c.y + T - 10, T, 10, '#a8723a');
+      for (let k = 18; k < T - 16; k += 18) daR(g, c.x + 8 + (k % 36 ? 10 : 0), c.y + k, T - 30, 2, '#c58f52');
+      daOvale(g, c.x + 14, c.y + 12, 6, 4, '#4a2c18');
       if (objets[i]) ecEmoji(g, objets[i], cx, cy + 2, Math.round(T / 4.6));
       else if (montrerApres) tnRect(g, cx - 14, cy - 2, 28, 4, 'rgba(120,80,40,0.5)');   // pupitre vide
       if (a.etat === 'verdict' && i === a.cible) {   // rappel de l'objet qui a disparu (petite pastille en coin)

@@ -126,13 +126,9 @@ function ampEntree(a, ev, am) {
 function ampDessin(a, ctx, am) {
   const S = a.S, g = a.cadre;
   amFond(ctx);
-  // le cadre photo
-  const fx = a.FX - 14, fy = a.FY - 14, fw = g.W * S + 28, fh = g.H * S + 28;
-  ctx.fillStyle = '#4a2a14'; ctx.fillRect(fx - 4, fy - 4, fw + 8, fh + 8);
-  ctx.fillStyle = '#9a6a38'; ctx.fillRect(fx, fy, fw, fh);
-  ctx.fillStyle = '#c58f52'; ctx.fillRect(fx, fy, fw, 4);
-  ctx.fillStyle = '#2a1830'; ctx.fillRect(a.FX - 6, a.FY - 6, g.W * S + 12, g.H * S + 12);
-  for (const [r, c] of g.cases) amCaseVide(ctx, a.FX + c * S, a.FY + r * S, S - 2, (r + c) % 2 ? 'rgba(255,246,220,0.16)' : 'rgba(255,246,220,0.24)');
+  // le cadre photo : un grand cadre en bois doré
+  amPlateau(ctx, a.FX, a.FY, g.W * S - 2, g.H * S - 2);
+  for (const [r, c] of g.cases) amCaseVide(ctx, a.FX + c * S, a.FY + r * S, S - 2, (r + c) % 2 === 0);
   for (const p of a.pieces) {
     if (!p.place) continue;
     for (const [dr, dc] of p.cells) amTuile(ctx, p.pote, a.FX + (p.place.c0 + dc) * S + 1, a.FY + (p.place.r0 + dr) * S + 1, S - 2);
@@ -143,8 +139,7 @@ function ampDessin(a, ctx, am) {
     if (cib.ok) for (const [dr, dc] of p.cells) amTuile(ctx, p.pote, a.FX + (cib.c0 + dc) * S + 1, a.FY + (cib.r0 + dr) * S + 1, S - 2, 0.5);
   }
   // le tas de pièces
-  ctx.fillStyle = 'rgba(255,214,235,0.10)'; ctx.fillRect(AMP.TX, AMP.TY, AMP.TW, AMP.TH);
-  ctx.strokeStyle = 'rgba(255,214,235,0.28)'; ctx.lineWidth = 2; ctx.strokeRect(AMP.TX + 1, AMP.TY + 1, AMP.TW - 2, AMP.TH - 2);
+  amCasier(ctx, AMP.TX, AMP.TY, AMP.TW, AMP.TH);
   const T = AMP.T;
   a.pieces.forEach((p, i) => {
     if (p.place || (a.tenue && a.tenue.i === i)) return;
@@ -155,17 +150,13 @@ function ampDessin(a, ctx, am) {
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     for (const [r, c] of p.cells) ctx.fillRect(x0 + c * S + 5, y0 + r * S + 9, S - 2, S - 2);
     for (const [r, c] of p.cells) amTuile(ctx, p.pote, x0 + c * S + 1, y0 + r * S + 1, S - 2);
-    ctx.fillStyle = 'rgba(255,246,220,0.85)'; ctx.beginPath(); ctx.arc(a.tenue.x, a.tenue.y, 4, 0, 6.2832); ctx.fill();
+    daCadre(ctx, a.tenue.x - 6, a.tenue.y - 6, 12, 12, '#fff6dc', 2);
   }
-  if (am.t < 10 && !a.pieces.some(p => p.place) && !a.tenue) {
-    ctx.save(); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(am.time * 4); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
-    tnTexte(ctx, 'Remplis tout le cadre avec les pièces →', 220, 472, '#fff6dd', '#1b0f22'); ctx.restore();
-  }
+  if (am.t < 10 && !a.pieces.some(p => p.place) && !a.tenue) daEtiquette(ctx, 'Remplis tout le cadre →', 220, 472, '#fff6dd', 2, 'bois', 0.75 + 0.25 * Math.sin(am.time * 4));
 }
-function ampBarre(a, ctx) {   // le chrono : une fine barre sous la barre du haut
+function ampBarre(a, ctx) {   // le chrono : une jauge sous la barre du haut
   const f = Math.max(0, a.temps / a.tmax);
-  ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 38, AM.W, 8);
-  ctx.fillStyle = f > 0.5 ? '#6fe38a' : (f > 0.2 ? '#ffd84a' : '#ff6b6b'); ctx.fillRect(0, 38, AM.W * f, 8);
+  daJauge(ctx, 488, 46, 300, 8, f, daColJauge(f));
 }
 
 AM_ACTS.push({
@@ -194,8 +185,7 @@ AM_ACTS.push({
   draw: ampDessin,
   drawHud(a, ctx) {
     ampBarre(a, ctx);
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
-    tnTexte(ctx, 'Photo ' + (a.niveau + 1) + ' sur ' + AMP.NIVEAUX.length, 220, 68, '#ffe9a0', '#1b0f22'); ctx.restore();
+    daEtiquette(ctx, 'Photo ' + (a.niveau + 1) + ' sur ' + AMP.NIVEAUX.length, 220, 66, '#ffe9a0', 2, 'bois');
   },
   hud(a) { const r = a.pieces.filter(p => !p.place).length; return r + ' pièce' + (r > 1 ? 's' : '') + ' · ' + Math.max(0, Math.ceil(a.temps)) + ' s'; }
 });

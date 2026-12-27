@@ -23,8 +23,9 @@ function mgShuffle(arr) {
 
 function mgPointerPos(canvas, evt) {
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
+  // v21.14 : certains jeux ont un canevas en double définition (da-pixel.js) ; on renvoie toujours des coordonnées logiques
+  const scaleX = (+canvas.dataset.largeur || canvas.width) / rect.width;
+  const scaleY = (+canvas.dataset.hauteur || canvas.height) / rect.height;
   const cx = (evt.clientX !== undefined) ? evt.clientX : (evt.touches && evt.touches[0] ? evt.touches[0].clientX : 0);
   const cy = (evt.clientY !== undefined) ? evt.clientY : (evt.touches && evt.touches[0] ? evt.touches[0].clientY : 0);
   return { x: (cx - rect.left) * scaleX, y: (cy - rect.top) * scaleY };

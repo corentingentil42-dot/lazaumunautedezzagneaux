@@ -36,33 +36,36 @@ function amPotes() { return PERSONNAGES.map(p => p.id); }
 
 /* ---------- dessin d'une tuile (visage + cadre) ---------- */
 function amTuile(ctx, id, x, y, s, alpha) {
-  ctx.save(); if (alpha != null) ctx.globalAlpha = alpha;
-  ctx.fillStyle = '#1b1320'; ctx.fillRect(x, y, s, s);                         // contour sombre
-  ctx.fillStyle = amCouleur(id); ctx.fillRect(x + 2, y + 2, s - 4, s - 4);       // cadre de la couleur du pote
-  const v = AM_VISAGES[id], pad = 4;
+  ctx.save(); if (alpha != null) ctx.globalAlpha *= alpha;
+  const col = amCouleur(id);
+  ctx.fillStyle = OUT; ctx.fillRect(x, y, s, s);                                  // contour sombre du hub
+  ctx.fillStyle = col; ctx.fillRect(x + 2, y + 2, s - 4, s - 4);                   // cadre de la couleur du pote, éclairé en haut à gauche
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x + 2, y + 2, s - 4, 2); ctx.fillRect(x + 2, y + 4, 2, s - 6);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x + 2, y + s - 4, s - 4, 2); ctx.fillRect(x + s - 4, y + 4, 2, s - 8);
+  const v = AM_VISAGES[id], pad = s < 24 ? 3 : 4;
   if (v && v.bmp) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(v.bmp, x + pad, y + pad, s - pad * 2, s - pad * 2); }   // v21.7 : vraies photos, plus de pixels (demande de Coco)
-  else { ctx.fillStyle = '#fff6dc'; ctx.fillRect(x + pad, y + pad, s - pad * 2, s - pad * 2); ctx.fillStyle = '#3a2a4a'; ctx.font = 'bold ' + Math.round(s * 0.5) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((id[0] || '?').toUpperCase(), x + s / 2, y + s / 2 + 2); }
-  ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(x + pad, y + pad, s - pad * 2, 3);   // petit reflet
+  else { ctx.fillStyle = '#fff6dc'; ctx.fillRect(x + pad, y + pad, s - pad * 2, s - pad * 2); daTexte(ctx, (id[0] || '?').toUpperCase(), x + s / 2, y + s / 2, '#3a2a4a', Math.max(2, Math.floor(s / 18)), { contour: false }); }
   ctx.restore();
 }
-function amBagage(ctx, x, y, s) {   // un bagage (valise) : à faire disparaître dans l'épreuve 3
-  ctx.fillStyle = '#1b1320'; ctx.fillRect(x, y, s, s);
-  ctx.fillStyle = '#9a6a38'; ctx.fillRect(x + 2, y + 2, s - 4, s - 4);
-  ctx.fillStyle = '#c58f52'; ctx.fillRect(x + 4, y + 4, s - 8, s * 0.3);
-  ctx.fillStyle = '#5b3d1f'; ctx.fillRect(x + s * 0.38, y - 1, s * 0.24, 6);             // la poignée
-  ctx.fillStyle = '#e4c24a'; ctx.fillRect(x + s * 0.44, y + s * 0.5, s * 0.12, s * 0.14);   // la serrure
-  ctx.fillStyle = '#5b3d1f'; ctx.fillRect(x + 4, y + s * 0.38, s - 8, 3);
+function amBagage(ctx, x, y, s) {   // une valise en cuir : à faire disparaître dans l'épreuve 1
+  const u = v => Math.round(s * v / 2) * 2;
+  daCadre(ctx, x + u(0.3), y, u(0.4), u(0.3), '#6b4020', 2);                              // la poignée
+  ctx.fillStyle = OUT; ctx.fillRect(x + u(0.3) + 6, y + 6, Math.max(2, u(0.4) - 12), u(0.3) - 6);
+  daCadre(ctx, x, y + u(0.18), s, s - u(0.18), '#b0703a', 2);
+  daR(ctx, x + 2, y + u(0.18) + 2, s - 4, 4, '#d69a58'); daR(ctx, x + 2, y + s - 8, s - 4, 6, '#84502a');
+  for (const k of [0.2, 0.68]) { daR(ctx, x + u(k), y + u(0.18) + 2, u(0.12), s - u(0.18) - 4, '#6b4020'); daR(ctx, x + u(k), y + u(0.54), u(0.12), u(0.14), '#e4c24a'); }
+  daR(ctx, x + u(0.42), y + u(0.34), u(0.16), u(0.16), '#e86a5a'); daR(ctx, x + u(0.42), y + u(0.34), u(0.16), 2, '#ff9a8a');   // un autocollant
 }
-function amCaseVide(ctx, x, y, s, col) {
-  ctx.fillStyle = col || 'rgba(20,12,30,0.35)'; ctx.fillRect(x, y, s, s);
-  ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(x + 2, y + 2, s - 4, 2);
+function amCaseVide(ctx, x, y, s, clair) {   // une case de bois creusée
+  daR(ctx, x, y, s, s, clair ? '#8d5c38' : '#805232');
+  daR(ctx, x, y, s, 4, '#5f3a22'); daR(ctx, x, y, 4, s, '#5f3a22'); daR(ctx, x + 2, y + s - 2, s - 2, 2, '#a8744a');
 }
-function amCoussin(ctx, x, y, plein) {   // un coussin du HUD (plein = rose, perdu = gris dégonflé)
-  ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = plein ? '#ff7aa8' : '#4a4a5c'; ctx.beginPath(); ctx.moveTo(-14, -9); ctx.quadraticCurveTo(0, plein ? -15 : -7, 14, -9); ctx.quadraticCurveTo(plein ? 17 : 12, 0, 14, 9); ctx.quadraticCurveTo(0, plein ? 15 : 7, -14, 9); ctx.quadraticCurveTo(plein ? -17 : -12, 0, -14, -9); ctx.fill();
-  ctx.strokeStyle = plein ? '#c2406f' : '#2e2e3a'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = plein ? '#ffd1e1' : '#6a6a7c'; ctx.fillRect(-2, -2, 4, 4);
-  ctx.restore();
+function amPlateau(ctx, x, y, w, h) {   // le plateau de jeu : un cadre en bois épais autour des cases
+  daPlanche(ctx, x - 12, y - 12, w + 24, h + 24, DA_THEMES.bois, true);
+  daCadre(ctx, x - 4, y - 4, w + 8, h + 8, '#4a2c18', 2);
+}
+function amCasier(ctx, x, y, w, h) {   // un casier à pièces : papier crème dans un cadre de bois
+  daCadre(ctx, x, y, w, h, '#a8723a', 4); daCadre(ctx, x + 6, y + 6, w - 12, h - 12, '#f6e6c4', 2); daR(ctx, x + 8, y + 8, w - 16, 4, '#e0c694');
 }
 
 /* ---------- les pièces ---------- */

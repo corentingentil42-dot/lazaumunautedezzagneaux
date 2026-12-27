@@ -107,6 +107,7 @@ function lanterneInit(a, rnd, tn) {
 function lanterneStep(a, dt, keys, tn) {
   a.t += dt;
   const d = tnDir(keys);
+  a.enMarche = !!(d.x || d.y);
   if (d.x || d.y) {
     const l = Math.hypot(d.x, d.y);
     a.px += d.x / l * LAN.V_J * dt; a.py += d.y / l * LAN.V_J * dt;
@@ -185,58 +186,55 @@ function lanPilier(g, p) {
   tnEll(g, x, y, r, r * 0.55, '#2a2147');
   tnEll(g, x, y - h, r, r * 0.55, '#4f4284'); tnEll(g, x, y - h, r * 0.68, r * 0.37, '#3b3064');
 }
-function lanBlob(g, x, y, k, t, ph, col) {
-  g.fillStyle = col; g.beginPath();
-  g.moveTo(x - 14 * k, y + 10);
-  g.quadraticCurveTo(x - 19 * k, y - 24 * k, x, y - 27 * k);
-  g.quadraticCurveTo(x + 19 * k, y - 24 * k, x + 14 * k, y + 10);
-  for (let i = 0; i <= 4; i++) g.lineTo(x + 14 * k - i * 7 * k, y + 10 + (i % 2 ? 6 : -1) * k + Math.sin(t * 6 + i + ph) * 2);
-  g.closePath(); g.fill();
+function lanBlob(col, k, phase) {   // le corps d'une Ombre en pixel art (4 images de « drap qui ondule »), mis en cache
+  return daPixeliser('ombre:' + col + ':' + k + ':' + phase, 26, 26, g => {
+    g.translate(13, 17); g.scale(0.5 * k, 0.5 * k);
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(-14, 10); g.quadraticCurveTo(-19, -24, 0, -27); g.quadraticCurveTo(19, -24, 14, 10);
+    for (let i = 0; i <= 4; i++) g.lineTo(14 - i * 7, 10 + (i % 2 ? 7 : -1) + Math.sin(phase * 1.571 + i * 1.3) * 3);
+    g.closePath(); g.fill();
+  }, false);
 }
 function lanOmbreCorps(g, o, t) {
   tnEll(g, o.x, o.y + 12, 16, 6, 'rgba(0,0,0,0.4)');
-  const chasse = o.etat === 'chasse', y = o.y + Math.sin(o.ph * 3) * 1.5;
-  lanBlob(g, o.x, y, 1.12, t, o.ph, chasse ? '#b0384f' : '#6b47d6');
-  lanBlob(g, o.x, y, 1, t, o.ph, o.etat === 'etourdi' ? '#2a2552' : '#150a30');
+  const chasse = o.etat === 'chasse', y = o.y + Math.sin(o.ph * 3) * 1.5, ph = Math.floor(t * 6 + o.ph) & 3;
+  daPose(g, lanBlob(chasse ? '#b0384f' : '#6b47d6', 1.2, ph), o.x, y - 6, 2);
+  daPose(g, lanBlob(o.etat === 'etourdi' ? '#2a2552' : '#150a30', 1.04, ph), o.x, y - 6, 2);
 }
 function lanOmbreYeux(g, o, t) {
-  const y = o.y - 10 + Math.sin(o.ph * 3) * 1.5;
+  const x = Math.round(o.x / 2) * 2, y = Math.round((o.y - 10 + Math.sin(o.ph * 3) * 1.5) / 2) * 2;
+  const oeil = (sx, h, col) => { tnRect(g, x + sx - 4, y - h / 2, 8, h, col); if (h > 4) { tnRect(g, x + sx - 2, y - h / 2 - 2, 4, 2, col); tnRect(g, x + sx - 2, y + h / 2, 4, 2, col); } };
   if (o.etat === 'reveil') {   // les yeux s'ouvrent peu à peu
     const k = Math.min(1, o.t / LAN.REVEIL); g.globalAlpha = 0.3 + 0.7 * k;
-    tnEll(g, o.x - 6, y, 3, 1 + 4 * k, '#fff'); tnEll(g, o.x + 6, y, 3, 1 + 4 * k, '#fff'); g.globalAlpha = 1; return;
+    const h = 2 + Math.round(k * 3) * 2; oeil(-8, h, '#fff'); oeil(8, h, '#fff'); g.globalAlpha = 1; return;
   }
-  if (o.etat === 'etourdi') {   // yeux en spirale : étourdie
-    g.fillStyle = '#c9c0ee'; for (const sx of [-6, 6]) { tnRect(g, o.x + sx - 3, y - 1, 6, 2, '#c9c0ee'); tnRect(g, o.x + sx - 1, y - 3, 2, 6, '#c9c0ee'); }
+  if (o.etat === 'etourdi') {   // yeux en croix : étourdie
+    for (const sx of [-8, 8]) for (const [dx, dy] of [[-4, -4], [2, -4], [-2, -2], [0, -2], [-2, 0], [0, 0], [-4, 2], [2, 2]]) tnRect(g, x + sx + dx, y + dy, 2, 2, '#c9c0ee');
     return;
   }
   const chasse = o.etat === 'chasse', col = chasse ? '#ff4a5e' : '#f3eeff';
-  const clin = !chasse && Math.sin(o.ph * 0.9) > 0.985 ? 1 : 5;
-  if (chasse) { tnHalo(g, o.x - 6, y, 18, '255,60,80', 0.5); tnHalo(g, o.x + 6, y, 18, '255,60,80', 0.5); }
-  tnEll(g, o.x - 6, y, 3, clin, col); tnEll(g, o.x + 6, y, 3, clin, col);
-  tnRect(g, o.x - 6, y - 1, 1, 1, '#fff'); tnRect(g, o.x + 6, y - 1, 1, 1, '#fff');
+  const h = !chasse && Math.sin(o.ph * 0.9) > 0.985 ? 2 : 8;
+  if (chasse) { tnHalo(g, x - 8, y, 18, '255,60,80', 0.5); tnHalo(g, x + 8, y, 18, '255,60,80', 0.5); }
+  oeil(-8, h, col); oeil(8, h, col);
+  if (h > 2) { tnRect(g, x - 8, y - 2, 2, 2, '#fff'); tnRect(g, x + 8, y - 2, 2, 2, '#fff'); }
 }
 function lanJoueur(g, a, t) {
   const x = a.px, y = a.py, c = a.couleur;
   if (a.inv > 0 && Math.floor(a.t * 14) % 2 === 0) return;   // clignote quand il est invulnérable
-  const pas = Math.sin(a.marche * 14) * 1.5;
-  tnEll(g, x, y + 10, 12, 5, 'rgba(0,0,0,0.4)');
-  tnRect(g, x - 7, y + 6 + (pas > 0 ? 1 : 0), 5, 4, '#1a1226'); tnRect(g, x + 2, y + 6 + (pas > 0 ? 0 : 1), 5, 4, '#1a1226');   // pieds
-  g.fillStyle = cDark(c, 0.35); g.beginPath(); g.moveTo(x - 10, y + 8); g.lineTo(x - 7, y - 8); g.lineTo(x + 7, y - 8); g.lineTo(x + 10, y + 8); g.closePath(); g.fill();   // cape
-  g.fillStyle = c; g.beginPath(); g.moveTo(x - 8, y + 7); g.lineTo(x - 6, y - 7); g.lineTo(x + 2, y - 7); g.lineTo(x + 3, y + 7); g.closePath(); g.fill();
-  tnDisc(g, x, y - 12, 8, '#f1cfae');                                    // tête
-  g.fillStyle = cDark(c, 0.15); g.beginPath(); g.arc(x, y - 13, 9, Math.PI, 0); g.lineTo(x + 9, y - 9); g.lineTo(x - 9, y - 9); g.closePath(); g.fill();   // capuche
-  tnRect(g, x - 4, y - 11, 2, 3, '#1a1226'); tnRect(g, x + 2, y - 11, 2, 3, '#1a1226');
+  const dir = Math.abs(a.dir.x) > Math.abs(a.dir.y) ? (a.dir.x < 0 ? 'left' : 'right') : (a.dir.y < 0 ? 'up' : 'down');
+  tnEll(g, x, y + 10, 14, 5, 'rgba(0,0,0,0.4)');
+  if (!daPerso(g, state.persoActif, x, y + 12, 56, dir, Math.floor(a.marche * 8), !!a.enMarche)) { tnRect(g, x - 9, y - 20, 18, 30, c); tnDisc(g, x, y - 24, 9, '#f1cfae'); }
   // la lanterne, tenue du côté où on regarde
-  const lx = x + (a.dir.x >= 0 ? 13 : -13), ly = y + 1 + Math.sin(a.t * 6) * 1;
-  tnRect(g, lx - 3, ly - 6, 1, 3, '#ffd76b'); tnRect(g, lx + 2, ly - 6, 1, 3, '#ffd76b'); tnRect(g, lx - 3, ly - 6, 6, 1, '#ffd76b');
-  tnRect(g, lx - 4, ly - 3, 8, 9, '#7a4a1e'); tnRect(g, lx - 3, ly - 2, 6, 7, '#ffe9a0'); tnRect(g, lx - 1, ly, 2, 3, '#ff9d3a');
+  const lx = Math.round((x + (a.dir.x >= 0 ? 14 : -14)) / 2) * 2, ly = Math.round((y - 2 + Math.sin(a.t * 6)) / 2) * 2;
+  tnRect(g, lx - 6, ly - 10, 12, 18, OUT); tnRect(g, lx - 2, ly - 14, 4, 4, '#ffd76b');
+  tnRect(g, lx - 4, ly - 8, 8, 14, '#c58f52'); tnRect(g, lx - 4, ly - 4, 8, 8, '#ffe9a0'); tnRect(g, lx - 2, ly - 2, 4, 6, '#ff9d3a');
 }
 function lanterneDraw(a, g, tn) {
   g.fillStyle = '#05030c'; g.fillRect(0, 0, 800, 500);
   g.drawImage(a.sol, 0, 0, 800, 500);
   // pierre tombale (clin d'œil : l'heure du vol du cookie)
-  tnRect(g, 66, 238, 36, 30, '#1b1534'); tnRect(g, 70, 232, 28, 8, '#1b1534'); tnRect(g, 72, 236, 24, 3, '#3a2e68');
-  g.fillStyle = '#6a58b0'; g.font = 'bold 12px monospace'; g.textAlign = 'center'; g.fillText('R.I.P', 84, 252); g.fillText('22h13', 84, 264);
+  daCadre(g, 62, 232, 44, 40, '#4a3e78', 2); tnRect(g, 66, 236, 36, 2, '#6f5cb0');
+  daTexte(g, 'R.I.P', 84, 246, '#c9b8f5', 2, { contour: false }); daTexte(g, '22h13', 84, 260, '#c9b8f5', 2, { contour: false });
   // brume
   for (const m of a.mist) { const x = (m.x + a.t * m.v) % 900 - 50; tnHalo(g, x, m.y, m.r, '150,120,255', 0.05); }
   // objets triés par hauteur (profondeur)
@@ -252,10 +250,8 @@ function lanterneDraw(a, g, tn) {
   dk.fillStyle = 'rgba(3,1,10,0.965)'; dk.fillRect(0, 0, 800, 500);
   dk.globalCompositeOperation = 'destination-out';
   const R = a.light * (1 + 0.025 * Math.sin(a.t * 13) + 0.015 * Math.sin(a.t * 31));
-  const trou = (x, y, r, a0) => {
-    const gr = dk.createRadialGradient(x, y, r * 0.12, x, y, r);
-    gr.addColorStop(0, 'rgba(0,0,0,' + a0 + ')'); gr.addColorStop(0.55, 'rgba(0,0,0,' + (a0 * 0.8) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    dk.fillStyle = gr; dk.beginPath(); dk.arc(x, y, r, 0, 6.2832); dk.fill();
+  const trou = (x, y, r, a0) => {   // la lumière en paliers nets (comme des cercles dessinés en pixels), plus de dégradé flou
+    for (const [k, v] of [[1, 0.3], [0.84, 0.4], [0.68, 0.55], [0.52, 1]]) daDisque(dk, x, y, r * k, 'rgba(0,0,0,' + (a0 * v).toFixed(3) + ')');
   };
   trou(a.px + (a.dir.x >= 0 ? 8 : -8), a.py - 2, R, 1);
   for (const v of a.vers) trou(v.x, v.y, 42, 0.85);
@@ -273,12 +269,10 @@ function lanterneDraw(a, g, tn) {
   for (const o of a.ombres) lanOmbreYeux(g, o, a.t);
 }
 function lanterneHud(a, ctx, tn) {
-  // jauge de lumière (en bas à droite, discrète)
+  // jauge de lumière (en bas à droite)
   const k = (a.light - LAN.LUM_MIN) / (LAN.LUM_MAX - LAN.LUM_MIN);
-  ctx.save(); ctx.fillStyle = 'rgba(6,3,14,0.6)'; ctx.fillRect(TN.W - 150, TN.H - 30, 138, 20);
-  ctx.fillStyle = k > 0.4 ? '#ffd76b' : '#ff8a5a'; ctx.fillRect(TN.W - 146, TN.H - 26, 130 * Math.max(0.04, k), 12);
-  ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#1a1020'; ctx.fillText('LUMIÈRE', TN.W - 142, TN.H - 20);
-  ctx.restore();
+  daJauge(ctx, TN.W - 156, TN.H - 28, 140, 12, Math.max(0.04, k), k > 0.4 ? '#ffd23f' : '#ff8a5a');
+  daTexte(ctx, 'LUMIÈRE', TN.W - 86, TN.H - 46, '#ffe9a0', 2);
 }
 
 TN_ACTS[0] = {

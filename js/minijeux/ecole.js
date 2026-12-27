@@ -17,7 +17,7 @@
    Chaque épreuve est un objet rangé dans EC_ACTS : { num, nom, sous, tips, init(a, rnd, ec), click(a, x, y, ec), key(a, k, ec) (facultatif),
    step(a, dt, ec) -> 'hit' | 'win' | null, onHit(a, ec), pos(a), draw(a, g, ec), hud(a), drawHud(a, ctx, ec) (facultatif) }.
    La logique (click / step) ne touche jamais au dessin : elle se teste sans navigateur. Les petits outils (tnRng, tnTexte, tnBurst…) viennent de tenebres.js.
-   Le décor est dessiné en basse résolution (400×250) puis agrandi sans lissage : même look pixel art que le hub et les Ténèbres.
+   Le décor est dessiné en basse résolution (400×250) puis agrandi sans lissage, les panneaux et le texte viennent de da-pixel.js : même DA que le hub.
    ===================================================================== */
 const EC = { W: 800, H: 500, LW: 400, LH: 250, CRAYONS: 4, CARTE_AUTO: 9 };
 const EC_ACTS = [];   // remplis par ecole-paires.js, ecole-cloches.js, ecole-intrus.js (dans cet ordre)
@@ -44,56 +44,28 @@ function ecFond(g) {
   tnRect(g, 16, H - 38, W - 32, 22, '#7a5430'); tnRect(g, 16, H - 38, W - 32, 4, '#b88a50');   // le rebord
   tnRect(g, 60, H - 46, 30, 8, '#f4f1e6'); tnRect(g, 100, H - 45, 22, 7, '#e8a0a8'); tnRect(g, 128, H - 45, 18, 7, '#9fd0f0');   // trois craies
   tnRect(g, W - 130, H - 52, 70, 14, '#3b3b3b'); tnRect(g, W - 130, H - 52, 70, 5, '#e4c24a');                                    // la brosse
+  // quelques dessins à la craie dans les coins (discrets : on joue devant)
+  g.save(); g.globalAlpha = 0.28;
+  daTexte(g, '2+2=4', 84, 120, '#eef2e4', 2, { contour: false }); daTexte(g, 'A B C', 718, 116, '#eef2e4', 2, { contour: false });
+  daDisque(g, 70, 390, 16, '#f6e7a0'); for (let k = 0; k < 8; k++) daTrait(g, 70 + Math.cos(k * 0.785) * 22, 390 + Math.sin(k * 0.785) * 22, 70 + Math.cos(k * 0.785) * 32, 390 + Math.sin(k * 0.785) * 32, 4, '#f6e7a0');
+  daTexte(g, '♥ salle 211 ♥', 706, 396, '#f2b0c0', 2, { contour: false });
+  g.restore();
 }
-function ecCrayon(ctx, x, y, intact) {   // un crayon du HUD (entier = jaune, cassé = gris, en deux morceaux)
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.55);
-  if (intact) {
-    ctx.fillStyle = '#ff8aa0'; ctx.fillRect(-19, -4, 6, 8);
-    ctx.fillStyle = '#b8bcc4'; ctx.fillRect(-13, -4, 4, 8);
-    ctx.fillStyle = '#ffd23f'; ctx.fillRect(-9, -4, 20, 8);
-    ctx.fillStyle = '#f2a900'; ctx.fillRect(-9, 1, 20, 3);
-    ctx.fillStyle = '#f1d3a0'; ctx.beginPath(); ctx.moveTo(11, -4); ctx.lineTo(19, 0); ctx.lineTo(11, 4); ctx.fill();
-    ctx.fillStyle = '#2b2b33'; ctx.beginPath(); ctx.moveTo(16, -1.5); ctx.lineTo(19, 0); ctx.lineTo(16, 1.5); ctx.fill();
-  } else {
-    ctx.fillStyle = '#4a4a5c'; ctx.fillRect(-19, -4, 14, 8); ctx.fillRect(2, 3, 14, 6);
-    ctx.fillStyle = '#2b2b38'; ctx.fillRect(-5, -4, 3, 3); ctx.fillRect(-1, 5, 3, 3);
-  }
-  ctx.restore();
-}
+function ecCrayon(ctx, x, y, intact) { daIcone(ctx, 'crayon', x, y, intact); }   // un crayon du HUD (entier = jaune, cassé = gris)
 
 /* ---------- carte de titre d'une épreuve (plein écran, texte net) ---------- */
 function ecCarte(ctx, ec) {
-  const W = EC.W, H = EC.H, act = EC_ACTS[ec.act], t = ec.t, a = Math.min(1, t / 0.55);
+  const act = EC_ACTS[ec.act];
   ecFond(ctx);
-  ctx.fillStyle = 'rgba(8,20,16,0.5)'; ctx.fillRect(16, 16, W - 32, H - 32);
-  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 19px sans-serif'; tnTexte(ctx, 'L\'INTERRO DE LA SALLE 211', W / 2, 52, '#bfe3cf', '#0c1d18');
-  for (let i = 0; i < EC_ACTS.length; i++) { ctx.globalAlpha = a * (i <= ec.act ? 1 : 0.3); ecCrayon(ctx, W / 2 + (i - 1) * 46, 94, true); }   // les épreuves à venir sont pâles
-  ctx.globalAlpha = a;
-  ctx.font = 'bold 26px sans-serif'; tnTexte(ctx, 'ÉPREUVE ' + act.num + ' / ' + EC_ACTS.length, W / 2, 140, '#ffe38a', '#0c1d18');
-  ctx.font = 'bold 58px sans-serif'; ctx.shadowColor = '#e9f5d9'; ctx.shadowBlur = 14;
-  tnTexte(ctx, act.nom, W / 2, 205, '#f7f3e4', '#0c1d18'); ctx.shadowBlur = 0;
-  ctx.font = 'italic 23px sans-serif'; tnTexte(ctx, act.sous, W / 2, 255, '#cfe8d6', '#0c1d18');
-  ctx.font = '21px sans-serif';
-  let y = 310;
-  for (const tip of act.tips) {
-    for (const l of tnWrap(ctx, tip, 640)) { tnTexte(ctx, l, W / 2, y, '#fff6dd', '#0c1d18'); y += 28; }
-    y += 8;
-  }
-  if (t > 0.6 && Math.floor(t * 2) % 2 === 0) { ctx.font = 'bold 20px sans-serif'; tnTexte(ctx, tnTactile() ? '▶  Touche l\'écran pour commencer' : '▶  Clique ou appuie sur une touche pour commencer', W / 2, 462, '#ffe38a', '#0c1d18'); }
-  ctx.restore();
+  daCarte(ctx, {
+    theme: 'ardoise', quete: 'L\'INTERRO DE LA SALLE 211', n: EC_ACTS.length, i: ec.act, icone: 'crayon', etape: 'ÉPREUVE ' + act.num + ' / ' + EC_ACTS.length,
+    nom: act.nom, sous: act.sous, tips: act.tips, t: ec.t, prompt: tnTactile() ? '▶ Touche l\'écran pour commencer' : '▶ Clique ou appuie sur une touche'
+  });
 }
 
 /* ---------- barre du haut : crayons, épreuve, progression ---------- */
 function ecBarre(ctx, ec, act) {
-  ctx.save();
-  ctx.fillStyle = 'rgba(8,20,16,0.7)'; ctx.fillRect(0, 0, EC.W, 38);
-  for (let i = 0; i < EC.CRAYONS; i++) ecCrayon(ctx, 32 + i * 44, 20, i < ec.crayons);
-  ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = 'bold 18px sans-serif';
-  ctx.fillStyle = '#cfe8d6'; ctx.fillText('ÉPREUVE ' + act.num + ' · ' + act.nom.toUpperCase(), EC.W / 2, 20);
-  ctx.textAlign = 'right'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#ffe9a0';
-  ctx.fillText(act.hud(ec.a), EC.W - 14, 20);
-  ctx.restore();
+  daBarre(ctx, { theme: 'bois', icone: 'crayon', vies: ec.crayons, max: EC.CRAYONS, num: 'ÉPREUVE ' + act.num, nom: act.nom.toUpperCase(), droite: act.hud(ec.a) });
 }
 
 /* ---------- le jeu (interface attendue par noyau.js) ---------- */
@@ -170,6 +142,7 @@ function ecNote(s) {   // la note rouge de fin : 20/20 si aucun crayon cassé, -
 }
 function ecRender(ctx, canvas, s) {
   const ec = s.ec, W = EC.W, H = EC.H;
+  daImage(ctx);
   if (ec.phase === 'card') { ecCarte(ctx, ec); return; }
   const act = EC_ACTS[ec.act], g = ec.g;
   g.setTransform(0.5, 0, 0, 0.5, 0, 0);
@@ -180,35 +153,32 @@ function ecRender(ctx, canvas, s) {
   ctx.fillStyle = '#0b1a14'; ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingEnabled = false;
   const sh = ec.shake * 7;
-  ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+  ctx.translate(Math.round((Math.random() - 0.5) * sh / 2) * 2, Math.round((Math.random() - 0.5) * sh / 2) * 2);
   ctx.drawImage(ec.lo, 0, 0, W, H);
   ctx.restore();
   if (ec.flash > 0) { ctx.fillStyle = 'rgba(255,60,70,' + (ec.flash * 0.3).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
   ecBarre(ctx, ec, act);
   if (act.drawHud) act.drawHud(ec.a, ctx, ec);
   const ba = ec.a && ec.a.banner;
-  if (ba && ba.t > 0 && ec.phase === 'play') {
-    ctx.save(); ctx.globalAlpha = Math.min(1, ba.t * 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 26px sans-serif';
-    tnTexte(ctx, ba.text, W / 2, 104, ba.col || '#ffb3a8', '#0c1d18'); ctx.restore();
-  }
-  if (ec.phase === 'clear' || ec.phase === 'final' || ec.phase === 'dead') {
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (ec.phase === 'dead') {
-      ctx.fillStyle = 'rgba(8,20,16,' + Math.min(0.85, ec.t * 0.7).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = Math.min(1, ec.t * 2); ctx.font = 'bold 40px sans-serif'; tnTexte(ctx, 'LE DERNIER CRAYON CASSE…', W / 2, H / 2, '#ffb3a8', '#0c1d18');
-    } else if (ec.phase === 'clear') {
-      ctx.globalAlpha = Math.min(1, ec.t * 3) * Math.min(1, (2.1 - ec.t) * 3); ctx.font = 'bold 54px sans-serif'; ctx.shadowColor = '#e9f5d9'; ctx.shadowBlur = 20;
-      tnTexte(ctx, 'ÉPREUVE ' + act.num + ' RÉUSSIE', W / 2, H / 2 - 8, '#ffe9a0', '#0c1d18'); ctx.shadowBlur = 0;
-    } else {
-      // la fin : le texte s'efface dans les dernières 0,4 s et l'écran finit presque noir (le message de victoire s'affiche ensuite par-dessus)
-      const sortie = Math.min(1, Math.max(0, (3.4 - ec.t) * 2.5));
-      ctx.fillStyle = 'rgba(8,20,16,' + Math.min(0.92, Math.min(0.6, ec.t * 0.6) + (1 - sortie) * 0.5).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = Math.min(1, ec.t * 1.6) * sortie;
-      ctx.font = 'bold 44px sans-serif'; tnTexte(ctx, 'L\'INTERRO EST FINIE', W / 2, H / 2 - 70, '#f7f3e4', '#0c1d18');
-      ctx.save(); ctx.translate(W / 2, H / 2 + 8); ctx.rotate(-0.1); ctx.font = 'bold 84px sans-serif';
-      tnTexte(ctx, ecNote(s) + ' / 20', 0, 0, '#ff6b6b', '#2a0a0a'); ctx.restore();
-      ctx.font = 'italic 24px sans-serif'; tnTexte(ctx, 'Le Tableau noir se souvient de quelque chose…', W / 2, H / 2 + 92, '#cfe8d6', '#0c1d18');
-    }
+  if (ba && ba.t > 0 && ec.phase === 'play') daEtiquette(ctx, ba.text, W / 2, 104, ba.col || '#ffb3a8', 2, 'bois', Math.min(1, ba.t * 2));
+  if (ec.phase === 'dead') {
+    daVoile(ctx, Math.min(0.85, ec.t * 0.7), '8,20,16');
+    daGrandTitre(ctx, 'LE DERNIER CRAYON CASSE…', H / 2, 'bois', '#ffd0c8', Math.min(1, ec.t * 2));
+  } else if (ec.phase === 'clear') {
+    daGrandTitre(ctx, 'ÉPREUVE ' + act.num + ' RÉUSSIE', H / 2, 'bois', '#ffe9a0', Math.min(1, ec.t * 3) * Math.min(1, (2.1 - ec.t) * 3));
+  } else if (ec.phase === 'final') {
+    // la fin : la copie corrigée ; elle s'efface dans les dernières 0,4 s et l'écran finit presque noir (le message de victoire s'affiche ensuite par-dessus)
+    const sortie = Math.min(1, Math.max(0, (3.4 - ec.t) * 2.5));
+    daVoile(ctx, Math.min(0.92, Math.min(0.6, ec.t * 0.6) + (1 - sortie) * 0.5), '8,20,16');
+    ctx.save(); ctx.globalAlpha = Math.min(1, ec.t * 1.6) * sortie;
+    daGrandTitre(ctx, 'L\'INTERRO EST FINIE', 92, 'bois', '#fff6dd', ctx.globalAlpha);
+    daFeuille(ctx, 240, 150, 320, 250, DA_THEMES.bois);   // la copie
+    for (let y = 196; y < 380; y += 24) daR(ctx, 268, y, 264, 2, '#b8cbe0');
+    daR(ctx, 300, 164, 2, 222, '#e8a0a0');
+    daTexte(ctx, ecNote(s) + ' / 20', W / 2 + 12, 260, '#d63b3b', 6, { contour: false });
+    daR(ctx, 336, 300, 152, 4, '#d63b3b'); daR(ctx, 348, 308, 128, 4, '#d63b3b');
+    daTexte(ctx, 'Vu. Signé : le Tableau.', W / 2 + 12, 352, '#d63b3b', 2, { contour: false });
+    daTexte(ctx, 'Le Tableau noir se souvient de quelque chose…', W / 2, 436, '#cfe8d6', 2);
     ctx.restore();
   }
 }
@@ -223,6 +193,7 @@ MINIGAMES['ecole'] = {
       lo, g, phase: 'card', act: Math.min(zone.ecReprise || 0, EC_ACTS.length - 1), crayons: EC.CRAYONS, lost: 0,
       t: 0, time: 0, a: null, clicks: [], keysq: [], parts: [], flash: 0, shake: 0, confirm: false
     };
+    daCanvas(canvas);
     s.lastT = performance.now();
     s.ecLost = 0;
     s._kd = (e) => {

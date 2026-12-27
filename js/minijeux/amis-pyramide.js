@@ -105,37 +105,36 @@ AM_ACTS.push({
     const top = a.tour[a.tour.length - 1];
     if (a.cur && !a.cur.tombe) {
       const yTop = amyY(a, a.tour.length - 1);
-      ctx.save(); ctx.strokeStyle = 'rgba(255,246,220,0.35)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(top.x, yTop - H - 6); ctx.lineTo(top.x, yTop); ctx.moveTo(top.x + top.w, yTop - H - 6); ctx.lineTo(top.x + top.w, yTop); ctx.stroke(); ctx.restore();
+      for (let yy = yTop - H - 6; yy < yTop; yy += 8) { daR(ctx, Math.round(top.x / 2) * 2 - 1, yy, 2, 4, '#fff6dc'); daR(ctx, Math.round((top.x + top.w) / 2) * 2 - 1, yy, 2, 4, '#fff6dc'); }
     }
     // l'étage qui glisse (ou qui tombe)
     if (a.cur) amyEtage(ctx, a.cur.pote, a.cur.x, amyY(a, a.tour.length) + (a.cur.dy || 0), a.cur.w, H);
     for (const ch of a.chutes) { ctx.save(); ctx.globalAlpha = 0.9; amyEtage(ctx, ch.pote, ch.x, ch.y, ch.w, H); ctx.restore(); }
     // la jauge d'étages sur le côté
     const g = a.n / AMY.ETAGES;
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(AM.W - 26, 64, 12, 380);
-    ctx.fillStyle = '#ffd1e1'; ctx.fillRect(AM.W - 26, 64 + 380 * (1 - g), 12, 380 * g);
-    ctx.strokeStyle = '#1b0f22'; ctx.lineWidth = 2; ctx.strokeRect(AM.W - 26, 64, 12, 380);
-    if (a.n === 0 && am.t < 12) {
-      ctx.save(); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(am.time * 4); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 22px sans-serif';
-      tnTexte(ctx, tnTactile() ? 'Touche l\'écran pour lâcher l\'étage' : 'Clique (ou espace) pour lâcher l\'étage', AM.W / 2, 90, '#fff6dd', '#1b0f22'); ctx.restore();
-    }
+    daCadre(ctx, AM.W - 30, 60, 20, 388, '#4a2c18', 4);
+    if (g > 0) { const h = Math.round(380 * g / 2) * 2; daR(ctx, AM.W - 26, 444 - h, 12, h, '#ff8fb1'); daR(ctx, AM.W - 26, 444 - h, 4, h, '#ffc4d6'); }
+    for (let k = 1; k < AMY.ETAGES; k++) daR(ctx, AM.W - 26, 444 - Math.round(k * 380 / AMY.ETAGES / 2) * 2, 12, 2, 'rgba(30,22,18,0.45)');
+    if (a.n === 0 && am.t < 12) daEtiquette(ctx, tnTactile() ? 'Touche l\'écran pour lâcher l\'étage' : 'Clique (ou espace) pour lâcher l\'étage', AM.W / 2, 78, '#fff6dd', 2, 'bois', 0.75 + 0.25 * Math.sin(am.time * 4));
   },
   hud(a) { return 'Étage ' + a.n + ' / ' + AMY.ETAGES; }
 });
 
 // un étage = une rangée de photos de potes, coupée net aux bords
 function amyEtage(ctx, pote, x, y, w, h) {
+  x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2; w = Math.round(w / 2) * 2;
   ctx.save();
   ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   for (let tx = x; tx < x + w; tx += h) amTuile(ctx, pote, tx, y, h);
   ctx.restore();
-  ctx.strokeStyle = '#1b1320'; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+  daR(ctx, x, y, w, 2, OUT); daR(ctx, x, y + h - 2, w, 2, OUT); daR(ctx, x, y, 2, h, OUT); daR(ctx, x + w - 2, y, 2, h, OUT);
 }
-function amyCanape(ctx, x, y, w, h) {   // le canapé tout en bas : le socle de la pyramide
-  ctx.fillStyle = '#1b1320'; ctx.fillRect(x - 6, y - 2, w + 12, h + 2);
-  ctx.fillStyle = '#9b3d5f'; ctx.fillRect(x - 4, y, w + 8, h);
-  ctx.fillStyle = '#c0587f'; ctx.fillRect(x - 4, y, w + 8, 10);
-  ctx.fillStyle = '#7a2d49'; ctx.fillRect(x + w / 2 - 1, y + 10, 3, h - 10);   // la couture entre les deux coussins
-  ctx.fillStyle = '#4a2a14'; ctx.fillRect(x - 6, y + h - 4, 14, 6); ctx.fillRect(x + w - 8, y + h - 4, 14, 6);   // les pieds
+function amyCanape(ctx, x, y, w, h) {   // le canapé tout en bas : le socle de la pyramide (comme les bancs du hub, en plus moelleux)
+  x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2; w = Math.round(w / 2) * 2;
+  daCadre(ctx, x - 28, y - 10, 30, h + 14, '#a8435a', 4); daCadre(ctx, x + w - 2, y - 10, 30, h + 14, '#a8435a', 4);   // les accoudoirs
+  daR(ctx, x - 24, y - 6, 22, 4, '#e06f86'); daR(ctx, x + w + 2, y - 6, 22, 4, '#e06f86');
+  daCadre(ctx, x - 4, y - 2, w + 8, h + 6, '#c65d72', 4);
+  daR(ctx, x, y + 2, w, 4, '#e98a9e'); daR(ctx, x, y + h - 6, w, 6, '#8e3550');
+  daR(ctx, x + w / 2 - 2, y + 2, 4, h - 4, '#8e3550');   // la couture entre les deux coussins
+  daCadre(ctx, x - 22, y + h + 4, 14, 10, '#7a4f28', 2); daCadre(ctx, x + w + 8, y + h + 4, 14, 10, '#7a4f28', 2);   // les pieds
 }

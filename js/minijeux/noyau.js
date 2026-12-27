@@ -62,7 +62,7 @@ function mgFitCanvas() {
   cont.classList.toggle('mg-wide', wide);
   cont.style.setProperty('--mg-marge', Math.max(0, marge - 12) + 'px');
   // sur ordinateur (souris) le jeu n'est jamais agrandi au-delà de sa taille interne (comme avant) ; en mode plein écran il prend toute la place
-  const w = Math.floor(Math.min(box.clientWidth, box.clientHeight * ratio, court ? 1e9 : c.width));
+  const w = Math.floor(Math.min(box.clientWidth, box.clientHeight * ratio, court ? 1e9 : (+c.dataset.largeur || c.width)));
   c.style.width = w + 'px'; c.style.height = Math.floor(w / ratio) + 'px';
 }
 if (window.ResizeObserver) new ResizeObserver(() => mgFitCanvas()).observe(document.getElementById('miniGameContainer'));
@@ -131,6 +131,8 @@ function actuallyLaunch(mg, zone, mgCanvas, mgDOM, mgStateRef) {
   mgStateRef.startTime = performance.now(); // le chrono du record démarre APRÈS la fiche d'instructions
   Snd.music((zone.quete.type === 'rythme' || zone.quete.type === 'ecole' || zone.quete.type === 'amis') ? null : (zone.quete.type === 'tenebres' ? 'ombre' : 'mini')); // le rythme a sa propre musique, les Ténèbres aussi ; l'interro de l'École est muette (les cloches jouent la mélodie)
   if (mg.type === 'canvas') {
+    // remise à zéro du canevas : un jeu précédent a pu le passer en double définition (da-pixel.js)
+    mgCanvas.width = 800; mgCanvas.height = 500; delete mgCanvas.dataset.largeur; delete mgCanvas.dataset.hauteur;
     mgCanvas.style.display = 'block';
     activeMiniGame = mg;
     mg.init(mgCanvas, zone, mgStateRef);

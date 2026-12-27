@@ -94,13 +94,45 @@ function fbEntree(a, ev, fm) {
   } else if (a.coups > a.limite) a.ev = 'hit';
 }
 
-function fbFondCave(ctx) {   // la cave de Mamie : murs de pierre, étagère en bois
-  const W = FM.W, H = FM.H;
-  ctx.fillStyle = '#3b3430'; ctx.fillRect(0, 0, W, H);
-  for (let y = 0; y < H - 40; y += 36) for (let x = ((y / 36) % 2) * 40 - 40; x < W; x += 80) { ctx.fillStyle = tnHash(x, y) > 0.5 ? '#463e38' : '#3f3833'; ctx.fillRect(x + 2, y + 2, 76, 32); }
-  ctx.fillStyle = '#2a211a'; ctx.fillRect(0, H - 40, W, 40);
-  ctx.fillStyle = '#6a4326'; ctx.fillRect(0, 392, W, 14); ctx.fillStyle = '#8a5a30'; ctx.fillRect(0, 392, W, 4);   // l'étagère
-  ctx.fillStyle = '#3a2412'; ctx.fillRect(60, 406, 14, 54); ctx.fillRect(W - 74, 406, 14, 54);
+function fbPeindreCave(g) {   // la cave de Mamie : grosses pierres, étagère, tonneaux, lampe
+  aR(g, 0, 0, 400, 250, '#2b2420');
+  for (let y = 0, k = 0; y < 218; y += 18, k++) for (let x = -((k % 2) * 20); x < 400; ) {
+    const w = 26 + Math.floor(hash2(x + 60, y, 9) * 5) * 4, h = hash2(x + 7, y, 4);
+    aR(g, x + 1, y + 1, w - 2, 16, h < 0.33 ? '#6e6258' : h < 0.66 ? '#766a5e' : '#665b52');
+    aR(g, x + 1, y + 1, w - 2, 2, '#8a7d6f'); aR(g, x + 1, y + 1, 2, 16, '#83766a'); aR(g, x + 1, y + 15, w - 2, 2, '#544a43'); aR(g, x + w - 3, y + 3, 2, 14, '#564c45');
+    if (h > 0.82) { aR(g, x + 6, y + 8, 6, 1, '#4a413a'); aR(g, x + 11, y + 9, 3, 1, '#4a413a'); }
+    x += w;
+  }
+  // la lampe pendue et sa lumière en paliers
+  g.globalAlpha = 0.07; aDisc(g, 200, 46, 92, '#ffd98a'); aDisc(g, 200, 46, 62, '#ffd98a'); aDisc(g, 200, 46, 36, '#ffd98a'); g.globalAlpha = 1;
+  aR(g, 200, 20, 1, 18, OUT); aR(g, 193, 38, 15, 7, OUT); aR(g, 194, 39, 13, 5, '#a8723a'); aDisc(g, 200, 47, 4, OUT); aDisc(g, 200, 47, 3, '#fff0a8');
+  // toile d'araignée
+  for (let i = 0; i < 28; i++) { aP(g, i, 20 + Math.floor((i - 28) * (i - 28) / 40), '#b8aca0'); aP(g, Math.floor(i * i / 60), 20 + 28 - i, '#b8aca0'); }
+  for (let i = 0; i < 20; i++) aP(g, i, 40 - i, '#8a7f74');
+  // le sol en terre battue
+  aR(g, 0, 217, 400, 33, '#5a4030'); aR(g, 0, 217, 400, 1, OUT); aR(g, 0, 218, 400, 2, '#765640');
+  for (let i = 0; i < 120; i++) aR(g, Math.floor(hash2(i, 1, 5) * 400), 222 + Math.floor(hash2(i, 2, 5) * 26), 2, 1, hash2(i, 3, 5) < 0.5 ? '#46301f' : '#7a5a42');
+  // l'étagère et ses pieds
+  for (const x of [32, 362]) { aR(g, x - 1, 202, 9, 30, OUT); aR(g, x, 203, 7, 28, '#6b4428'); aR(g, x, 203, 2, 28, '#8a5c38'); }
+  aR(g, 0, 195, 400, 9, OUT); aR(g, 0, 196, 400, 7, '#a8723a'); aR(g, 0, 196, 400, 2, '#d39b55'); aR(g, 0, 201, 400, 2, '#7a4f28');
+  // deux tonneaux dans les coins
+  for (const x of [6, 372]) {
+    aR(g, x - 1, 216, 24, 32, OUT); aR(g, x, 217, 22, 30, '#8a5a30'); aR(g, x + 3, 217, 4, 30, '#a8723a'); aR(g, x + 16, 217, 4, 30, '#6b4428');
+    aR(g, x - 1, 222, 24, 3, '#4a4a52'); aR(g, x - 1, 238, 24, 3, '#4a4a52'); aEll(g, x + 11, 217, 11, 2, '#6b4428');
+  }
+}
+function fbFondCave(ctx) { daDecor(ctx, 'cave', fbPeindreCave); }
+function fbBocal(ctx, x0, haut, bas, sel, plein) {   // un bocal à confiture : verre, reflet, couvercle en tissu à carreaux
+  const L = FB.TUBE_L;
+  daR(ctx, x0 - 4, haut + 6, L + 8, bas - haut - 6, OUT); daR(ctx, x0, bas - 2, L, 6, OUT);                 // contour
+  daR(ctx, x0 - 2, haut + 8, L + 4, bas - haut - 10, plein ? '#ffe9a0' : (sel ? '#e8f6ff' : '#9fc4d2'));     // bord du verre
+  daR(ctx, x0 + 2, haut + 10, L - 4, bas - haut - 14, plein ? '#8a6a30' : '#3e5560');                        // intérieur
+}
+function fbCouvercle(ctx, x0, y, plein) {
+  const L = FB.TUBE_L;
+  daCadre(ctx, x0 - 6, y - 12, L + 12, 18, '#f3efe2', 2);
+  for (let x = 0; x < L + 8; x += 8) { daR(ctx, x0 - 4 + x, y - 10, 4, 7, plein ? '#e0a82c' : '#d24a4a'); daR(ctx, x0 + x, y - 3, 4, 7, plein ? '#e0a82c' : '#d24a4a'); }
+  daR(ctx, x0 - 4, y + 2, L + 8, 2, '#8a5a30');   // la ficelle
 }
 
 FM_ACTS.push({
@@ -125,25 +157,21 @@ FM_ACTS.push({
     fbFondCave(ctx);
     const g = fbGeo(a);
     a.tubes.forEach((b, i) => {
-      const cx = g.cx[i], haut = FB.CAP * FB.SLOT + 12, bas = FB.TOP + haut, lift = a.sel === i ? -26 : 0, x0 = cx - FB.TUBE_L / 2;
+      const cx = g.cx[i], haut = FB.CAP * FB.SLOT + 12, bas = FB.TOP + haut, lift = a.sel === i ? -26 : 0, x0 = Math.round((cx - FB.TUBE_L / 2) / 2) * 2;
       const plein = b.length === FB.CAP && b.every(x => x === b[0]);
-      ctx.fillStyle = plein ? 'rgba(255,226,122,0.22)' : 'rgba(200,225,235,0.12)'; ctx.fillRect(x0, FB.TOP + lift, FB.TUBE_L, haut);
+      if (a.sel === i) daR(ctx, x0 + 6, FB.TOP + haut - 4, FB.TUBE_L - 12, 6, 'rgba(0,0,0,0.3)');
+      fbBocal(ctx, x0, FB.TOP + lift, bas + lift, a.sel === i, plein);
       b.forEach((id, k) => amTuile(ctx, id, x0 + 4, bas + lift - (k + 1) * FB.SLOT - 2, FB.SLOT - 2));
-      ctx.strokeStyle = a.sel === i ? '#fff6dc' : (plein ? '#ffd84a' : 'rgba(220,240,250,0.55)'); ctx.lineWidth = a.sel === i ? 4 : 3;
-      ctx.beginPath(); ctx.moveTo(x0, FB.TOP + lift); ctx.lineTo(x0, bas + lift - 8); ctx.quadraticCurveTo(x0, bas + lift, x0 + 10, bas + lift);
-      ctx.lineTo(x0 + FB.TUBE_L - 10, bas + lift); ctx.quadraticCurveTo(x0 + FB.TUBE_L, bas + lift, x0 + FB.TUBE_L, bas + lift - 8); ctx.lineTo(x0 + FB.TUBE_L, FB.TOP + lift); ctx.stroke();
-      ctx.fillStyle = plein ? '#ffd84a' : '#9aa7ae'; ctx.fillRect(x0 - 3, FB.TOP - 7 + lift, FB.TUBE_L + 6, 7);   // le couvercle
-      if (plein) { ctx.fillStyle = '#1b1320'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✓', cx, FB.TOP - 20 + lift); }
+      daR(ctx, x0 + 4, FB.TOP + 14 + lift, 4, haut - 30, 'rgba(255,255,255,0.3)'); daR(ctx, x0 + 4, bas + lift - 12, 4, 4, 'rgba(255,255,255,0.3)');   // le reflet du verre
+      fbCouvercle(ctx, x0, FB.TOP + lift, plein);
+      if (plein) daTexte(ctx, '✓', cx, FB.TOP - 28 + lift, '#8ee07a', 3);
     });
-    // le bouton « Annuler » et le compteur de coups
-    ctx.fillStyle = a.histo.length ? '#f3d6ff' : 'rgba(243,214,255,0.3)'; ctx.fillRect(FB_BTN.x, FB_BTN.y, FB_BTN.w, FB_BTN.h);
-    ctx.strokeStyle = '#1b0f22'; ctx.lineWidth = 3; ctx.strokeRect(FB_BTN.x, FB_BTN.y, FB_BTN.w, FB_BTN.h);
-    ctx.fillStyle = '#1b0f22'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('↶ Annuler', FB_BTN.x + FB_BTN.w / 2, FB_BTN.y + FB_BTN.h / 2);
-    if (a.coups === 0 && fm.t < 12 && a.sel < 0) { ctx.save(); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(fm.time * 4); ctx.font = 'bold 20px sans-serif'; tnTexte(ctx, 'Touche un bocal, puis celui où verser', FM.W / 2, 100, '#fff6dd', '#1b0f22'); ctx.restore(); }
+    // le bouton « Annuler »
+    daBouton(ctx, FB_BTN, '↶ Annuler', a.histo.length > 0);
+    if (a.coups === 0 && fm.t < 12 && a.sel < 0) daEtiquette(ctx, 'Touche un bocal, puis celui où verser', FM.W / 2, 90, '#fff6dd', 2, 'bois', 0.75 + 0.25 * Math.sin(fm.time * 4));
   },
   drawHud(a, ctx) {
-    ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
-    tnTexte(ctx, 'Coups : ' + a.coups + ' / ' + a.limite, FM.W - 52, 470, a.coups > a.limite * 0.8 ? '#ffb3bf' : '#fff6dd', '#1b0f22'); ctx.restore();
+    daEtiquette(ctx, 'Coups : ' + a.coups + ' / ' + a.limite, FM.W - 150, 430, a.coups > a.limite * 0.8 ? '#ffb3bf' : '#fff6dd', 2, 'bois');
   },
   hud(a) { return 'Étagère ' + (a.manche + 1) + ' / ' + FB.NIVEAUX.length + ' · ' + fbBocauxPleins(a) + ' / ' + FB.NIVEAUX[a.manche]; }
 });

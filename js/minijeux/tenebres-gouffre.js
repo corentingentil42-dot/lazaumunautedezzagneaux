@@ -144,9 +144,11 @@ function gouffreParoi(g, a, cote) {
     }
   }
 }
-function gouffrePiques(g, x0, x1, top) {   // rangée de piques le long du haut d'une corniche
-  g.fillStyle = '#7a63c8';
-  for (let x = x0; x < x1; x += 14) { g.beginPath(); g.moveTo(x, top + GOUF.PIQUES); g.lineTo(x + 7, top - 1); g.lineTo(x + 14, top + GOUF.PIQUES); g.closePath(); g.fill(); }
+function gouffrePiques(g, x0, x1, top) {   // rangée de piques (en escalier de pixels) le long du haut d'une corniche
+  for (let x = x0; x < x1; x += 14) {
+    const h = GOUF.PIQUES;
+    for (let k = 0; k < h + 2; k += 2) { const l = 2 + Math.round((k / h) * 5) * 2; g.fillStyle = OUT; g.fillRect(x + 6 - l / 2, top + k - 2, l + 2, 2); g.fillStyle = k < 4 ? '#c9b8f5' : '#7a63c8'; g.fillRect(x + 8 - l / 2, top + k - 1, Math.max(0, l - 2), 2); }
+  }
 }
 function gouffreBloc(g, x0, x1, y) {
   if (x1 <= x0) return;
@@ -159,37 +161,37 @@ function gouffreBloc(g, x0, x1, y) {
 function gouffreChauveSouris(g, b, t) {
   const x = b.x, y = b.by, bat = Math.sin(t * 16 + b.ph) > 0 ? 1 : -1;
   tnHalo(g, x, y, 40, '255,90,120', 0.18);
-  g.fillStyle = '#0e0720'; g.beginPath();
-  g.moveTo(x, y - 4); g.lineTo(x - 26, y - 8 * bat - 6); g.lineTo(x - 18, y + 2); g.lineTo(x - 11, y - 1); g.lineTo(x - 6, y + 6); g.lineTo(x, y + 2);
-  g.lineTo(x + 6, y + 6); g.lineTo(x + 11, y - 1); g.lineTo(x + 18, y + 2); g.lineTo(x + 26, y - 8 * bat - 6); g.closePath(); g.fill();
-  g.strokeStyle = '#6b47d6'; g.lineWidth = 1.5; g.stroke();
-  tnDisc(g, x, y, 7, '#0e0720'); tnRect(g, x - 5, y - 10, 3, 5, '#0e0720'); tnRect(g, x + 2, y - 10, 3, 5, '#0e0720');
-  tnRect(g, x - 4, y - 2, 3, 3, '#ff4a5e'); tnRect(g, x + 1, y - 2, 3, 3, '#ff4a5e');
+  const c = daPixeliser('chauve:' + bat, 30, 18, h => {
+    h.translate(15, 10); h.scale(0.55, 0.55);
+    h.fillStyle = '#1d1038'; h.beginPath();
+    h.moveTo(0, -5); h.lineTo(-27, -8 * bat - 7); h.lineTo(-19, 3); h.lineTo(-12, -1); h.lineTo(-6, 8); h.lineTo(0, 3); h.lineTo(6, 8); h.lineTo(12, -1); h.lineTo(19, 3); h.lineTo(27, -8 * bat - 7); h.closePath(); h.fill();
+    h.fillStyle = '#2e1a58'; h.beginPath(); h.arc(0, 0, 8, 0, 6.2832); h.fill(); h.fillRect(-7, -13, 4, 8); h.fillRect(3, -13, 4, 8);
+  }, '#8a6cf0');
+  daPose(g, c, x, y, 2);
+  tnRect(g, x - 6, y - 2, 4, 4, '#ff4a5e'); tnRect(g, x + 2, y - 2, 4, 4, '#ff4a5e');
 }
 function gouffreJoueur(g, a, t) {
   const x = a.x, y = GOUF.PY, c = a.couleur, pench = tnClamp(a.vx / GOUF.LAT, -1, 1);
   if (a.inv > 0 && Math.floor(t * 14) % 2 === 0) return;
   // le halo de la lanterne éclaire le puits autour
   tnHalo(g, x, y, 130, '255,196,100', 0.22);
-  const flot = Math.sin(t * 20) * 1.5;
-  // cape qui flotte vers le haut (on tombe)
-  g.fillStyle = cDark(c, 0.3); g.beginPath(); g.moveTo(x - 9, y - 2); g.lineTo(x - 15 - pench * 4, y - 22 + flot); g.lineTo(x - 4, y - 14); g.lineTo(x, y - 26 - flot); g.lineTo(x + 5, y - 14); g.lineTo(x + 15 - pench * 4, y - 22 + flot); g.lineTo(x + 9, y - 2); g.closePath(); g.fill();
-  tnDisc(g, x + pench * 2, y + 1, 9, c);
-  tnDisc(g, x + pench * 2, y + 7, 7, '#f1cfae');
-  tnRect(g, x + pench * 2 - 4, y + 5, 2, 3, '#1a1226'); tnRect(g, x + pench * 2 + 2, y + 5, 2, 3, '#1a1226');
-  tnRect(g, x + pench * 2 - 3, y + 10, 6, 2, '#a55');   // bouche ouverte : « aaaah »
-  // lanterne agrippée au-dessus de la tête
-  tnRect(g, x + 12, y - 12, 8, 9, '#7a4a1e'); tnRect(g, x + 13, y - 11, 6, 7, '#ffe9a0'); tnRect(g, x + 15, y - 9, 2, 3, '#ff9d3a');
+  // le perso actif, qui gigote en tombant ; des traits de vitesse au-dessus de lui
+  for (const [dx, k] of [[-12, 0], [0, 1], [12, 2]]) tnRect(g, x + dx - pench * 3, y - 46 - ((t * 90 + k * 17) % 16), 2, 10, 'rgba(220,205,255,0.55)');
+  const dir = pench < -0.35 ? 'left' : (pench > 0.35 ? 'right' : 'down');
+  if (!daPerso(g, state.persoActif, x, y + 18, 56, dir, Math.floor(t * 9), true)) { tnDisc(g, x, y, 10, c); tnDisc(g, x, y - 8, 8, '#f1cfae'); }
+  // la lanterne agrippée
+  const lx = Math.round((x + 18) / 2) * 2, ly = Math.round((y - 10) / 2) * 2;
+  tnRect(g, lx - 6, ly - 8, 12, 16, OUT); tnRect(g, lx - 4, ly - 6, 8, 12, '#c58f52'); tnRect(g, lx - 4, ly - 2, 8, 6, '#ffe9a0'); tnRect(g, lx - 2, ly - 2, 4, 6, '#ff9d3a');
   if (a.bouclier) {
-    g.strokeStyle = 'rgba(190,235,255,' + (0.7 + 0.3 * Math.sin(t * 9)).toFixed(2) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 20, 0, 6.2832); g.stroke();
-    tnHalo(g, x, y, 28, '150,210,255', 0.35);
+    const k = 0.7 + 0.3 * Math.sin(t * 9);
+    for (let i = 0; i < 28; i++) { const an = i / 28 * 6.2832 + t * 2; tnRect(g, Math.round((x + Math.cos(an) * 30) / 2) * 2 - 2, Math.round((y - 4 + Math.sin(an) * 32) / 2) * 2 - 2, 4, 4, 'rgba(190,235,255,' + k.toFixed(2) + ')'); }
+    tnHalo(g, x, y, 36, '150,210,255', 0.35);
   }
 }
 function gouffreDraw(a, g, tn) {
   const sy = wy => wy - a.depth + GOUF.PY;
   // fond : dégradé qui s'éclaircit quand on s'enfonce (la lueur du fond approche)
-  const fond = g.createLinearGradient(0, 0, 0, 500); fond.addColorStop(0, '#0d0720'); fond.addColorStop(1, '#241349');
-  g.fillStyle = fond; g.fillRect(0, 0, 800, 500);
+  for (let k = 0; k < 10; k++) { g.fillStyle = cMix('#0d0720', '#241349', k / 9); g.fillRect(0, k * 50, 800, 50); }
   // strates lointaines (parallaxe lente)
   for (let k = 0; k < 14; k++) {
     const y = ((k * 53 - a.depth * 0.3) % 742 + 742) % 742 - 120;
@@ -229,8 +231,8 @@ function gouffreDraw(a, g, tn) {
   const k = (a.t - (GOUF.DUREE - 2.1)) / 2.1;
   if (k > 0) {
     const y = 560 - tnClamp(k, 0, 1) * 440;
-    const lac = g.createLinearGradient(0, y, 0, 500); lac.addColorStop(0, '#6b47d6'); lac.addColorStop(0.15, '#2a1860'); lac.addColorStop(1, '#0c0720');
-    g.fillStyle = lac; g.fillRect(0, y, 800, 520 - y);
+    g.fillStyle = '#0c0720'; g.fillRect(0, y, 800, 520 - y);
+    for (const [dy, h, col] of [[0, 8, '#6b47d6'], [8, 14, '#4a2e9c'], [22, 30, '#2a1860'], [52, 50, '#1a1040']]) { g.fillStyle = col; g.fillRect(0, y + dy, 800, h); }
     tnHalo(g, 400, y, 420, '170,130,255', 0.35);
     for (let x = 0; x < 800; x += 20) { g.fillStyle = 'rgba(220,200,255,0.5)'; g.fillRect(x + (Math.sin(a.t * 3 + x) * 4), y + 4 + (x % 3) * 3, 10, 2); }
   }
@@ -238,12 +240,10 @@ function gouffreDraw(a, g, tn) {
 function gouffreHud(a, ctx, tn) {
   // barre de profondeur à droite : la boule dorée descend vers le fond
   const p = gouffreProg(a), x = TN.W - 22, y0 = 56, y1 = TN.H - 24;
-  ctx.save(); ctx.fillStyle = 'rgba(6,3,14,0.55)'; ctx.fillRect(x - 5, y0 - 6, 10, y1 - y0 + 12);
-  ctx.fillStyle = 'rgba(190,160,255,0.35)'; ctx.fillRect(x - 2, y0, 4, y1 - y0);
-  ctx.fillStyle = '#ffd76b'; ctx.beginPath(); ctx.arc(x, y0 + (y1 - y0) * p, 8, 0, 6.2832); ctx.fill();
-  ctx.strokeStyle = '#7a4a1e'; ctx.lineWidth = 2; ctx.stroke();
-  if (a.bouclier) { ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; tnTexte(ctx, '🌙 bouclier prêt', 14, 56, '#bfe9ff'); }
-  ctx.restore();
+  daCadre(ctx, x - 8, y0 - 8, 16, y1 - y0 + 16, '#2a2147', 2);
+  daR(ctx, x - 2, y0, 4, y1 - y0, 'rgba(190,160,255,0.45)');
+  daCadre(ctx, x - 8, Math.round((y0 + (y1 - y0) * p) / 2) * 2 - 8, 16, 16, '#ffd23f', 2);
+  if (a.bouclier) daEtiquette(ctx, '🌙 bouclier prêt', 108, 66, '#d6ecff', 2, 'pierre');
 }
 
 TN_ACTS[1] = {

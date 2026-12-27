@@ -72,10 +72,8 @@ EC_ACTS.push({
   hud(a) { return 'Paires ' + a.trouvees + ' / ' + EC_PAIRES.PAIRES; },
   drawHud(a, ctx) {
     const P = EC_PAIRES, restants = P.LIBRES - a.rates;
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
-    if (restants > 0) tnTexte(ctx, 'Essais ratés gratuits : ' + restants + ' / ' + P.LIBRES, EC.W / 2, 64, '#cfe8d6', '#0c1d18');
-    else tnTexte(ctx, 'Plus d\'essais gratuits : chaque essai raté casse un crayon !', EC.W / 2, 64, '#ffb3a8', '#0c1d18');
-    ctx.restore();
+    if (restants > 0) daTexte(ctx, 'Essais ratés gratuits : ' + restants + ' / ' + P.LIBRES, EC.W / 2, 60, '#cfe8d6', 2);
+    else daTexte(ctx, 'Chaque essai raté casse un crayon !', EC.W / 2, 60, '#ffb3a8', 2);
   },
   draw(a, g, ec) {
     const P = EC_PAIRES;
@@ -90,8 +88,9 @@ EC_ACTS.push({
         tnRect(g, cx - rx, y - ry, rx * 2, ry * 2, '#3f63b8');
         tnRect(g, cx - rx + 6 * w, y - ry + 6, Math.max(0, rx * 2 - 12 * w), ry * 2 - 12, '#5b82d8');
         if (w > 0.35) {
-          tnRect(g, cx - 28 * w, y - 22, 56 * w, 34, '#f6f1df'); tnRect(g, cx - 20 * w, y - 12, 40 * w, 4, '#9aa6c4'); tnRect(g, cx - 20 * w, y - 2, 28 * w, 4, '#9aa6c4');
+          tnRect(g, cx - 30 * w, y - 24, 60 * w, 38, '#1e1612'); tnRect(g, cx - 28 * w, y - 22, 56 * w, 34, '#f6f1df'); tnRect(g, cx - 20 * w, y - 12, 40 * w, 4, '#9aa6c4'); tnRect(g, cx - 20 * w, y - 2, 28 * w, 4, '#9aa6c4');   // l'étiquette du cahier
           tnRect(g, cx - rx + 6, y - ry + 6, 4, ry * 2 - 12, '#2c468a');                          // la reliure
+          for (let k = -ry + 14; k < ry - 6; k += 16) { tnRect(g, cx - rx - 6, y + k, 12, 6, '#1e1612'); tnRect(g, cx - rx - 4, y + k + 2, 8, 2, '#d7dbe2'); }   // les spirales
         }
       } else {                                                                                     // face : feuille + objet
         tnRect(g, cx - rx, y - ry, rx * 2, ry * 2, c.etat === 'paire' ? '#e4f6dc' : '#fff6dc');

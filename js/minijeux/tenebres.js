@@ -37,14 +37,15 @@ function tnDir(k) {   // flèches ou ZQSD / WASD -> {x, y} dans {-1, 0, 1}
 const tnClamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const tnLerp = (a, b, t) => a + (b - a) * t;
 function tnHash(x, y) { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
-function tnDisc(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
+function tnDisc(g, x, y, r, col) { daDisque(g, x, y, r, col); }
 function tnRect(g, x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
-function tnEll(g, x, y, rx, ry, col) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill(); }
-// halo lumineux additif (les couleurs s'ajoutent : jamais de bord dur)
+function tnEll(g, x, y, rx, ry, col) { daOvale(g, x, y, rx, ry, col); }
+// halo lumineux en paliers (trois disques en gros pixels, les couleurs s'ajoutent : lumière « pixel art », jamais de flou)
 function tnHalo(g, x, y, r, rgb, a0) {
-  const gr = g.createRadialGradient(x, y, 0, x, y, r);
-  gr.addColorStop(0, 'rgba(' + rgb + ',' + a0 + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
-  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const col = 'rgba(' + rgb + ',' + (a0 * 0.24).toFixed(3) + ')';
+  daDisque(g, x, y, r * 0.8, col); daDisque(g, x, y, r * 0.55, col); daDisque(g, x, y, r * 0.3, col);
+  g.restore();
 }
 function tnWrap(ctx, texte, largeur) {
   const mots = String(texte).split(' '), lignes = []; let cur = '';
@@ -55,9 +56,9 @@ function tnWrap(ctx, texte, largeur) {
   if (cur) lignes.push(cur);
   return lignes;
 }
-function tnTexte(ctx, t, x, y, col, contour) {   // texte avec liseré sombre : lisible sur n'importe quel fond
-  ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = contour || 'rgba(8,4,20,0.9)'; ctx.strokeText(t, x, y);
-  ctx.fillStyle = col; ctx.fillText(t, x, y);
+function tnTexte(ctx, t, x, y, col, contour) {   // texte en police pixel ; la taille suit celle demandée dans ctx.font, l'alignement ctx.textAlign
+  const px = parseFloat((/(\d+(\.\d+)?)px/.exec(ctx.font) || [0, 20])[1]);
+  daTexte(ctx, t, x, y, col, px <= 23 ? 2 : (px <= 36 ? 3 : (px <= 50 ? 4 : 5)), { align: ctx.textAlign === 'left' || ctx.textAlign === 'start' ? 'left' : (ctx.textAlign === 'right' ? 'right' : 'center'), contour });
 }
 const tnTactile = () => document.body.classList.contains('touch');
 
@@ -83,63 +84,40 @@ function tnPartsDraw(tn, g) {
   g.globalAlpha = 1;
 }
 
-/* ---------- la lanterne du HUD (pleine = lumineuse, perdue = éteinte) ---------- */
-function tnLanterneIcone(ctx, x, y, pleine, t) {
-  ctx.save(); ctx.translate(x, y);
-  ctx.strokeStyle = pleine ? '#ffd76b' : '#4b4560'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(0, -9, 7, Math.PI, 0); ctx.stroke();                 // anse
-  ctx.fillStyle = pleine ? '#7a4a1e' : '#2c2840'; ctx.fillRect(-9, -9, 18, 4); ctx.fillRect(-9, 11, 18, 4);   // chapeau et socle
-  ctx.fillStyle = pleine ? '#ffe9a0' : '#1c1830'; ctx.fillRect(-7, -5, 14, 16);                                 // verre
-  if (pleine) {
-    const f = 0.85 + 0.15 * Math.sin(t * 9 + x);
-    ctx.fillStyle = '#ff9d3a'; ctx.beginPath(); ctx.ellipse(0, 4, 4 * f, 7 * f, 0, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.ellipse(0, 6, 2 * f, 4 * f, 0, 0, 6.2832); ctx.fill();
-    const gr = ctx.createRadialGradient(0, 3, 0, 0, 3, 30); gr.addColorStop(0, 'rgba(255,200,90,0.35)'); gr.addColorStop(1, 'rgba(255,200,90,0)');
-    ctx.fillStyle = gr; ctx.fillRect(-30, -27, 60, 60);
+/* ---------- le décor de la carte d'un acte : un mur de crypte, deux torches, quelques lucioles ---------- */
+function tnDecorCrypte(g) {
+  aR(g, 0, 0, 400, 250, '#140e26');
+  for (let y = 0, k = 0; y < 250; y += 16, k++) for (let x = -((k % 2) * 16); x < 400; x += 32) {
+    const h = hash2(x + 40, y, 3);
+    aR(g, x, y, 31, 15, h < 0.3 ? '#1d1636' : h < 0.7 ? '#19132f' : '#211a3d');
+    aR(g, x, y, 31, 1, '#2b2250'); aR(g, x, y + 14, 31, 1, '#120d22');
   }
-  ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(-7, -5, 1, 16); ctx.fillRect(0, -5, 1, 16); ctx.fillRect(6, -5, 1, 16);
-  ctx.restore();
+  aR(g, 0, 232, 400, 18, '#0d0919'); aR(g, 0, 232, 400, 1, '#3a2e68');
+  for (const x of [14, 386]) {   // les supports des torches
+    aR(g, x - 3, 110, 7, 22, OUT); aR(g, x - 2, 111, 5, 20, '#6b4a2c'); aR(g, x - 5, 106, 11, 6, OUT); aR(g, x - 4, 107, 9, 4, '#8a6a48');
+  }
+}
+function tnFlamme(ctx, x, y, t) {
+  tnHalo(ctx, x, y, 70, '255,150,60', 0.5);
+  const f = Math.floor(t * 8) % 3;
+  daDisque(ctx, x, y + 4, 12, OUT); daDisque(ctx, x, y + 4, 10, '#ff8a2a'); daR(ctx, x - 4 + (f - 1) * 2, y - 14 - f * 2, 8, 14, '#ff8a2a');
+  daDisque(ctx, x, y + 6, 6, '#ffd23f'); daR(ctx, x - 2, y - 6 - f * 2, 4, 8, '#ffd23f');
 }
 
-/* ---------- carte de titre d'un acte (plein écran, texte net) ---------- */
+/* ---------- carte de titre d'un acte (écran d'intro commun : da-pixel.js) ---------- */
 function tnCarte(ctx, tn) {
-  const W = TN.W, H = TN.H, act = TN_ACTS[tn.act], t = tn.t, a = Math.min(1, t / 0.55);
-  const fond = ctx.createLinearGradient(0, 0, 0, H); fond.addColorStop(0, '#07040f'); fond.addColorStop(1, '#1a0d33');
-  ctx.fillStyle = fond; ctx.fillRect(0, 0, W, H);
-  // ciel de poussières : positions fixes, scintillement
-  for (let i = 0; i < 70; i++) {
-    const x = tnHash(i, 1) * W, y = ((tnHash(i, 2) * H) - t * (6 + tnHash(i, 3) * 14) + H * 4) % H, tw = 0.35 + 0.65 * Math.abs(Math.sin(t * (1 + tnHash(i, 4) * 2) + i));
-    ctx.fillStyle = 'rgba(190,150,255,' + (0.18 * tw * a).toFixed(3) + ')'; ctx.fillRect(x, y, 2, 2);
-  }
-  const halo = ctx.createRadialGradient(W / 2, 190, 10, W / 2, 190, 330); halo.addColorStop(0, 'rgba(120,70,220,' + (0.34 * a) + ')'); halo.addColorStop(1, 'rgba(120,70,220,0)');
-  ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 19px sans-serif'; tnTexte(ctx, 'LA DESCENTE DES TÉNÈBRES', W / 2, 52, '#b9a2f0');
-  for (let i = 0; i < TN_ACTS.length; i++) tnLanterneIcone(ctx, W / 2 + (i - 1) * 46, 92, i <= tn.act, t);
-  ctx.font = 'bold 26px sans-serif'; tnTexte(ctx, 'ACTE ' + act.num + ' / ' + (TN_ACTS.length === 3 ? 'III' : TN_ACTS.length), W / 2, 140, '#ffd76b');
-  ctx.font = 'bold 60px sans-serif'; ctx.shadowColor = '#8a5cff'; ctx.shadowBlur = 26;
-  tnTexte(ctx, act.nom, W / 2, 205, '#f1e8ff'); ctx.shadowBlur = 0;
-  ctx.font = 'italic 23px sans-serif'; tnTexte(ctx, act.sous, W / 2, 255, '#d3c2ff');
-  ctx.font = '21px sans-serif';
-  let y = 312;
-  for (const tip of act.tips) {
-    for (const l of tnWrap(ctx, tip, 640)) { tnTexte(ctx, l, W / 2, y, '#fff6dd'); y += 28; }
-    y += 8;
-  }
-  if (t > 0.6 && Math.floor(t * 2) % 2 === 0) { ctx.font = 'bold 20px sans-serif'; tnTexte(ctx, tnTactile() ? '▶  Touche l\'écran pour commencer' : '▶  Appuie sur une touche pour commencer', W / 2, 466, '#ffd76b'); }
-  ctx.restore();
+  const act = TN_ACTS[tn.act], t = tn.t;
+  daDecor(ctx, 'crypte', tnDecorCrypte);
+  for (const x of [28, 772]) tnFlamme(ctx, x, 206, t + x);
+  daCarte(ctx, {
+    theme: 'pierre', quete: 'LA DESCENTE DES TÉNÈBRES', n: TN_ACTS.length, i: tn.act, icone: 'lanterne', etape: 'ACTE ' + act.num + ' / III',
+    nom: act.nom, sous: act.sous, tips: act.tips, t, prompt: tnTactile() ? '▶ Touche l\'écran pour commencer' : '▶ Appuie sur une touche pour commencer'
+  });
 }
 
 /* ---------- barre du haut : lanternes, acte, progression ---------- */
 function tnBarre(ctx, tn, act) {
-  ctx.save();
-  ctx.fillStyle = 'rgba(6,3,14,0.62)'; ctx.fillRect(0, 0, TN.W, 38);
-  for (let i = 0; i < TN.LANTERNES; i++) tnLanterneIcone(ctx, 26 + i * 38, 21, i < tn.lanternes, tn.time);
-  ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.font = 'bold 18px sans-serif';
-  ctx.fillStyle = '#cdb8ff'; ctx.fillText('ACTE ' + act.num + ' · ' + act.nom.toUpperCase(), TN.W / 2, 20);
-  ctx.textAlign = 'right'; ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = '#ffe9a0';
-  ctx.fillText(act.hud(tn.a), TN.W - 14, 20);
-  ctx.restore();
+  daBarre(ctx, { theme: 'pierre', icone: 'lanterne', vies: tn.lanternes, max: TN.LANTERNES, num: 'ACTE ' + act.num, nom: act.nom.toUpperCase(), droite: act.hud(tn.a) });
 }
 
 /* ---------- le jeu (interface attendue par noyau.js) ---------- */
@@ -205,6 +183,7 @@ function tnTick(s, dt) {   // toute la logique d'un pas de temps (sans dessin : 
 }
 function tnRender(ctx, canvas, s) {
   const tn = s.tn, W = TN.W, H = TN.H;
+  daImage(ctx);
   if (tn.phase === 'card') { tnCarte(ctx, tn); return; }
   const act = TN_ACTS[tn.act], g = tn.g;
   g.setTransform(0.5, 0, 0, 0.5, 0, 0);
@@ -214,37 +193,26 @@ function tnRender(ctx, canvas, s) {
   ctx.fillStyle = '#05030c'; ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingEnabled = false;
   const sh = tn.shake * 8;
-  ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+  ctx.translate(Math.round((Math.random() - 0.5) * sh / 2) * 2, Math.round((Math.random() - 0.5) * sh / 2) * 2);
   ctx.drawImage(tn.lo, 0, 0, W, H);
   ctx.restore();
   if (tn.flash > 0) { ctx.fillStyle = 'rgba(255,40,70,' + (tn.flash * 0.34).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
-  // bords sombres (vignette) : resserre le regard sur l'action
-  const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.98); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.5)');
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   tnBarre(ctx, tn, act);
   if (act.drawHud) act.drawHud(tn.a, ctx, tn);
   const ba = tn.a && tn.a.banner;
-  if (ba && ba.t > 0 && tn.phase === 'play') {
-    ctx.save(); ctx.globalAlpha = Math.min(1, ba.t * 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 26px sans-serif';
-    tnTexte(ctx, ba.text, W / 2, 84, ba.col || '#ff8aa0'); ctx.restore();
-  }
-  if (tn.phase === 'clear' || tn.phase === 'final' || tn.phase === 'dead') {
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (tn.phase === 'dead') {
-      ctx.fillStyle = 'rgba(5,2,12,' + Math.min(0.85, tn.t * 0.7).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = Math.min(1, tn.t * 2); ctx.font = 'bold 40px sans-serif'; tnTexte(ctx, 'LA DERNIÈRE LANTERNE S\'ÉTEINT…', W / 2, H / 2, '#ff9fb0');
-    } else if (tn.phase === 'clear') {
-      ctx.globalAlpha = Math.min(1, tn.t * 3) * Math.min(1, (2.1 - tn.t) * 3); ctx.font = 'bold 54px sans-serif'; ctx.shadowColor = '#ffcf70'; ctx.shadowBlur = 24;
-      tnTexte(ctx, 'ACTE ' + act.num + ' RÉUSSI', W / 2, H / 2 - 8, '#ffe9a0'); ctx.shadowBlur = 0;
-    } else {
-      // la fin : le texte s'efface dans les dernières 0,4 s et l'écran finit presque noir (le message de victoire s'affiche ensuite par-dessus, sans texte fantôme derrière)
-      const sortie = Math.min(1, Math.max(0, (3.4 - tn.t) * 2.5));
-      ctx.fillStyle = 'rgba(8,4,20,' + Math.min(0.92, Math.min(0.6, tn.t * 0.6) + (1 - sortie) * 0.5).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = Math.min(1, tn.t * 1.6) * sortie; ctx.font = 'bold 46px sans-serif'; ctx.shadowColor = '#ffcf70'; ctx.shadowBlur = 24;
-      tnTexte(ctx, 'LES TÉNÈBRES SE DISSIPENT', W / 2, H / 2 - 10, '#ffe9a0'); ctx.shadowBlur = 0;
-      ctx.font = 'italic 24px sans-serif'; tnTexte(ctx, 'La Voix a quelque chose à te dire…', W / 2, H / 2 + 38, '#e6d6ff');
-    }
-    ctx.restore();
+  if (ba && ba.t > 0 && tn.phase === 'play') daEtiquette(ctx, ba.text, W / 2, 70, ba.col || '#ff8aa0', 2, 'pierre', Math.min(1, ba.t * 2));
+  if (tn.phase === 'dead') {
+    daVoile(ctx, Math.min(0.85, tn.t * 0.7), '8,4,18');
+    daGrandTitre(ctx, 'LA DERNIÈRE LANTERNE S\'ÉTEINT…', H / 2, 'pierre', '#ff9fb0', Math.min(1, tn.t * 2));
+  } else if (tn.phase === 'clear') {
+    daGrandTitre(ctx, 'ACTE ' + act.num + ' RÉUSSI', H / 2, 'pierre', '#ffe9a0', Math.min(1, tn.t * 3) * Math.min(1, (2.1 - tn.t) * 3));
+  } else if (tn.phase === 'final') {
+    // la fin : le texte s'efface dans les dernières 0,4 s et l'écran finit presque noir (le message de victoire s'affiche ensuite par-dessus, sans texte fantôme derrière)
+    const sortie = Math.min(1, Math.max(0, (3.4 - tn.t) * 2.5));
+    daVoile(ctx, Math.min(0.92, Math.min(0.6, tn.t * 0.6) + (1 - sortie) * 0.5), '8,4,20');
+    const a = Math.min(1, tn.t * 1.6) * sortie;
+    daGrandTitre(ctx, 'LES TÉNÈBRES SE DISSIPENT', H / 2 - 20, 'pierre', '#ffe9a0', a);
+    ctx.save(); ctx.globalAlpha = a; daTexte(ctx, 'La Voix a quelque chose à te dire…', W / 2, H / 2 + 52, '#e6d6ff', 2); ctx.restore();
   }
 }
 
@@ -258,6 +226,7 @@ MINIGAMES['tenebres'] = {
       lo, g, phase: 'card', act: Math.min(zone.tnReprise || 0, TN_ACTS.length - 1), lanternes: TN.LANTERNES, lost: 0,
       t: 0, time: 0, a: null, keys: {}, parts: [], flash: 0, shake: 0, confirm: false
     };
+    daCanvas(canvas);
     s.lastT = performance.now();
     s.tnLost = 0;
     s._kd = (e) => {

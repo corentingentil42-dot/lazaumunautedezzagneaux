@@ -12,7 +12,7 @@
    Budget de coups = GA.BUDGET[0] × minimum + GA.BUDGET[1] ; « Annuler » rend le dernier coup mais en compte un de plus. Budget dépassé : une pelote se défait et
    on repart d'un autre garage du même niveau. Logique pure (gaLire, gaPlage, entree, step) : testable sans navigateur.
    ===================================================================== */
-const GA = { CELL: 58, X0: 110, Y0: 92, BUDGET: [2, 6], NIV: ['facile', 'moyen', 'dur'], BTN: { x: 520, y: 340, w: 210, h: 46 } };
+const GA = { CELL: 58, X0: 110, Y0: 92, BUDGET: [2, 6], NIV: ['facile', 'moyen', 'dur'], BTN: { x: 566, y: 340, w: 188, h: 46 } };
 
 // ---- BANQUE (générée par outils/generer-garage.js ; ne pas éditer à la main) ----
 //BANQUE-DEBUT
@@ -70,28 +70,45 @@ function gaEntree(a, ev, fm) {
   }
 }
 
-function gaFond(ctx) {   // le garage : sol de béton, bandes jaunes, établi
-  const W = FM.W, H = FM.H;
-  ctx.fillStyle = '#4b4f57'; ctx.fillRect(0, 0, W, H);
-  for (let y = 0; y < H - 40; y += 50) for (let x = 0; x < W; x += 100) { ctx.fillStyle = ((x / 100 + y / 50) % 2) ? '#50545d' : '#484c54'; ctx.fillRect(x, y, 100, 50); }
-  ctx.fillStyle = '#34373d'; ctx.fillRect(0, H - 40, W, 40);
-  ctx.fillStyle = '#e8c23a'; for (let x = 0; x < W; x += 40) { ctx.save(); ctx.beginPath(); ctx.moveTo(x, H - 40); ctx.lineTo(x + 20, H - 40); ctx.lineTo(x + 10, H - 30); ctx.lineTo(x - 10, H - 30); ctx.closePath(); ctx.fill(); ctx.restore(); }
-  ctx.fillStyle = 'rgba(20,20,26,0.25)'; ctx.beginPath(); ctx.ellipse(700, 440, 60, 14, 0, 0, 6.2832); ctx.fill();   // une tache d'huile
+function gaPeindre(g) {   // le garage de Papy : mur avec panneau à outils, sol en béton, pneus, taches d'huile
+  aR(g, 0, 0, 400, 250, '#8d8c88');
+  for (let y = 40; y < 232; y += 32) for (let x = 0; x < 400; x += 48) { const h = hash2(x, y, 21); aR(g, x, y, 47, 31, h < 0.5 ? '#94938e' : '#8a8985'); aR(g, x, y, 47, 1, '#a6a59f'); aR(g, x, y + 30, 47, 1, '#77766f'); aR(g, x + 46, y, 1, 31, '#77766f'); }
+  for (let i = 0; i < 260; i++) aP(g, Math.floor(hash2(i, 1, 6) * 400), 40 + Math.floor(hash2(i, 2, 6) * 192), hash2(i, 3, 6) < 0.5 ? '#75746e' : '#b0afa8');
+  // le mur du haut et le panneau à outils
+  aR(g, 0, 0, 400, 40, '#a8553f'); for (let y = 4, k = 0; y < 40; y += 8, k++) { aR(g, 0, y, 400, 1, '#87412f'); for (let x = (k % 2) * 8; x < 400; x += 16) aR(g, x, y - 7, 1, 7, '#87412f'); }
+  aR(g, 0, 40, 400, 2, OUT); aR(g, 0, 42, 400, 3, 'rgba(0,0,0,0.2)');
+  // pneus empilés à droite
+  for (let k = 0; k < 3; k++) { const y = 222 - k * 10; aEll(g, 370, y, 19, 8, OUT); aEll(g, 370, y, 18, 7, '#33333a'); aEll(g, 370, y - 1, 9, 3, OUT); aEll(g, 370, y - 1, 8, 2, '#5a5a62'); aR(g, 356, y - 4, 8, 1, '#55555e'); }
+  // bidon d'huile et tache
+  aEll(g, 300, 226, 24, 6, 'rgba(30,26,22,0.35)'); aEll(g, 312, 229, 10, 3, 'rgba(30,26,22,0.35)');
+  aR(g, 9, 207, 20, 24, OUT); aR(g, 10, 208, 18, 22, '#3f74b8'); aR(g, 10, 208, 4, 22, '#6b9fdc'); aR(g, 10, 214, 18, 3, '#e8e0d0'); aR(g, 16, 204, 6, 4, OUT);
+  // la bande jaune et noire au sol
+  aR(g, 0, 232, 400, 18, OUT); for (let x = -18; x < 400; x += 20) for (let k = 0; k < 16; k++) aR(g, x + k, 249 - k - 0, 10, 1, '#f2c531');
 }
-function gaVoiture(ctx, car, i, drag) {
-  const C = GA.CELL, p = car.pos, x = GA.X0 + (car.h ? p : car.c) * C, y = GA.Y0 + (car.h ? car.r : p) * C, w = car.h ? car.len * C : C, h = car.h ? C : car.len * C;
-  const cible = car.id === 'A', col = cible ? '#e8b829' : amCouleur(car.pote);
-  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x + 6, y + 8, w - 8, h - 8);
-  ctx.fillStyle = '#1b1320'; ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
-  ctx.fillStyle = col; ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
-  ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(x + 6, y + 6, w - 12, 8);
-  ctx.fillStyle = '#1b1320';   // les roues
-  if (car.h) { for (const wx of [x + 10, x + w - 22]) { ctx.fillRect(wx, y + 2, 12, 5); ctx.fillRect(wx, y + h - 7, 12, 5); } }
-  else { for (const wy of [y + 10, y + h - 22]) { ctx.fillRect(x + 2, wy, 5, 12); ctx.fillRect(x + w - 7, wy, 5, 12); } }
-  const T = C - 18, tx = x + w / 2 - T / 2, ty = y + h / 2 - T / 2;
+function gaFond(ctx) { daDecor(ctx, 'garage', gaPeindre); }
+function gaVoiture(ctx, car, i, drag) {   // une voiture vue de dessus, en gros pixels, avec la photo sur le toit
+  const C = GA.CELL, p = car.pos, x = Math.round((GA.X0 + (car.h ? p : car.c) * C) / 2) * 2, y = Math.round((GA.Y0 + (car.h ? car.r : p) * C) / 2) * 2;
+  const w = car.h ? car.len * C : C, h = car.h ? C : car.len * C;
+  const cible = car.id === 'A', col = cible ? '#f2b925' : amCouleur(car.pote), sombre = cDark(col, 0.3), clair = cLight(col, 0.3);
+  daR(ctx, x + 8, y + 10, w - 12, h - 10, 'rgba(0,0,0,0.3)');
+  // les roues
+  if (car.h) for (const wx of [x + 10, x + w - 26]) { daR(ctx, wx, y + 2, 16, 8, OUT); daR(ctx, wx, y + h - 10, 16, 8, OUT); }
+  else for (const wy of [y + 10, y + h - 26]) { daR(ctx, x + 2, wy, 8, 16, OUT); daR(ctx, x + w - 10, wy, 8, 16, OUT); }
+  daCadre(ctx, x + 4, y + 4, w - 8, h - 8, col, 4);
+  daR(ctx, x + 8, y + 8, w - 16, 4, clair); daR(ctx, x + 8, y + 8, 4, h - 16, clair); daR(ctx, x + 8, y + h - 12, w - 16, 4, sombre); daR(ctx, x + w - 12, y + 12, 4, h - 20, sombre);
+  // pare-brise, lunette arrière, phares
+  const vitre = '#9fd4e8';
+  if (car.h) {
+    daCadre(ctx, x + w - 32, y + 12, 12, h - 24, vitre, 2); daCadre(ctx, x + 16, y + 14, 10, h - 28, vitre, 2);
+    daR(ctx, x + w - 8, y + 10, 4, 8, '#fff6c0'); daR(ctx, x + w - 8, y + h - 18, 4, 8, '#fff6c0'); daR(ctx, x + 4, y + 10, 4, 8, '#ff6a5a'); daR(ctx, x + 4, y + h - 18, 4, 8, '#ff6a5a');
+  } else {
+    daCadre(ctx, x + 12, y + 16, w - 24, 10, vitre, 2); daCadre(ctx, x + 14, y + h - 26, w - 28, 10, vitre, 2);
+    daR(ctx, x + 10, y + 4, 8, 4, '#fff6c0'); daR(ctx, x + w - 18, y + 4, 8, 4, '#fff6c0'); daR(ctx, x + 10, y + h - 8, 8, 4, '#ff6a5a'); daR(ctx, x + w - 18, y + h - 8, 8, 4, '#ff6a5a');
+  }
+  const T = Math.min(C - 18, 40), tx = Math.round((x + w / 2 - T / 2) / 2) * 2, ty = Math.round((y + h / 2 - T / 2) / 2) * 2;
   amTuile(ctx, car.pote, tx, ty, T);
-  if (cible) { ctx.strokeStyle = '#fff6c0'; ctx.lineWidth = 2; ctx.strokeRect(x + 7, y + 7, w - 14, h - 14); }
-  if (drag) { ctx.strokeStyle = '#fff6dc'; ctx.lineWidth = 3; ctx.strokeRect(x + 2, y + 2, w - 4, h - 4); }
+  if (cible) daTexte(ctx, '♛', tx + T / 2, ty - 4, '#fff6c0', 2);
+  if (drag) { const c = '#fff6dc'; daR(ctx, x, y, w, 2, c); daR(ctx, x, y + h - 2, w, 2, c); daR(ctx, x, y, 2, h, c); daR(ctx, x + w - 2, y, 2, h, c); }
 }
 
 FM_ACTS.push({
@@ -116,23 +133,28 @@ FM_ACTS.push({
   draw(a, ctx, fm) {
     gaFond(ctx);
     const C = GA.CELL, x0 = GA.X0, y0 = GA.Y0;
-    ctx.fillStyle = '#1e2026'; ctx.fillRect(x0 - 10, y0 - 10, 6 * C + 20, 6 * C + 20);
-    ctx.fillStyle = '#2d3038'; ctx.fillRect(x0, y0, 6 * C, 6 * C);
-    ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
-    for (let k = 1; k < 6; k++) { ctx.beginPath(); ctx.moveTo(x0 + k * C, y0); ctx.lineTo(x0 + k * C, y0 + 6 * C); ctx.moveTo(x0, y0 + k * C); ctx.lineTo(x0 + 6 * C, y0 + k * C); ctx.stroke(); }
-    ctx.fillStyle = '#4b4f57'; ctx.fillRect(x0 + 6 * C - 2, y0 + 2 * C, 16, C);   // la porte du garage, ouverte
-    ctx.fillStyle = '#ffe27a'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('SORTIE ▶', x0 + 6 * C + 18, y0 + 2.5 * C);
+    // le sol du garage : un parking creusé dans le béton, des places tracées à la peinture, la porte à droite
+    daCadre(ctx, x0 - 12, y0 - 12, 6 * C + 24, 6 * C + 24, '#77766f', 4);
+    daR(ctx, x0 - 8, y0 - 8, 6 * C + 16, 4, '#a6a59f');
+    daCadre(ctx, x0 - 4, y0 - 4, 6 * C + 8, 6 * C + 8, '#4a4a50', 2);
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) { daR(ctx, x0 + c * C, y0 + r * C, C, C, (r + c) % 2 ? '#515157' : '#57575d'); daR(ctx, x0 + c * C, y0 + r * C, C, 2, '#66666c'); }
+    for (let k = 1; k < 6; k++) for (let t = 4; t < 6 * C; t += 16) { daR(ctx, x0 + k * C - 1, y0 + t, 2, 8, 'rgba(255,235,170,0.22)'); daR(ctx, x0 + t, y0 + k * C - 1, 8, 2, 'rgba(255,235,170,0.22)'); }
+    daR(ctx, x0 + 6 * C - 2, y0 + 2 * C, 18, C, '#57575d');   // la porte du garage, ouverte
+    daEtiquette(ctx, 'SORTIE', x0 + 6 * C + 48, y0 + 2 * C - 20, '#ffe27a', 2, 'bois');
+    daTexte(ctx, '▶', x0 + 6 * C + 34, y0 + 2.5 * C, '#ffe27a', 4);
     a.cars.forEach((c, i) => { if (!(a.sortie && c.id === 'A')) gaVoiture(ctx, c, i, a.drag && a.drag.i === i); });
     if (a.sortie) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, x0 + 6 * C + 160, FM.H); ctx.clip(); gaVoiture(ctx, a.cars.find(c => c.id === 'A'), 0, false); ctx.restore(); }
     // le panneau de droite
-    const B = GA.BTN;
-    ctx.textAlign = 'left'; ctx.font = 'bold 24px sans-serif';
-    tnTexte(ctx, 'Coups : ' + a.coups + ' / ' + a.limite, B.x, 120, a.coups > a.limite * 0.8 ? '#ffb3bf' : '#fff6dd', '#1b0f22');
-    ctx.font = '18px sans-serif'; tnTexte(ctx, 'Minimum possible : ' + a.mini, B.x, 152, '#c8d2dc', '#1b0f22');
-    ctx.fillStyle = a.histo.length ? '#f3d6ff' : 'rgba(243,214,255,0.3)'; ctx.fillRect(B.x, B.y, B.w, B.h);
-    ctx.strokeStyle = '#1b0f22'; ctx.lineWidth = 3; ctx.strokeRect(B.x, B.y, B.w, B.h);
-    ctx.fillStyle = '#1b0f22'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('↶ Annuler (+1 coup)', B.x + B.w / 2, B.y + B.h / 2);
-    if (a.coups === 0 && fm.t < 12) { ctx.save(); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(fm.time * 4); ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'left'; tnTexte(ctx, 'Glisse une voiture pour dégager la dorée', B.x - 10, 410, '#fff6dd', '#1b0f22'); ctx.restore(); }
+    const B = GA.BTN, px = B.x - 14, mx = B.x + B.w / 2;
+    daFeuille(ctx, px, 72, B.w + 28, 372, DA_THEMES.bois);
+    daTexte(ctx, 'Coups', mx, 108, '#7a4f28', 2, { contour: false });
+    daTexte(ctx, a.coups + ' / ' + a.limite, mx, 140, a.coups > a.limite * 0.8 ? '#c0392b' : '#4a2c17', 4, { contour: false });
+    daTexte(ctx, 'Minimum : ' + a.mini, mx, 174, '#7a4f28', 2, { contour: false });
+    for (let xx = px + 24; xx < px + B.w + 4; xx += 12) daR(ctx, xx, 192, 6, 2, '#e0c694');
+    daTexte(ctx, 'La dorée ♛', mx, 216, '#4a2c17', 2, { contour: false });
+    daTexte(ctx, 'sort à droite.', mx, 240, '#4a2c17', 2, { contour: false });
+    if (a.coups === 0 && fm.t < 12) { daTexte(ctx, 'Glisse une', mx, 280, '#c0392b', 2, { contour: false }); daTexte(ctx, 'voiture !', mx, 304, '#c0392b', 2, { contour: false }); }
+    daBouton(ctx, B, '↶ Annuler (+1)', a.histo.length > 0);
   },
   hud(a) { return 'Garage ' + (a.manche + 1) + ' / ' + GA.NIV.length; }
 });

@@ -90,15 +90,25 @@ function gtEntree(a, ev, fm) {
   }
 }
 
-function gtFond(ctx) {   // le grenier : planches, poutres, lucarne
-  const W = FM.W, H = FM.H;
-  ctx.fillStyle = '#5a3f28'; ctx.fillRect(0, 0, W, H);
-  for (let x = 0; x < W; x += 50) { ctx.fillStyle = (x / 50) % 2 ? '#614329' : '#553b25'; ctx.fillRect(x, 0, 50, H - 40); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x, 0, 2, H - 40); }
-  ctx.fillStyle = '#3a2615'; ctx.fillRect(0, 0, W, 10); ctx.fillRect(0, H - 40, W, 40);
-  ctx.save(); ctx.strokeStyle = '#3a2615'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(0, 90); ctx.lineTo(W / 2, 20); ctx.lineTo(W, 90); ctx.stroke(); ctx.restore();   // les poutres du toit
-  ctx.fillStyle = 'rgba(255,236,170,0.07)'; ctx.beginPath(); ctx.moveTo(560, 0); ctx.lineTo(680, 0); ctx.lineTo(420, 420); ctx.lineTo(300, 420); ctx.closePath(); ctx.fill();   // un rayon de soleil poussiéreux
-  for (let i = 0; i < 30; i++) { ctx.fillStyle = 'rgba(255,240,200,0.12)'; ctx.fillRect(tnHash(i, 9) * W, tnHash(i, 10) * (H - 60) + 20, 3, 3); }
+function gtPeindre(g) {   // le grenier : planches, poutres du toit, lucarne, cartons et malle
+  for (let x = 0; x < 400; x += 24) { aR(g, x, 0, 24, 214, (x / 24) % 2 ? '#8a5c38' : '#835634'); aR(g, x, 0, 1, 214, '#5f3c22'); aR(g, x + 1, 0, 1, 214, '#9a6a42'); }
+  for (let i = 0; i < 60; i++) aR(g, Math.floor(hash2(i, 1, 8) * 396), 30 + Math.floor(hash2(i, 2, 8) * 180), 1, 3 + Math.floor(hash2(i, 3, 8) * 6), '#6b4428');
+  // la lucarne ronde et son rayon de soleil
+  aDisc(g, 200, 42, 19, OUT); aDisc(g, 200, 42, 17, '#c58f52'); aDisc(g, 200, 42, 13, OUT); aDisc(g, 200, 42, 12, '#9fd4f0'); aDisc(g, 205, 37, 3, '#fff0a8'); aR(g, 200, 29, 1, 26, '#7a4f28'); aR(g, 187, 42, 26, 1, '#7a4f28');
+  g.globalAlpha = 0.07; for (let y = 56; y < 214; y += 2) { const d = (y - 56) * 0.5; aR(g, Math.round(188 - d), y, Math.round(24 + d * 0.5), 2, '#fff0b8'); } g.globalAlpha = 1;
+  // les poutres
+  const poutre = (x0, y0, x1, y1) => { aLine(g, x0, y0 - 1, x1, y1 - 1, 9, OUT); aLine(g, x0, y0, x1, y1, 7, '#5f3c22'); aLine(g, x0, y0, x1, y1, 2, '#8a5c38'); };
+  poutre(0, 60, 176, 18); poutre(222, 18, 394, 60);
+  aR(g, 0, 16, 400, 7, OUT); aR(g, 0, 17, 400, 5, '#5f3c22');
+  // le plancher
+  aR(g, 0, 214, 400, 36, '#a8723a'); aR(g, 0, 214, 400, 2, OUT); aR(g, 0, 216, 400, 1, '#d39b55');
+  for (let y = 224; y < 250; y += 9) aR(g, 0, y, 400, 1, '#7a4f28');
+  // cartons et malle dans les coins
+  const carton = (x, y, w, h) => { aR(g, x - 1, y - 1, w + 2, h + 2, OUT); aR(g, x, y, w, h, '#c99a5e'); aR(g, x, y, w, 3, '#dfb678'); aR(g, x + w / 2 - 2, y, 4, h, '#a87c46'); };
+  carton(4, 214, 30, 26); carton(12, 196, 22, 16); carton(366, 222, 28, 22);
+  aR(g, 330, 226, 30, 18, OUT); aR(g, 331, 227, 28, 16, '#7a3d34'); aR(g, 331, 227, 28, 5, '#9a5246'); aR(g, 331, 232, 28, 1, OUT); aR(g, 343, 230, 4, 5, '#e4c24a');
 }
+function gtFond(ctx) { daDecor(ctx, 'grenier', gtPeindre); }
 
 FM_ACTS.push({
   num: 3, nom: 'Le grenier emmêlé', sous: 'Plus aucun fil ne doit se croiser',
@@ -122,25 +132,24 @@ FM_ACTS.push({
   draw(a, ctx, fm) {
     gtFond(ctx);
     const cr = a.cr, tc = tnTactile();
-    a.edges.forEach(([i, j], k) => {   // les fils : crème quand ils sont libres, rouges quand ils se croisent
+    a.edges.forEach(([i, j], k) => {   // les fils de laine : crème quand ils sont libres, rouges quand ils se croisent
       const p = a.pts[i], q = a.pts[j];
-      ctx.strokeStyle = '#1b1320'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-      ctx.strokeStyle = cr.fil[k] ? '#ff5a6e' : '#f6e3b4'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+      daTrait(ctx, p.x, p.y, q.x, q.y, 10, OUT);
+      daTrait(ctx, p.x, p.y, q.x, q.y, 6, cr.fil[k] ? '#ff5a6e' : '#f6e3b4');
     });
-    a.pts.forEach((p, i) => {   // les photos (rondes), cerclées de vert quand plus aucun de leurs fils n'est croisé
-      const R = GT.R + (a.drag === i ? 4 : 0);
-      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(p.x + 3, p.y + 5, R, 0, 6.2832); ctx.fill();
-      ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, 6.2832); ctx.clip(); amTuile(ctx, a.potes[i], p.x - R, p.y - R, R * 2); ctx.restore();
-      ctx.strokeStyle = cr.noeud[i] ? '#ff9aa8' : '#7ee89a'; ctx.lineWidth = a.drag === i ? 5 : 4; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, 6.2832); ctx.stroke();
+    a.pts.forEach((p, i) => {   // les photos accrochées avec une pince à linge, cerclées de vert quand plus aucun de leurs fils n'est croisé
+      const R = GT.R + (a.drag === i ? 4 : 0), x = Math.round((p.x - R) / 2) * 2, y = Math.round((p.y - R) / 2) * 2, d = R * 2;
+      daR(ctx, x + 6, y + 8, d, d, 'rgba(0,0,0,0.3)');
+      daCadre(ctx, x - 4, y - 4, d + 8, d + 8, cr.noeud[i] ? '#ff7a8a' : '#6fd06a', 2);
+      amTuile(ctx, a.potes[i], x, y, d);
+      daCadre(ctx, x + R - 6, y - 12, 12, 18, '#d39b55', 2); daR(ctx, x + R - 4, y - 4, 8, 2, '#7a4f28');
     });
-    if (a.manche === 0 && fm.t < 12 && a.drag < 0) { ctx.save(); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(fm.time * 4); ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; tnTexte(ctx, tc ? 'Glisse les photos pour démêler les fils' : 'Fais glisser les photos pour démêler les fils', FM.W / 2, 468, '#fff6dd', '#1b0f22'); ctx.restore(); }
+    if (a.manche === 0 && fm.t < 12 && a.drag < 0) daEtiquette(ctx, tc ? 'Glisse les photos pour démêler les fils' : 'Fais glisser les photos pour démêler les fils', FM.W / 2, 474, '#fff6dd', 2, 'bois', 0.75 + 0.25 * Math.sin(fm.time * 4));
   },
   drawHud(a, ctx) {
     const f = Math.max(0, a.temps / a.tmax);
-    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 38, FM.W, 8);
-    ctx.fillStyle = f > 0.5 ? '#6fe38a' : (f > 0.2 ? '#ffd84a' : '#ff6b6b'); ctx.fillRect(0, 38, FM.W * f, 8);
-    ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = 'bold 20px sans-serif';
-    tnTexte(ctx, 'Grenier ' + (a.manche + 1) + ' sur ' + GT.NIV.length, 16, 66, '#ffe9a0', '#1b0f22'); ctx.restore();
+    daJauge(ctx, 488, 46, 300, 8, f, daColJauge(f));
+    daEtiquette(ctx, 'Grenier ' + (a.manche + 1) + ' sur ' + GT.NIV.length, 118, 64, '#ffe9a0', 2, 'bois');
   },
   hud(a) { return a.cr.n + ' croisement' + (a.cr.n > 1 ? 's' : '') + ' · ' + Math.max(0, Math.ceil(a.temps)) + ' s'; }
 });
