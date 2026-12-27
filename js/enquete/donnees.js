@@ -42,7 +42,7 @@ const CASE_COUPABLE = (CASE_SUSPECTS.find(s => s.coupable) || {}).id;
 // LES INDICES, dans l'ordre où on peut les trouver. trait = la colonne du tableau ; lieu = la zone où il se cache.
 // quete = la mini-quête de cet indice : PROVISOIRE (« provisoire: true » = un simple clic donne l'indice) ou VRAIE (`type: 'nom-du-minijeu'` : la
 // fiche de la zone lance le mini-jeu, et sa victoire appelle trouverIndice(trait), voir mgSuccessIndice dans minijeux/noyau.js).
-// Fait pour l'instant : les Ténèbres (type 'tenebres'). `dialogue` (facultatif) = la scène jouée après la victoire, sinon on lit `trouvaille`.
+// Seule la quête « barbe » est encore provisoire. `dialogue` (facultatif) = la scène jouée après la victoire, sinon on lit `trouvaille`.
 // Les traits qui ne sont PAS dans cette liste restent cachés : ce sont eux qui départagent les derniers suspects à la fin.
 const CASE_INDICES = [
   { trait: 'grand', lieu: 'tenebres',   // v20.38 : le 1er indice est celui qui élimine le MOINS de suspects (10 sur 45), pour ne pas trop vider la liste d'entrée
@@ -68,8 +68,17 @@ const CASE_INDICES = [
       { who: 'Coco', whoId: 'coco', text: "Pas les cheveux clairs. Je le note. Direction le tableau des suspects (touche B) : je barre tous ceux qui sont blonds ou très clairs." }
     ] },
   { trait: 'sportif', lieu: 'ecole',
-    quete: { provisoire: true, nom: "La piste du couloir", desc: "Des traces de pas dans le couloir du gymnase. Elles racontent une fuite." },
-    trouvaille: "Dans le couloir du gymnase, des traces de pas... en chaussons. Elles s'arrêtent au bout de dix mètres, à bout de souffle, devant la machine à café. Un coureur de fond, ça ? Non. Pas sportif." },
+    // v21.15 : VRAIE quête (mini-jeu « Le Cours d'EPS », 3 épreuves de sport : js/minijeux/sport*.js). Le témoin est la machine à café du gymnase.
+    quete: { type: 'sport', nom: "Le Cours d'EPS", bouton: "▶ Aller au gymnase", temoin: 'La Machine à café',
+      victoire: "Tu as survécu au cours d'EPS ! La machine à café du gymnase se met à ronronner…",
+      revictoire: "Tu as de nouveau survécu au cours d'EPS. L'indice est déjà dans ton dossier (J).",
+      desc: "La machine à café du gymnase a vu passer quelqu'un, la nuit du Vendredi 13. Mais elle ne parle qu'aux élèves qui ont fait leur cours d'EPS en entier : des paniers à viser, un mur d'escalade à grimper et un 1, 2, 3, Soleil sous l'œil du prof. Quatre gourdes par épreuve." },
+    trouvaille: "La machine à café du gymnase s'en souvient très bien : le fuyard a couru dix mètres, puis s'est arrêté devant elle, plié en deux, à bout de souffle, pour commander un café long avec trois sucres. Un sportif, ça ? Non. Pas sportif.",
+    dialogue: [
+      "La Machine à café clignote, crachote, puis prend une grosse voix de percolateur : « Bon. Toi au moins, tu transpires. Ça, je respecte. »",
+      "« Cette nuit-là, quelqu'un a traversé le gymnase en courant. Enfin... en courant. Dix mètres plus loin, il était plié en deux devant moi, à bout de souffle. Il a commandé un café long, trois sucres, et il s'est assis. Un sportif, ça ? Jamais de la vie. »",
+      { who: 'Coco', whoId: 'coco', text: "Pas sportif. Je le note. Direction le tableau des suspects (touche B) : je barre tous ceux qui sont sportifs." }
+    ] },
   { trait: 'adulte', lieu: 'amis',
     // v21.5 : VRAIE quête (mini-jeu « Le Canapé de la bande », 3 épreuves avec les photos des potes : js/minijeux/amis*.js). Le témoin est le canapé lui-même.
     quete: { type: 'amis', nom: "Le Canapé de la bande", bouton: "▶ Fouiller le canapé", temoin: 'Le Canapé',

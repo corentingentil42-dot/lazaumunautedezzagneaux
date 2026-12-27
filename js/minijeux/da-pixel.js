@@ -22,6 +22,7 @@ function daImage(ctx) { ctx.setTransform(DA_K, 0, 0, DA_K, 0, 0); ctx.imageSmoot
 const DA_THEMES = {
   bois:    { fond: '#d39b55', clair: '#f3c985', sombre: '#a8723a', corps: '#f6e6c4', corpsOmbre: '#e0c694', texte: '#4a2c17', titre: '#fff6dd', accent: '#b4472e', doux: '#7a4f28', contourCorps: false },
   ardoise: { fond: '#d39b55', clair: '#f3c985', sombre: '#a8723a', corps: '#2b5445', corpsOmbre: '#23473b', texte: '#fff6dd', titre: '#fff6dd', accent: '#ffe38a', doux: '#bfe3cf', contourCorps: true },
+  gym:     { fond: '#4a86b8', clair: '#7fb8e6', sombre: '#2f5e88', corps: '#f6efdc', corpsOmbre: '#ddd3b8', texte: '#23384f', titre: '#fff6dd', accent: '#b4472e', doux: '#3f6488', contourCorps: false },
   pierre:  { fond: '#5a4a86', clair: '#8a76c0', sombre: '#3b2f5e', corps: '#2a2147', corpsOmbre: '#1f1838', texte: '#f1e8ff', titre: '#fff6dd', accent: '#ffd76b', doux: '#c9b8f5', contourCorps: true }
 };
 
@@ -133,13 +134,15 @@ const DA_ICONES = {
   lanterne: ['....KKKK....', '...K....K...', '...K....K...', '..KKKKKKKK..', '.KmmmmmmmmK.', '.KKKKKKKKKK.', '..KyyyyyyK..', '..KyyooyyK..', '..KyooooyK..', '..KyorroyK..', '..KyorroyK..', '..KyyooyyK..', '.KKKKKKKKKK.', '.KmmmmmmmmK.', '.KKKKKKKKKK.'],
   crayon: ['..........KK', '.........KppK', '........KppppK', '.......KsspppK', '......KjjssK', '.....KjjjjK.', '....KjjjjoK.', '...KjjjjoK..', '..KjjjjoK...', '.KbbjjoK....', 'KbbbboK.....', 'KkbbbK......', 'KkkKK.......', 'KKK.........'],
   coussin: ['.KK......KK.', 'KhhKKKKKKhhK', 'KhhhhhhhhhhK', '.KhhhhhhhhK.', '.KhhhKKhhhK.', '.KbbbKKbbbK.', '.KbbbbbbbbK.', 'KbbbbbbbbbbK', 'KbdKKKKKKdbK', '.KK......KK.'],
+  gourde: ['....KKKK....', '....KccK....', '....KKKK....', '...KwhhbK...', '..KhhbbbbK..', '..KhbbbbbK..', '..KwwwwwwK..', '..KwwwwwwK..', '..KhbbbbdK..', '..KhbbbbdK..', '..KbbbbddK..', '..KbbbdddK..', '...KKKKKK...'],
   pelote: ['....KKKK....', '..KKhhbbKK..', '.KhhbbbbhbK.', '.KhbbhhhbbK.', 'KbbhhbbbhhbK', 'KbhbbhhbbbbK', 'KhbbhbbhbbdK', 'KbbhbbbbhddK', '.KbbbbhhddK.', '.KdbbhddddK.', '..KKddddKK..', '....KKKK....']
 };
 const DA_PAL = {
   lanterne: { plein: { K: OUT, m: '#c58f52', y: '#fff0a8', o: '#ffb13a', r: '#ff6a2a' }, vide: { K: OUT, m: '#6a6276', y: '#2e2a3c', o: '#2e2a3c', r: '#2e2a3c' } },
   crayon:   { plein: { K: OUT, p: '#ff8fa8', s: '#d7dbe2', j: '#ffd23f', o: '#d9951a', b: '#f1d3a0', k: '#3a3a44' }, vide: { K: OUT, p: '#6a6a72', s: '#7c7c86', j: '#55555e', o: '#44444c', b: '#66666e', k: '#2e2e36' } },
   coussin:  { plein: { K: OUT, h: '#ff9dbd', b: '#e86a92', d: '#b8466c' }, vide: { K: OUT, h: '#8a828c', b: '#6a646e', d: '#4e4852' } },
-  pelote:   { plein: { K: OUT, h: '#ff9aa8', b: '#e0556b', d: '#a8344a' }, vide: { K: OUT, h: '#8a828c', b: '#6a646e', d: '#4e4852' } }
+  pelote:   { plein: { K: OUT, h: '#ff9aa8', b: '#e0556b', d: '#a8344a' }, vide: { K: OUT, h: '#8a828c', b: '#6a646e', d: '#4e4852' } },
+  gourde:   { plein: { K: OUT, c: '#ff6b5a', w: '#f6efdc', h: '#9fe0ff', b: '#4fb4ee', d: '#2f7fb8' }, vide: { K: OUT, c: '#6a6a72', w: '#8a8a92', h: '#7c7c86', b: '#62626c', d: '#4a4a54' } }
 };
 function daIcone(ctx, nom, x, y, plein, alpha) {   // icône centrée en (x, y), pixels ×2
   const cle = 'icone:' + nom + (plein ? '1' : '0');

@@ -94,6 +94,9 @@ const STAR_RULES = {
   // La Maison de Mamie (v21.8) : étoiles = pelotes de laine défaites sur les 3 épreuves (celles perdues avant une défaite comptent, voir minijeux/famille.js)
   famille:   { goals: ['Défaire 4 pelotes au maximum sur les 3 épreuves', 'Défaire 1 pelote au maximum sur les 3 épreuves'], calc: s => { const e = s.fmLost || 0; return e <= 1 ? 3 : (e <= 4 ? 2 : 1); },
                detail: s => 'Pelotes défaites : ' + (s.fmLost || 0) },
+  // Le Cours d'EPS (v21.15) : étoiles = gourdes vidées sur les 3 épreuves (celles perdues avant une défaite comptent, voir minijeux/sport.js)
+  sport:     { goals: ['Vider 4 gourdes au maximum sur les 3 épreuves', 'Vider 1 gourde au maximum sur les 3 épreuves'], calc: s => { const e = s.spLost || 0; return e <= 1 ? 3 : (e <= 4 ? 2 : 1); },
+               detail: s => 'Gourdes vidées : ' + (s.spLost || 0) },
   esquive:   bonusRule('qui flotte dans l\'arène'),
   moto:      bonusRule('posée sur la route'),
   endurance: bonusRule('au-dessus des obstacles'),

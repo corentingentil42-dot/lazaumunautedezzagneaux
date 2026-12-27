@@ -32,6 +32,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | La **quête de l'École** « L'Interro de la salle 211 » (3 épreuves de mémoire) : difficulté, objets, mélodie | `js/minijeux/ecole*.js` (réglages `EC_PAIRES`, `EC_CLOCHES`, `EC_INTRUS` en haut de chaque épreuve ; `ecole.js` = chef d'orchestre, `EC.CRAYONS` = vies) |
 | La **quête des Amis** « Le Canapé de la bande » (3 épreuves : blocs à valises, cadre photo, pyramide de potes) : difficulté, pièces, objectifs | `js/minijeux/amis-canape.js` (`AMC`), `amis-puzzle.js` (`AMP`), `amis-pyramide.js` (`AMY`), `amis-outils.js` (`AM_FORMES`, photos) |
 | La **quête de la Famille** « La Maison de Mamie » (3 épreuves : bocaux à trier, garage Rush Hour, fils à démêler) : difficulté, niveaux, pelotes | `js/minijeux/famille-bocaux.js` (`FB`), `famille-garage.js` (`GA`, banque de casse-têtes `GA_BANQUE` régénérable par `node outils/generer-garage.js`), `famille-grenier.js` (`GT`), `famille.js` (`FM`, pelotes) |
+| La **quête de l'École n°2** « Le Cours d'EPS » (3 épreuves : paniers, mur d'escalade, 1, 2, 3, Soleil) : difficulté, hauteur, vitesse, gourdes | `js/minijeux/sport-panier.js` (`SPB`), `sport-escalade.js` (`SPE`), `sport-soleil.js` (`SPS`), `sport.js` (`SP`, gymnase) |
 | La **sauvegarde** | `js/moteur/sauvegarde.js` |
 | Le **look du décor** (sol, arbres, maisons, place, persos) | `js/rendu/*.js` |
 | Les **couleurs / tailles / mise en page** d'un écran | `css/*.css` (voir tableau CSS) |
@@ -201,6 +202,10 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/minijeux/famille-bocaux.js` | Famille, épreuve 1 « La cave : les bocaux » : tri façon Water Sort (verser les rangées de photos d'un bocal à l'autre, un seul pote par bocal). |
 | `js/minijeux/famille-garage.js` | Famille, épreuve 2 « Le garage de Papy » : voitures qui bloquent façon Rush Hour (glisser les voitures, libérer la sortie pour la voiture de Coco). |
 | `js/minijeux/famille-grenier.js` | Famille, épreuve 3 « Le grenier emmêlé » : démêler des fils façon Tangle Master (déplacer les photos des potes pour qu'aucun fil ne se croise). |
+| `js/minijeux/sport.js` | Quête d'indice de l'École « Le Cours d'EPS » (type 'sport') : chef d'orchestre des 3 épreuves (gourdes, entrées, gymnase, écrans de fin). |
+| `js/minijeux/sport-panier.js` | École, EPS, épreuve 1 « Le Panier » : tirer en arrière puis lâcher pour mettre 6 paniers (façon Dunk Shot / Angry Birds). |
+| `js/minijeux/sport-escalade.js` | École, EPS, épreuve 2 « Le Mur d'escalade » : rebondir de prise en prise jusqu'à la cloche (façon Doodle Jump). |
+| `js/minijeux/sport-soleil.js` | École, EPS, épreuve 3 « 1, 2, 3, Soleil ! » : courir tant que le prof a le dos tourné (façon Squid Game). |
 
 ---
 
