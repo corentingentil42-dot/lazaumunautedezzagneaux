@@ -83,6 +83,8 @@ const Snd = (() => {
     zap:    t => { noise(t, 0.16, 0.35, 2600); tone(1400, t, 0.2, { type: 'sawtooth', vol: 0.11, to: 260 }); },   // rayon des Ténèbres (v20.37)
     sifflet: t => { tone(2350, t, 0.09, { type: 'square', vol: 0.07, to: 2500 }); tone(2350, t + 0.11, 0.2, { type: 'square', vol: 0.07, to: 2450 }); },   // sifflet du prof (v21.15)
     panier: t => { noise(t, 0.25, 0.22, 3200); tone(784, t + 0.05, 0.12, { type: 'triangle', vol: 0.15 }); tone(1175, t + 0.13, 0.2, { type: 'triangle', vol: 0.15 }); },
+    tranche: t => { noise(t, 0.09, 0.2, 5200); tone(1500, t, 0.07, { type: 'triangle', vol: 0.09, to: 500 }); },   // fruit tranché (v21.16)
+    fusion: t => { tone(330, t, 0.11, { type: 'sine', vol: 0.2, to: 700 }); tone(660, t + 0.07, 0.12, { type: 'triangle', vol: 0.13, to: 990 }); },   // deux peluches qui fusionnent (v21.16)
     go:     t => { tone(780, t, 0.35, { type: 'square', vol: 0.15 }); tone(1170, t, 0.35, { type: 'triangle', vol: 0.13 }); },
     unlock: t => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.1, i === 6 ? 0.55 : 0.14, { vol: 0.13 }))
   };

@@ -7,7 +7,7 @@
    L'AFFAIRE DU VENDREDI 13 — fil conducteur narratif du jeu (refondu en v20.35).
    Il y a six mois, le soir de la Grande Surprise, le Cookie Sacré a disparu à 22h13, et la bande s'est dispersée.
    RÈGLE : AUCUN pote ne donne d'indice. Réconcilier les potes (les recruter) sert à OUVRIR les zones (lieux.js) ; ce sont les zones
-   qui cachent les indices (une quête par indice : pour l'instant « provisoire », les vrais mini-jeux viendront plus tard).
+   qui cachent les indices (une quête par indice : chacune est un mini-jeu).
    Un indice = un trait du coupable (colonne du tableau). Chaque indice trouvé élimine les suspects qui n'ont pas ce trait.
    À la fin (tous les indices trouvés) il reste le coupable ET quelques suspects qui lui ressemblent : c'est là que ça se joue (accusation).
    Les suspects, leurs traits et le coupable viennent du TABLEAU : on le modifie, on relance outils/importer-tableau.py, et on
@@ -42,7 +42,7 @@ const CASE_COUPABLE = (CASE_SUSPECTS.find(s => s.coupable) || {}).id;
 // LES INDICES, dans l'ordre où on peut les trouver. trait = la colonne du tableau ; lieu = la zone où il se cache.
 // quete = la mini-quête de cet indice : PROVISOIRE (« provisoire: true » = un simple clic donne l'indice) ou VRAIE (`type: 'nom-du-minijeu'` : la
 // fiche de la zone lance le mini-jeu, et sa victoire appelle trouverIndice(trait), voir mgSuccessIndice dans minijeux/noyau.js).
-// Seule la quête « barbe » est encore provisoire. `dialogue` (facultatif) = la scène jouée après la victoire, sinon on lit `trouvaille`.
+// Toutes les quêtes sont vraies depuis la v21.16. `dialogue` (facultatif) = la scène jouée après la victoire, sinon on lit `trouvaille`.
 // Les traits qui ne sont PAS dans cette liste restent cachés : ce sont eux qui départagent les derniers suspects à la fin.
 const CASE_INDICES = [
   { trait: 'grand', lieu: 'tenebres',   // v20.38 : le 1er indice est celui qui élimine le MOINS de suspects (10 sur 45), pour ne pas trop vider la liste d'entrée
@@ -104,8 +104,17 @@ const CASE_INDICES = [
       { who: 'Coco', whoId: 'coco', text: "Cheveux courts, donc ni longs ni attachés. Je le note. Direction le tableau des suspects (touche B) : je barre tous ceux qui ont les cheveux longs ou attachés." }
     ] },
   { trait: 'barbe', lieu: 'famille',
-    quete: { provisoire: true, nom: "Le tiroir du fond", desc: "Dans toute cuisine de famille, il y a un tiroir où personne ne regarde jamais." },
-    trouvaille: "Au fond du tiroir à couverts : une miette de cookie, avec un poil de barbe collé dessus. Dégoûtant, mais précieux. Le voleur porte la barbe (ou au moins la moustache)." }
+    // v21.16 : VRAIE quête (mini-jeu « La Kermesse », 3 stands : js/minijeux/kermesse*.js). Le témoin est la machine à barbe à papa.
+    quete: { type: 'kermesse', nom: "La Kermesse de famille", bouton: "▶ Aller à la kermesse", temoin: 'La Machine à barbe à papa',
+      victoire: "Tu as fait le tour de la kermesse : fruits tranchés, Agneau géant remporté, toute la bande dans la Chenille ! La machine à barbe à papa accepte enfin de parler…",
+      revictoire: "Tu as refait le tour de la kermesse. L'indice est déjà dans ton dossier (J).",
+      desc: "La machine à barbe à papa a servi tout le repas de famille : elle a forcément vu passer le voleur. Mais elle ne parle qu'à ceux qui ont fait les trois stands : des fruits à trancher au vol, des peluches à empiler pour gagner le gros lot, et un manège, la Chenille, qui doit ramener toute la bande. Quatre barbes à papa par stand." },
+    trouvaille: "La machine à barbe à papa s'en souvient : vers 22h15, quelqu'un est venu en douce s'en faire une géante. Il est reparti avec du sucre rose accroché aux poils, et une miette de cookie collée dedans. Sur une peau lisse, ça n'accroche pas : le voleur porte la barbe (ou au moins la moustache).",
+    dialogue: [
+      "La grande roue s'arrête, les guirlandes clignotent. La machine à barbe à papa ronronne et crache un petit nuage rose.",
+      "« Vers 22h15, quelqu'un est venu en douce s'en faire une géante. Il est reparti avec du sucre rose accroché aux poils du menton, et une miette de cookie collée dedans. Sur une peau lisse, ça n'accroche pas, crois-moi, j'en vois passer. »",
+      { who: 'Coco', whoId: 'coco', text: "Donc le voleur a de la barbe, ou au moins une moustache. Je le note. Direction le tableau des suspects (touche B) : je barre tous les visages lisses." }
+    ] }
 ];
 
 // ---- Les témoignages des potes : leur version de la soirée, versée au dossier quand ils sont réconciliés. ----
