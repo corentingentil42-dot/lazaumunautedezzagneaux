@@ -1,0 +1,67 @@
+/* Identité visuelle commune : couleurs inspirées de la place et du Grand Feu. */
+:root {
+  --feu-or: #ffd76b;
+  --feu-encre: #111e29;
+  --feu-panneau: #1b2c37;
+  --feu-texte: #e5f1e8;
+  --feu-bord: #48606a;
+}
+#titleScreen {
+  background: radial-gradient(ellipse at 50% 24%, #456452 0%, transparent 52%),
+              linear-gradient(180deg, #17283c, #243e39 64%, #304e41);
+}
+#titleMain { position: relative; padding: 12px; }
+.titleScene {
+  display: block;
+  width: min(640px, 92vw);
+  height: auto;
+  max-height: calc(24 * var(--vh, 1vh));
+  object-fit: cover;
+  border: 2px solid #a68a51;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #15252a, 0 12px 30px #101c2580;
+  margin-bottom: clamp(10px, 2vh, 22px);
+  pointer-events: none;
+}
+#titleScreen h1 { font-size: clamp(25px, 4vw, 42px); line-height: 1.12; }
+#titleScreen p.subtitle { margin-bottom: clamp(12px, 3vh, 30px); opacity: 1; }
+#titleScreen .blink { animation: none; border-color: #b7a261; }
+#titleScreen .titleBtns button, #titleScreen .modeBtns button {
+  box-shadow: 0 3px 0 #9c7332;
+}
+#titleScreen .titleBtns button:active, #titleScreen .modeBtns button:active {
+  transform: translateY(2px); box-shadow: 0 1px 0 #9c7332;
+}
+button:focus-visible, [role="button"]:focus-visible {
+  outline: 3px solid #fff3bd; outline-offset: 3px;
+}
+#saveNote { color: #c1d2c8; }
+#hud, #hudHint, #todoPanel {
+  background: rgba(17, 30, 41, .92);
+  border: 1px solid #48606a;
+  box-shadow: 0 2px 0 #101b25;
+}
+#hud, #hudHint { border-radius: 8px; }
+#todoPanel { border-left: 3px solid var(--feu-or); }
+#miniMap { border-color: #c7a651; box-shadow: 0 3px 0 #16222b; }
+#teamMenu, #bigMap { background-color: rgba(17, 30, 41, .97); }
+#teamMenu .sub, #bigMap .closeHint { color: #c1d2c8; }
+#mgBody { border-color: var(--feu-bord); background: #192936; }
+#mgHeader { padding: 8px 12px; border-bottom: 1px solid var(--feu-bord); }
+#mgTitle { letter-spacing: .02em; }
+#mgCloseBtn, #btnCloseTeam, #btnCloseCamp { border-radius: 8px; }
+#dialogueBox, #casePaper, #tbPanel {
+  box-shadow: 0 8px 26px #0b152a70;
+}
+#tbScroll { scrollbar-color: #967e48 #192936; scrollbar-width: thin; }
+@media (max-height: 480px) {
+  .titleScene { max-height: 14vh; width: min(360px, 70vw); margin-bottom: 5px; }
+  #titleMain { padding: 4px; }
+  #titleScreen h1 { font-size: clamp(21px, 5vh, 30px); margin-bottom: 4px; }
+  #titleScreen p.subtitle { margin-bottom: 6px; }
+  #mgHeader { padding: 2px 6px; }
+}
+@media (max-height: 320px) { .titleScene { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
