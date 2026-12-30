@@ -43,6 +43,7 @@ Jeu en pixel art (HTML5 canvas) sur la bande : on se balade sur la place, on rec
 | La mise en page des **petits écrans** (téléphone en paysage) | `css/petit-ecran.css` (+ `css/tactile.css`) |
 | Le panneau **🛠 Développeur** (débloquer potes / zones / indices sans refaire les quêtes, téléportation) | `js/interface/developpeur.js` + `#devPanel` dans `index.html` (accès : bouton dans le menu équipe R, lien discret sur l'écran-titre) |
 | « Passer » les dialogues | `js/interface/dialogue.js` (`skipDialogue`) + bouton `#dialogueSkip` dans `index.html` |
+| **Le Procès du Cookie Sacré** (la fin : accusation, combat contre Grizonnet, aveux, photo) : textes, dessins, difficulté | `js/finale/histoire.js` (toutes les répliques), `boss.js` (`BS` et `bsInit` : cœurs, vitesse, pièges), `decors.js` (personnages et décors), `finale.js` (enchaînement) ; images facultatives dans `assets/finale/` (`PROMPTS-IMAGES.md`, section 10) |
 | Le **Camp** (mode après le Grand Feu) : cookies, chantiers, équipe, combats | `js/camp/donnees.js` (données et équilibre) + `js/camp/panneau.js` (panneau 🏕️) + `js/camp/combat.js` (combats tour par tour) + `js/camp/portail.js` (dessin du Portail des Ombres, à l'ouest) |
 | L'**icône / l'installation** du jeu sur l'écran d'accueil du téléphone | `manifest.webmanifest`, `sw.js`, `assets/icones/` |
 | Les textes fixes de l'interface (boutons, bulles…) | `index.html` |
@@ -61,6 +62,7 @@ js/                 Le code du jeu, rangé par rôle :
   interface/          les panneaux (dialogue, menu équipe, carte, liste « À faire »…)
   camp/               le mode « après le Grand Feu » : cookies, chantiers, Portail des Ombres, combats
   enquete/            l'enquête (suspects, journal)
+  finale/             la fin du jeu : le procès, le combat de boss, la cinématique
   rendu/              le dessin de la scène (sol, arbres, maisons, persos…)
   minijeux/           le cœur des mini-jeux + 1 fichier par mini-jeu
 assets/             Les images (portraits, sprites, illustrations de mini-jeux)
@@ -148,6 +150,14 @@ Les fichiers sont chargés **dans cet ordre** (celui d'`index.html`). Ce sont de
 | `js/enquete/donnees.js` | L'Affaire du Vendredi 13 : indices (CASE_INDICES), textes des traits, suspects tirés du tableau, témoignages des potes (sans indice). Les 45 suspects viennent de suspects-data.js. |
 | `js/enquete/journal.js` | Dossier d'enquête (touche J) : indices trouvés, zones, témoignages, résumé des suspects (barrés à la main dans le tableau, touche B). |
 | `js/enquete/tableau.js` | Tableau des suspects (touche B) : tous les suspects (noms seulement) avec leurs caractéristiques ; le joueur les barre À LA MAIN. |
+
+#### Finale
+| Fichier | Rôle |
+|---|---|
+| `js/finale/histoire.js` | Le Procès du Cookie Sacré : TOUT le texte (prologue, accusation, mauvais choix, révélation, combat, aveux, cuisine, Grand Feu, photo). |
+| `js/finale/decors.js` | Les dessins de la fin : Grizonnet, les suspects, Naomi, la grand-mère, les décors, le cookie, les images facultatives. |
+| `js/finale/boss.js` | Le combat contre Grizonnet en 3 phases (façon Mario contre Bowser) : logique sans navigateur (`bsStep`) puis dessin (`bsDraw`). |
+| `js/finale/finale.js` | Le chef d'orchestre (type 'finale') : scènes, choix de l'accusé, combat, reprise, fin de partie. |
 
 #### Rendu (dessin)
 | Fichier | Rôle |

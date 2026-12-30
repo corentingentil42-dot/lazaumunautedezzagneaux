@@ -85,6 +85,8 @@ const Snd = (() => {
     panier: t => { noise(t, 0.25, 0.22, 3200); tone(784, t + 0.05, 0.12, { type: 'triangle', vol: 0.15 }); tone(1175, t + 0.13, 0.2, { type: 'triangle', vol: 0.15 }); },
     tranche: t => { noise(t, 0.09, 0.2, 5200); tone(1500, t, 0.07, { type: 'triangle', vol: 0.09, to: 500 }); },   // fruit tranché (v21.16)
     fusion: t => { tone(330, t, 0.11, { type: 'sine', vol: 0.2, to: 700 }); tone(660, t + 0.07, 0.12, { type: 'triangle', vol: 0.13, to: 990 }); },   // deux peluches qui fusionnent (v21.16)
+    note:   t => { tone(98, t, 1.6, { type: 'sawtooth', vol: 0.14 }); tone(147, t + 0.02, 1.5, { type: 'triangle', vol: 0.16 }); tone(196, t + 0.04, 1.2, { type: 'sine', vol: 0.12 }); },   // le morceau grave de Naomi (v21.17)
+    sonnerie: t => { for (let i = 0; i < 22; i++) tone(i % 2 ? 1568 : 1319, t + i * 0.065, 0.08, { type: 'square', vol: 0.1 }); },   // fin de cours !
     go:     t => { tone(780, t, 0.35, { type: 'square', vol: 0.15 }); tone(1170, t, 0.35, { type: 'triangle', vol: 0.13 }); },
     unlock: t => [523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.1, i === 6 ? 0.55 : 0.14, { vol: 0.13 }))
   };
@@ -110,7 +112,8 @@ const Snd = (() => {
   }
   // Musique : petite boucle générée (Am-F-C-G) ; 'hub' calme, 'mini' plus vive, null = silence.
   // 'ombre' (v20.37, La Descente des Ténèbres) : lent, grave, en mineur (Ré m - Si♭ - Sol m - La) ; `prog` = ses propres accords
-  const MUS = { hub: { bpm: 84, wave: 'triangle', vol: 1 }, mini: { bpm: 112, wave: 'square', vol: 0.5 },
+  const MUS = { boss: { bpm: 152, wave: 'square', vol: 0.42, prog: [[52, 55, 59], [52, 56, 59], [48, 52, 55], [50, 54, 57]] },
+                hub: { bpm: 84, wave: 'triangle', vol: 1 }, mini: { bpm: 112, wave: 'square', vol: 0.5 },
                 ombre: { bpm: 76, wave: 'triangle', vol: 0.95, prog: [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]] } };
   const PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
   let mood = null, timer = null, nextT = 0, stepN = 0;

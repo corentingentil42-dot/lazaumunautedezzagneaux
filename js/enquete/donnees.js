@@ -122,140 +122,127 @@ const CASE_INDICES = [
 const CASE_TEMOIGNAGES = {
   lawisse: {
     court: "Un registre complet, colonne par colonne, qui s'arrête pile à 22h12. Aucun indice.",
-    piece: "Le registre du Vendredi 13 (très complet, sauf le moment qui compte)",
     lines: [
       "« Le Vendredi 13 ? Je m'en souviens parfaitement. Dossier ouvert. »",
       "« 22h05 : la boîte au local à provisions. Rangement, étiquetage, logistique. Tout est dans mon registre. »",
       "« 22h12 : on va la chercher. Local vide. Et là, mon registre s'arrête. Je n'ai rien vu, rien noté. Un indice ? Pas dans mes colonnes. »",
       "« Par contre, je connais un endroit où tout se sait : la Zone des Ténèbres. Elle s'ouvre quand Noah, Magir, M.M. et moi sommes de nouveau réconciliés. Je l'ai mis dans le planning. »",
-      "📎 Version de Lawisse versée au dossier. Aucun indice dedans : c'est lui qui l'a dit."
+      "Version de Lawisse versée au dossier. Aucun indice."
     ]
   },
   mm: {
     court: "Il a veillé. Enfin, regardé. Enfin, beaucoup applaudi. Aucun indice.",
-    piece: "Un dessin du cookie (très ressemblant, c'est le seul de la soirée)",
     lines: [
       "« On m'avait dit : M.M., tu veilles sur la fête. Alors j'ai veillé. Enfin, j'ai regardé. Enfin, j'ai beaucoup applaudi. »",
       "« À un moment j'ai vu un mouvement près du mur du sud. J'ai dit : halte ! Il y avait personne. J'ai dit : parfait, tout va bien. »",
       "« Ce soir-là, le cookie existait. Après, il existait plus. Voilà mon témoignage complet. Aucun indice, je signe où ? »",
       "« Paraît que la Zone des Ténèbres s'ouvre avec Noah, Magir, Lawisse ET moi. Je suis un initié. Ça veut dire que je suis important, non ? »",
-      "📎 Version de M.M. versée au dossier : un dessin du cookie. Aucun indice."
+      "Version de M.M. versée au dossier. Aucun indice."
     ]
   },
   callipyge: {
     court: "À l'entraînement, comme tous les vendredis. Elle a dépassé Lawisse et sa boîte, puis elle a regardé devant elle. Aucun indice.",
-    piece: "Une miette, au pied de la piste",
     lines: [
       "« Moi j'étais à l'entraînement, ce soir-là. Tour du quartier, comme tous les vendredis. »",
       "« Je dépasse quelqu'un qui court avec une boîte. Vite. Très vite. C'était Lawisse, qui allait la cacher. Un coureur plus innocent que lui, tu meurs. »",
       "« Après, j'ai pas regardé derrière moi. Quand on court, on regarde devant. C'est la règle. Donc zéro indice de mon côté, désolée. »",
       "« La course m'a appris une chose : les souvenirs courent plus vite que nous. »",
-      "📎 Version de Callipyge versée au dossier : une miette au pied de la piste. Aucun indice."
+      "Version de Callipyge versée au dossier. Aucun indice."
     ]
   },
   berline: {
     court: "Le cookie était sa pièce maîtresse : recette, papier doré, boîte. Aucun indice, du beurre partout.",
-    piece: "La recette secrète, annotée top secret",
     lines: [
       "« Le Cookie Sacré, c'était MON cookie. Enfin, notre cookie. Enfin, la pièce maîtresse de la Grande Surprise, cuisinée par mes soins. »",
       "« J'avais tout prévu : la recette, le papier doré, la boîte, la musique, les miettes réglementaires. »",
       "« Ce soir-là j'ai perdu deux choses : la Grande Surprise, et la blague que je voulais faire après. La blague, je l'ai refaite. Le cookie, lui... »",
       "« Un indice ? Moi ? Non. Les seules traces que j'ai laissées, c'est du beurre. »",
-      "📎 Version de Perline versée au dossier : la recette secrète (ingrédient principal : du beurre, et de l'amour). Aucun indice."
+      "Version de Perline versée au dossier. Aucun indice."
     ]
   },
   elais: {
     court: "Soirée franges au salon : le cookie n'est jamais entré en scène. Aucun indice, mais une frange parfaite.",
-    piece: "Une frange, coupée trop net",
     lines: [
       "« Ce soir-là : salon de coiffure, soirée franges. J'avais les mains dedans, littéralement. »",
       "« Le cookie devait arriver à 22h13. L'ambiance était prête. Le public était coiffé. Tout était prêt, tu vois l'image ? »",
       "« Déclaration officielle du salon : nous sommes innocents, nous n'avons aucun indice, et la frange était parfaite. »",
-      "📎 Version d'Elaïs versée au dossier : une frange coupée net. Aucun indice."
+      "Version d'Elaïs versée au dossier. Aucun indice."
     ]
   },
   camille: {
     court: "Assise sur le banc (enfin, sur quelqu'un). Vue imprenable sur le mur du sud, regard ailleurs. Aucun indice.",
-    piece: "Une photo floue, prise de beaucoup trop près",
     lines: [
       "« Ce soir-là, je n'ai touché personne. Enfin, presque personne. Enfin personne de mal, et personne de cookie. »",
       "« J'étais assise sur le banc. Enfin, sur quelqu'un qui était sur le banc. Vue imprenable sur le mur du sud. »",
       "« ...Et j'avoue que je regardais pas le mur. Un indice ? Aucun. Un souvenir ? Un très bon. Mais pas pour le dossier. »",
-      "📎 Version de Camille versée au dossier : une photo floue (c'est surtout un selfie). Aucun indice."
+      "Version de Camille versée au dossier. Aucun indice."
     ]
   },
   emma: {
     court: "Elle lisait. Elle a consigné le silence soudain. Aucun indice, aucun alibi, le témoignage le plus honnête du dossier.",
-    piece: "Un marque-page, glissé à la page 13",
     lines: [
       "« Je lisais. »",
       "« ...Non mais je vois ta tête. Je lisais VRAIMENT. À 22h, tout le monde crie, et moi je lis. C'est mon rythme. »",
       "« J'ai relevé les yeux UNE fois, parce que le silence devenait soudain. Rien vu, rien entendu, aucun alibi. C'est le témoignage le plus honnête que tu auras aujourd'hui. »",
-      "📎 Version d'Emma versée au dossier : un marque-page, glissé exactement à la page 13. Aucun indice."
+      "Version d'Emma versée au dossier. Aucun indice."
     ]
   },
   lilie: {
     court: "Le papier doré ne brillait plus nulle part. Des avis sur tout le monde, des indices sur personne.",
-    piece: "Un bout de papier doré, près de l'école",
     lines: [
       "« Le cookie était MAGNIFIQUE. Papier doré, boîte coordonnée, tu vois le niveau de la soirée ? Tout brillait. »",
       "« 22h13 : tout le monde crie. Le papier doré ne brillait plus nulle part. J'ai dit : catastrophe. Personne ne m'a entendue : tout le monde criait. »",
       "« Des soupçons ? Aucun. Des indices ? Encore moins. Par contre, j'ai des avis sur tout le monde. Mais c'est pas recevable. »",
-      "📎 Version de Lilie versée au dossier : un bout de papier doré. Aucun indice."
+      "Version de Lilie versée au dossier. Aucun indice."
     ]
   },
   noe: {
     court: "« Le cookie était bon. » C'est tout. C'est tout le témoignage. Aucun indice.",
-    piece: "Un silence, consigné par écrit",
     lines: [
       "« ... »",
       "« Le cookie était bon. »",
       "« ...Le Barça jouait ce soir-là. On a gagné. Voilà. »",
       "« La Zone des Ténèbres, c'est nous quatre : Noah, M.M., Lawisse, moi. Je dis rien. Mais je suis là. »",
       "« C'est mon témoignage entier. Bon. Disparu. Comme le cookie. »",
-      "📎 Version de Magir versée au dossier : un silence entier, consigné par écrit. Aucun indice."
+      "Version de Magir versée au dossier. Aucun indice."
     ]
   },
   tristan: {
     court: "Un plan A, B, C, D, E, F, G... et aucun plan pour un voleur. Aucun indice.",
-    piece: "Le planning de la soirée, annoté jusqu'au plan G",
     lines: [
       "« Il y avait un PLAN ! Le cookie entrait en scène à 22h13, sur le morceau de Naomi. Timing béton. J'avais le plan A, le plan B, le plan C, et le plan du plan ! »",
       "« À 22h12, Lawisse devait rapporter la boîte. Résultat : le local est vide. Un plan sans cookie, ça fait juste des gens qui regardent leur montre. »",
       "« Un indice ? Mon plan en avait quarante-deux. Aucun sur le voleur : on n'avait pas prévu le voleur. »",
       "« Et l'école ? Les profs m'ont dit qu'ils n'avaient pas besoin de moi pour rouvrir. J'ai pris ça pour un compliment. »",
-      "📎 Version de Tristan versée au dossier : le planning annoté jusqu'au plan G. Aucun indice."
+      "Version de Tristan versée au dossier. Aucun indice."
     ]
   },
   noah: {
     court: "Il a tout enregistré, rien identifié : le son d'une bouchée ne dit pas QUI a mordu. Aucun indice.",
-    piece: "L'enregistrement de la soirée (avec une bouchée audible)",
     lines: [
       "« L'enceinte jouait. Un morceau grave, mystérieux, parfait pour l'entrée d'un cookie. L'ambiance était ÉNORME. »",
       "« Entre deux morceaux, j'ai mis une pause. C'est pendant MA pause qu'une bouchée s'est fait entendre. Une bouchée, croquée en plein dans mon set ! »",
       "« Mais attention : une bouchée, ça ne dit pas QUI a mordu. J'ai l'oreille absolue, pas la mémoire des visages. Zéro indice sur le coupable. »",
       "« Par contre, la Zone des Ténèbres, je la connais : mes sons y résonnent. Elle s'ouvre quand Magir, M.M., Lawisse et moi sommes réconciliés. C'est qui, les initiés ? Nous. »",
-      "📎 Version de Noah versée au dossier : l'enregistrement de la soirée. Aucun indice."
+      "Version de Noah versée au dossier. Aucun indice."
     ]
   },
   naomi: {
     court: "Elle a joué le moment exact et écouté le silence. Écouter une bouchée ne dit pas qui mord. Aucun indice.",
-    piece: "Une note grave : le moment exact de la morsure",
     lines: [
       "« Un cookie ne disparaît pas. Il se fait manger. C'est la seule loi. »",
       "« Ce soir-là, j'ai joué le moment exact. Et pendant le grand silence, quelque chose a mordu. Le son d'une bouchée, ça s'entend, si tu écoutes vraiment. »",
       "« Mais écouter une bouchée, ça ne dit pas qui mord. Tout le monde criait. Personne n'écoutait. Moi, j'ai écouté. Et je n'ai aucun indice. »",
-      "📎 Version de Naomi versée au dossier : une note grave, consignée « le moment exact de la morsure ». Aucun indice."
+      "Version de Naomi versée au dossier. Aucun indice."
     ]
   },
   sinclair: {
     court: "Il voit tout de partout, donc il n'a rien vu en détail. Aucun indice, mais un grand sourire.",
-    piece: "Un ticket de bus, jamais utilisé",
     lines: [
       "« Officiellement, j'étais pas là. Officieusement, je vois tout de partout, tu me connais. Donc ma présence compte double. »",
       "« Ce soir-là, j'ai vu des tas de choses. Aucune qui serve. J'ai la vue d'ensemble, pas le détail. C'est la rançon du talent. »",
       "« Un indice ? Je les garde pour moi. Ou plutôt : j'en ai pas. Mais je souris, ça donne l'impression. »",
-      "📎 Version de Saint-Pierre versée au dossier : un ticket de bus, jamais utilisé. Aucun indice."
+      "Version de Saint-Pierre versée au dossier. Aucun indice."
     ]
   }
 };

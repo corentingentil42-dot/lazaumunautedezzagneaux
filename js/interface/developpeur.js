@@ -160,6 +160,14 @@ function renderDevPanel() {
     devAppliquer();
   });
 
+  // Le procès (la fin du jeu, v21.17) : pour le revoir ou tester une phase du combat sans rien toucher à la sauvegarde
+  if (devEnJeu()) {
+    r = devSection(racine, '⚖️ Le procès (la fin)', 'Lance la scène directement, sans rien changer à ta partie.');
+    [['🎬 Depuis le début', ''], ['⚔️ Combat, phase 1', 'boss1'], ['⚔️ Combat, phase 2', 'boss2'], ['⚔️ Combat, phase 3', 'boss3'], ['🍪 Les aveux et la fin', 'aveux']].forEach(([nom, etape]) =>
+      devBouton(r, '<b>' + nom + '</b>', '', () => { closeDevPanel(); if (gameState === 'teamMenu') closeTeamMenu(); finLancer({ revoir: true, etape }); }));
+    devBouton(r, '<b>📁 Rouvrir l\'affaire</b><small>pour rejouer le vrai procès au Grand Feu</small>', 'danger', () => { caseSolved = false; state.finaleEtape = ''; showToast('📁 Affaire rouverte : le procès t\'attend au Grand Feu.'); devAppliquer(); });
+  }
+
   // 6) Téléportation (seulement en jeu)
   if (devEnJeu()) {
     r = devSection(racine, '🚀 Aller quelque part', 'Ferme le panneau et te pose devant l\'entrée.');

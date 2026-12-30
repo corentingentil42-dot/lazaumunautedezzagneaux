@@ -29,7 +29,7 @@
   body.touch #touchUI { display: block; }
   body.touch #hudHint { display: none; }
   /* Pendant un mini-jeu, l'écran du mini-jeu (z-index 35) recouvrait le joystick et les boutons : on les remonte au-dessus. */
-  body.t-arrows #touchUI, body.t-jump #touchUI, body.t-asdf #touchUI { z-index: 60; }
+  body.t-arrows #touchUI, body.t-jump #touchUI, body.t-asdf #touchUI, body.t-boss #touchUI { z-index: 60; }
   #touchPad {
     position: absolute; left: var(--edge-l, 22px); bottom: var(--edge-b, 22px); width: var(--pad, 132px); height: var(--pad, 132px); border-radius: 50%;
     background: rgba(255,255,255,0.10); border: 2px solid rgba(255,215,107,0.45);
@@ -71,6 +71,10 @@
   body.t-asdf #touchRhythm { display: flex; }
   body.t-dialogue #touchBtns { display: flex; }
   body.t-dialogue .tRowTop { display: none; }
+  /* Combat final (v21.17) : joystick à gauche ET bouton de saut à droite */
+  body.t-boss #touchPad { display: block; }
+  body.t-boss #touchBtns { display: flex; }
+  body.t-boss .tRowTop { display: none; }
   #rotateHint {
     display: none; position: absolute; inset: 0; z-index: 90; background: #0d1117; color: #ffd76b;
     align-items: center; justify-content: center; text-align: center; padding: 30px; font-size: 20px; line-height: 1.5;
@@ -185,12 +189,16 @@
   /* Mini-jeux à flèches : le joystick (grand) ne doit pas mordre sur le jeu quand il y a de la place à gauche.
      Les jeux « canvas » sont en 8:5 : la marge de gauche = (largeur - hauteur × 1,6) / 2. On réduit le joystick juste assez pour y tenir,
      sans jamais descendre sous 78 % de sa taille normale (écrans très étroits : il recouvre alors un peu le jeu, comme avant). */
-  body.t-arrows #touchPad {
+  body.t-arrows #touchPad, body.t-boss #touchPad {
     --pad-mg: min(var(--pad), max(calc(var(--pad) * 0.78), calc((var(--app-w) - var(--app-h) * 1.6) / 2 - var(--edge-l) - 4px)));
     width: var(--pad-mg); height: var(--pad-mg);
   }
+  /* Combat final : le joystick rétrécit davantage, Coco se bat tout en bas à gauche */
+  body.t-boss #touchPad {
+    --pad-mg: min(var(--pad), max(calc(var(--pad) * 0.72), calc((var(--app-w) - var(--app-h) * 1.6) / 2 - var(--edge-l) - 4px)));
+  }
   /* Endurance (bouton de saut ⤒ à droite) : même principe, pour qu'il ne mange pas le bord droit du jeu */
-  body.t-jump #touchMain {
+  body.t-jump #touchMain, body.t-boss #touchMain {
     --big-mg: min(var(--bigbtn), max(calc(var(--bigbtn) * 0.78), calc((var(--app-w) - var(--app-h) * 1.6) / 2 - var(--edge-r) - 4px)));
     width: var(--big-mg); height: var(--big-mg);
   }

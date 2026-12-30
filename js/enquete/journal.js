@@ -5,7 +5,7 @@
 
 let pendingTemoignage = null;
 let pendingLieux = [];     // zones qui viennent de s'ouvrir : annoncées après le témoignage du pote (voir noyau.js)
-let caseSolved = false;    // réservé à la future scène d'accusation (pas encore jouable : reste toujours false pour l'instant)
+let caseSolved = false;    // vrai quand le procès du Grand Feu est fini (js/finale/)
 
 // ---- Les suspects (v20.35, rendu MANUEL en v20.44) ----
 // Un indice = un trait du coupable (colonne du tableau). Depuis v20.44 un indice n'élimine plus personne tout seul : c'est le JOUEUR qui
@@ -87,7 +87,7 @@ function caseJournalHtml() {
     if (p.id === 'coco') continue;
     if (state.persosDebloques.includes(p.id)) {
       const t = CASE_TEMOIGNAGES[p.id];
-      h += '<div class="caseItem"><b>' + caseEsc(p.surnom) + '</b> — ' + caseEsc(t.court) + '<br><span class="casePiece">📎 ' + caseEsc(t.piece) + '</span></div>';
+      h += '<div class="caseItem"><b>' + caseEsc(p.surnom) + '</b> — ' + caseEsc(t.court) + '</div>';
     } else {
       h += '<div class="caseItem missing">' + caseEsc(p.surnom) + ' — pas encore entendu.</div>';
     }
@@ -95,8 +95,11 @@ function caseJournalHtml() {
 
   // --- la note du dossier
   h += '<h4>NOTE DU DOSSIER</h4>';
-  if (tous) {
-    h += '<div class="caseItem">🧩 <b>Tous les indices sont réunis.</b> Ouvre le tableau des suspects et barre tous ceux qui ne collent pas : il n\'en restera que quelques-uns que les indices ne départagent pas. Un seul est le coupable. C\'est là que ça va se jouer (la suite arrive bientôt).</div>';
+  if (caseSolved) {
+    h += '<div class="caseItem">✔ <b>Affaire classée.</b> C\'était Monsieur Grizonnet : un chemin vers le passé à explorer.</div>';
+    h += '<p><button type="button" class="tbOuvrir" id="btnRevoirProces">🎬 Revoir le procès</button></p>';
+  } else if (tous) {
+    h += '<div class="caseItem">🧩 <b>Tous les indices sont réunis.</b> Ouvre le tableau des suspects et barre tous ceux qui ne collent pas : il n\'en restera que quelques-uns que les indices ne départagent pas. Un seul est le coupable. Réunis toute la bande, puis va au Grand Feu : le procès t\'y attend.</div>';
   } else {
     h += '<div class="caseItem">' + (lieux.some(lieuOuvert)
       ? 'Aucun pote ne donne d\'indice : ils ouvrent des zones, et ce sont les zones qui cachent les indices. Va fouiller les zones ouvertes (touche E devant l\'entrée), et réconcilie le reste de la bande pour ouvrir les autres.'
@@ -118,5 +121,6 @@ function toggleCaseJournal() {
 document.getElementById('btnCaseClose').addEventListener('click', () => { if (gameState === 'caseJournal') toggleCaseJournal(); });
 document.getElementById('caseJournal').addEventListener('click', (e) => {
   if (e.target.closest && e.target.closest('#btnOpenTableau') && gameState === 'caseJournal') { toggleCaseJournal(); openTableau(); return; }
+  if (e.target.closest && e.target.closest('#btnRevoirProces') && gameState === 'caseJournal') { toggleCaseJournal(); finLancer({ revoir: true }); return; }
   if (e.target.id === 'caseJournal' && gameState === 'caseJournal') toggleCaseJournal();
 });

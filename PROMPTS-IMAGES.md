@@ -865,6 +865,28 @@ Subject: a square app icon showing the face of Coco, a cheerful boy with big vol
 4. **Les objets des mini-jeux** (7) : surtout Léonie, M.M. et Lawisse, pour en finir avec les photos qui détonnent.
 5. **La Voix** (6), l'illustration du titre (8.1), l'icône (8.2), les expressions bonus de Coco (3) : le glaçage.
 
+## 10. La fin du jeu (le Procès du Cookie Sacré)
+
+Trois images, toutes **facultatives** : sans elles, le jeu dessine Grizonnet tout seul et affiche un mur de polaroïds à la place de la photo. Pas besoin de toucher au code : le jeu les prend dès qu'elles sont dans `assets/finale/`.
+
+Les passages entre crochets `[...]` sont à remplacer par ce qui le rend reconnaissable (coiffure, lunettes, barbe, sa tenue habituelle). Envoie-les-moi brutes : je fais le détourage et le cadrage.
+
+### 10.1 Grizonnet en pied → `assets/finale/grizonnet.png`
+
+```
+Chunky pixel art in the style of a modern indie 16-bit RPG (think Stardew Valley or Pokémon FireRed), cute and cheerful. Clearly visible square pixels (low-resolution look), strict hard-edged pixel art: NO anti-aliasing, NO gradients, NO blur, NO soft shadows, NO photo-realism, NO 3D render, NO painterly brush strokes. A 1-pixel near-black warm-brown outline (#1e1612) around every shape. Flat colors with 3 to 4 shades per material, light coming from the top-left, a limited warm saturated palette of about 24 to 32 colors. Cute chibi proportions: the head is about 40% of the total height, big glossy dark eyes with one white highlight pixel, stubby arms and legs, hands drawn as simple rounded mitts. One single full-body character, standing, facing the camera, centered, nothing cropped: an eccentric and lovable high-school advanced maths teacher, [short dark brown hair], [rectangular glasses], [short dark beard], not tall, [olive green jacket, cream shirt, brick red tie, beige trousers, brown shoes], holding a piece of white chalk, one finger raised as if starting an incomprehensible proof, a mysterious half smile. Background: fully transparent (or one flat pure magenta #FF00FF, nothing else, no ground, no shadow, no text).
+```
+
+### 10.2 Son portrait (dialogues) → `assets/finale/grizonnet-portrait.png`
+
+```
+Same character and exactly the same pixel art style as the previous image. A square head-and-shoulders portrait, like a visual-novel dialogue icon: the face fills most of the square, looking at the camera with a mysterious half smile, one eyebrow raised. Large chunky pixels (about a 62x62 pixel art grid). Background: one flat dark purple #5a4a7a, no text.
+```
+
+### 10.3 La photo de la bande → `assets/finale/photo.jpg`
+
+Pas de prompt : c'est ta vraie photo, la toute dernière image du jeu. Format paysage de préférence. ⚠️ Le dépôt GitHub est public : tout ce qu'on y met est visible par n'importe qui tombant dessus, même sans le lien du jeu.
+
 ## ✅ Avant de me l'envoyer
 - Personnage : les 20 cases montrent **le même perso, même taille, mêmes couleurs** ? Pieds alignés ? Rien de coupé ?
 - Bâtiments et maisons : **entiers, centrés, porte au milieu en bas**, aucune lettre ?

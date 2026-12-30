@@ -191,6 +191,5 @@
   #casePaper .caseItem { margin: 5px 0; padding: 6px 10px; background: rgba(255,215,107,0.05); border-left: 3px solid #8a6a3a; border-radius: 0 4px 4px 0; font-size: 13.5px; line-height: 1.45; }
   #casePaper .caseItem.missing { color: #857a62; font-style: italic; border-left-color: #3a3426; }
   #casePaper .caseItem.caseZone { background: rgba(255,215,107,0.12); border-left-color: #ffd76b; margin-top: 10px; }
-  #casePaper .casePiece { color: #c9b47e; font-size: 12.5px; }
   #casePaper .closeHint { margin-top: 16px; color: #9a8f76; font-size: 13px; }
   #casePaper kbd { background: #3a2f18; border: 1px solid #6b5a2e; border-radius: 3px; padding: 1px 6px; color: #ffd76b; font-family: inherit; }

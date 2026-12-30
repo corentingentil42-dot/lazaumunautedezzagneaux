@@ -46,6 +46,8 @@ function todoLines() {
     L.push(`Trouver les indices dans les zones : ${trouves}/${CASE_INDICES.length}`);
     const f = nearestLieuAFouiller();
     if (f) L.push(`🔎 ${f.l.nom}, ${compassWord(f.dx, f.dy)} (E devant l'entrée)`);
+  } else if (finProcesPret()) {
+    L.push('⚖️ Le procès t\'attend au Grand Feu (E au feu, au centre du hub)');
   } else if (!state.feuAllume) {
     L.push('Allumer le Grand Feu 🔥 au centre du hub');
   } else {

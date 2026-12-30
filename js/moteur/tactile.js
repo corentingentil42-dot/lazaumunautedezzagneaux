@@ -32,7 +32,7 @@ function choisirAppareil(mode, memo) {
     IS_TOUCH = false;
     const cl = document.body.classList;
     cl.remove('touch');
-    ['t-hub', 't-dialogue', 't-arrows', 't-jump', 't-asdf'].forEach(c => cl.remove(c));
+    ['t-hub', 't-dialogue', 't-arrows', 't-jump', 't-asdf', 't-boss'].forEach(c => cl.remove(c));
     touchLastMode = ''; fitView();
   }
 }
@@ -58,6 +58,7 @@ function touchModeNow() {
     if (TOUCH_ARROWS.has(t)) return 'arrows';
     if (t === 'endurance') return 'jump';
     if (t === 'rythme') return 'asdf';
+    if (t === 'finale') return mgState.fin && mgState.fin.mode === 'boss' && !mgState.fin.b.mort && !mgState.fin.b.fini ? 'boss' : 'none';
   }
   return 'none';
 }
@@ -67,10 +68,10 @@ function updateTouchUI() {
   if (mode === touchLastMode) return;
   touchLastMode = mode;
   const cl = document.body.classList;
-  ['t-hub', 't-dialogue', 't-arrows', 't-jump', 't-asdf'].forEach(c => cl.remove(c));
+  ['t-hub', 't-dialogue', 't-arrows', 't-jump', 't-asdf', 't-boss'].forEach(c => cl.remove(c));
   if (mode !== 'none') cl.add('t-' + mode);
   const main = document.getElementById('touchMain');
-  if (main) main.textContent = mode === 'jump' ? '⤒' : (mode === 'dialogue' ? '▶' : 'E');
+  if (main) main.textContent = mode === 'jump' || mode === 'boss' ? '⤒' : (mode === 'dialogue' ? '▶' : 'E');
 }
 (function () {
   const pad = document.getElementById('touchPad'), knob = document.getElementById('touchKnob');

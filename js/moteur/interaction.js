@@ -62,10 +62,12 @@ function tryInteract() {
 
 // ---- LA VRAIE FIN : le Grand Feu de la Z'aumunauté ----
 // Réunir toute la bande n'est qu'un succès : la vraie fin, c'est d'allumer le Grand
-// Feu, au sud de la fontaine. Il ne s'allume que si la bande est AU COMPLET.
-// (Les préparatifs de la fête sont prévus pour plus tard.)
+// Feu, au sud de la fontaine. Il ne s'allume que si la bande est AU COMPLET et l'enquête bouclée : c'est là que se tient le procès.
 function campfireInteract() {
   const complete = state.persosDebloques.length >= PERSONNAGES.length;
+  // v21.17 : bande au complet + tous les indices = le procès (js/finale/). C'est lui qui allume le Grand Feu.
+  // (une partie d'avant la v21.17, au feu déjà allumé, y a droit aussi : E au feu lance le procès, le Camp reste sur C / son bouton)
+  if (finProcesPret()) { finProposer(); return; }
   if (state.feuAllume) {
     // v21.0 : le Grand Feu allumé, le feu EST le camp — E ouvre le panneau du Camp.
     openCampPanel();
@@ -73,16 +75,10 @@ function campfireInteract() {
   }
   // v21.9 : il faut aussi avoir trouvé TOUS les indices (sinon on pouvait sauter toute l'enquête).
   const nbIndices = CASE_INDICES.filter(i => indiceTrouve(i.trait)).length;
-  if (complete && caseTousIndices()) {
-    openDialogue('Grand Feu 🔥', ["Tout est prêt : la bande est RÉUNIE au complet autour du feu. Recule un peu... il est temps d'allumer le Grand Feu ! 🔥"], () => {
-      state.feuAllume = true;
-      // v21.0 : le Grand Feu allumé, le Camp ouvre (cookies de bienvenue mis en commun par la bande).
-      if (!state.camp) state.camp = campFusionner(null);
-      state.camp.cookies += 40;
-      saveGame();
-      showToast('🔥 Le Grand Feu est allumé !');
-      showEndScreen();   // la célébration (v20.x) — l'intro du Camp est jouée à sa fermeture (noyau.js)
-    });
+  if (complete && caseTousIndices()) {   // affaire déjà classée mais feu éteint (bouton développeur) : on le rallume
+    state.feuAllume = true;
+    if (!state.camp) state.camp = campFusionner(null);
+    saveGame(); showToast('🔥 Le Grand Feu est allumé !');
     return;
   }
   if (complete) {
@@ -96,4 +92,14 @@ function campfireInteract() {
     "C'est ici que la Z'aumunauté célèbre ses grandes occasions. Il ne s'allume que si la bande est réunie AU COMPLET et que tous les indices sont trouvés.",
     `Potes recrutés : ${state.persosDebloques.length}/${PERSONNAGES.length}. Continue de gagner leurs défis !`
   ], null);
+}
+// La porte d'entrée du procès : une phrase, puis c'est parti.
+function finProposer() {
+  const reprise = !!state.finaleEtape;
+  openDialogue('Grand Feu 🔥', [reprise
+    ? "Le procès n'est pas fini. La bande t'attend là où tu l'as laissée."
+    : (state.feuAllume
+      ? "La bande est RÉUNIE autour du feu, les six indices sont dans le dossier. Il reste une chose à régler... savoir QUI."
+      : "Tout est prêt : la bande est RÉUNIE au complet, les six indices sont dans le dossier. Il est temps d'allumer le Grand Feu... et de savoir QUI.")
+  ], () => finLancer({ etape: state.finaleEtape }), 'coco');
 }
