@@ -70,3 +70,13 @@ button:focus-visible, [role="button"]:focus-visible {
 .avatarPlaceholder { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; background: #2a3b4a; }
 .persoCard .avatar img, .persoCard .avatar canvas { position: relative; z-index: 1; }
 .persoCard[role="button"]:focus-visible { outline: 3px solid #fff3bd; outline-offset: 3px; }
+
+.titleControls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: -4px 0 16px; color: #d3e2d8; font-size: 13px; }
+.titleControls kbd { color: #ffd76b; font: inherit; font-weight: bold; border: 1px solid #6b7964; border-radius: 4px; padding: 2px 5px; background: #1b2c37; }
+body.touch .titleControls { display: none; }
+@media (max-height: 480px) { .titleControls { display: none; } }
+#teamGrid { gap: clamp(8px, 1.2vw, 16px); }
+.persoCard:not(.locked) { background: linear-gradient(145deg, #223641, #172732); }
+.persoCard:not(.locked):focus-visible, .persoCard:not(.locked):hover { border-color: #ffd76b; }
+.persoCard.selected { border-color: #7bc8ff; }
+.persoCard .zoneName { color: #bfcec5; }
