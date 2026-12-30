@@ -65,3 +65,8 @@ button:focus-visible, [role="button"]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.persoCard .avatar { position: relative; overflow: hidden; flex-shrink: 0; }
+.avatarPlaceholder { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; background: #2a3b4a; }
+.persoCard .avatar img, .persoCard .avatar canvas { position: relative; z-index: 1; }
+.persoCard[role="button"]:focus-visible { outline: 3px solid #fff3bd; outline-offset: 3px; }
