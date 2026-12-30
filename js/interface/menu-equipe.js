@@ -28,6 +28,12 @@ function renderTeamGrid() {
     const selected = state.persoActif === p.id;
     const card = document.createElement('div');
     card.className = 'persoCard' + (unlocked ? '' : ' locked') + (selected ? ' selected' : '');
+    if (unlocked) {
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.setAttribute('aria-label', `Jouer avec ${p.surnom}`);
+      card.setAttribute('aria-pressed', String(selected));
+    }
     card.innerHTML = `
       <div class="cardHeader">
         <div class="avatar">${unlocked ? '' : '🔒'}</div>
@@ -65,13 +71,26 @@ function renderTeamGrid() {
       };
       // Portrait (photo) en priorité, via la même cascade jpg/jpeg/png que
       // la boîte de dialogue ; repli automatique si aucun fichier n'existe.
+      const placeholder = document.createElement('span');
+      placeholder.className = 'avatarPlaceholder';
+      placeholder.textContent = p.emoji;
+      placeholder.setAttribute('aria-hidden', 'true');
+      avatarSlot.appendChild(placeholder);
       const img = document.createElement('img');
+      img.addEventListener('load', () => placeholder.remove(), { once: true });
       img.className = 'portraitImg';
       img.alt = p.nom;
       avatarSlot.appendChild(img);
-      applyPortraitCascade(img, p.id, () => { img.remove(); fallbackToSprite(); });
+      applyPortraitCascade(img, p.id, () => { img.remove(); placeholder.remove(); fallbackToSprite(); });
     }
     if (unlocked) {
+      card.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          card.click();
+          document.querySelector('#teamGrid .persoCard.selected')?.focus();
+        }
+      });
       card.addEventListener('click', () => {
         state.persoActif = p.id;
         saveGame();
