@@ -88,6 +88,7 @@ function renderTeamGrid() {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           card.click();
+          document.querySelector('#teamGrid .persoCard.selected')?.focus();
         }
       });
       card.addEventListener('click', () => {
