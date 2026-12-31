@@ -9,9 +9,8 @@
 // Grand Feu. Le bouton « Nouvelle partie » de l'écran-titre efface tout.
 const SAVE_KEY = 'zaumunaute_save_v2';
 // indices : les traits du coupable déjà découverts dans les zones d'enquête (voir CASE_INDICES, enquete/donnees.js).
-// v21.0 : `camp` = l'état du mode « après le Grand Feu » (cookies, chantiers, équipe, record de vagues — voir js/camp/donnees.js).
 // Il est null tant que le Grand Feu n'est pas allumé : les anciennes sauvegardes se chargent à l'identique.
-let state = { persosDebloques: [], persoActif: 'coco', feuAllume: false, records: {}, indices: [], elimines: [], camp: null, finaleEtape: '' };
+let state = { persosDebloques: [], persoActif: 'coco', feuAllume: false, records: {}, indices: [], elimines: [], finaleEtape: '' };
 function saveGame() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -22,7 +21,6 @@ function saveGame() {
       records: state.records,
       indices: state.indices,
       elimines: state.elimines,   // v20.44 : les suspects que le JOUEUR a barrés dans le tableau (js/enquete/tableau.js)
-      camp: state.camp,
       caseSolved: caseSolved,
       finaleEtape: state.finaleEtape,   // v21.17 : où on en est dans le procès, pour reprendre si on a quitté
       tutorialDone: tutorialDone
@@ -57,8 +55,6 @@ function loadGame() {
   // v20.44 : suspects barrés à la main (absent des vieilles sauvegardes = aucun) ; on ne garde que ceux qui existent encore.
   const idsSusp = new Set(CASE_SUSPECTS.map(s => s.id));
   state.elimines = Array.isArray(d.elimines) ? d.elimines.filter((id, k, a) => idsSusp.has(id) && a.indexOf(id) === k) : [];
-  // v21.0 : l'état du Camp (champ facultatif : une sauvegarde d'avant le Grand Feu n'en a pas).
-  state.camp = state.feuAllume ? campFusionner(d.camp) : null;
   lieuxMemoriser();   // les zones déjà ouvertes ne sont pas ré-annoncées
   caseSolved = !!d.caseSolved;
   state.finaleEtape = !caseSolved && FIN_ETAPES.includes(d.finaleEtape) ? d.finaleEtape : '';
@@ -69,7 +65,6 @@ function loadGame() {
 function resetGame() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   state.persosDebloques = []; state.persoActif = 'coco'; state.feuAllume = false; state.records = {}; state.indices = []; state.elimines = [];
-  state.camp = null;   // v21.0 : le Camp repart de zéro avec le reste
   state.finaleEtape = '';
   caseSolved = false; tutorialDone = false;
   pendingTemoignage = null; pendingLieux = []; bandeCompleteToast = false;

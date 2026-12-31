@@ -49,7 +49,7 @@ button:focus-visible, [role="button"]:focus-visible {
 #mgBody { border-color: var(--feu-bord); background: #192936; }
 #mgHeader { padding: 8px 12px; border-bottom: 1px solid var(--feu-bord); }
 #mgTitle { letter-spacing: .02em; }
-#mgCloseBtn, #btnCloseTeam, #btnCloseCamp { border-radius: 8px; }
+#mgCloseBtn, #btnCloseTeam { border-radius: 8px; }
 #dialogueBox, #casePaper, #tbPanel {
   box-shadow: 0 8px 26px #0b152a70;
 }

@@ -6,20 +6,6 @@
 function tryInteract() {
   if (!nearbyTarget) return;
   if (nearbyTarget.type === 'campfire') { campfireInteract(); return; }
-  // v21.0 : le Portail des Ombres, entrée des combats (mode après le Grand Feu)
-  if (nearbyTarget.type === 'portail') {
-    if (!campDispo()) {
-      Snd.play('sign');
-      openDialogue('Portail des Ombres', [
-        "Un portail de pierre, scellé par des chaînes, au milieu des arbres. Derrière la dalle, quelque chose bouge. Quelque chose de sombre.",
-        "Il ne s'ouvrira qu'une fois le Grand Feu allumé : les Ombres n'attaquent pas une bande dispersée."
-      ], null);
-      return;
-    }
-    Snd.play('sign');
-    openCampPanel();
-    return;
-  }
   if (nearbyTarget.type === 'lieu') { Snd.play('sign'); openLieuOverlay(nearbyTarget.ref); return; }
   if (nearbyTarget.type === 'zone') {
     const z = nearbyTarget.ref;
@@ -66,18 +52,16 @@ function tryInteract() {
 function campfireInteract() {
   const complete = state.persosDebloques.length >= PERSONNAGES.length;
   // v21.17 : bande au complet + tous les indices = le procès (js/finale/). C'est lui qui allume le Grand Feu.
-  // (une partie d'avant la v21.17, au feu déjà allumé, y a droit aussi : E au feu lance le procès, le Camp reste sur C / son bouton)
+  // (une partie d'avant la v21.17, au feu déjà allumé, y a droit aussi : E au feu lance le procès)
   if (finProcesPret()) { finProposer(); return; }
   if (state.feuAllume) {
-    // v21.0 : le Grand Feu allumé, le feu EST le camp — E ouvre le panneau du Camp.
-    openCampPanel();
+    showToast('🔥 Le Grand Feu brûle. La bande est au chaud.');
     return;
   }
   // v21.9 : il faut aussi avoir trouvé TOUS les indices (sinon on pouvait sauter toute l'enquête).
   const nbIndices = CASE_INDICES.filter(i => indiceTrouve(i.trait)).length;
   if (complete && caseTousIndices()) {   // affaire déjà classée mais feu éteint (bouton développeur) : on le rallume
     state.feuAllume = true;
-    if (!state.camp) state.camp = campFusionner(null);
     saveGame(); showToast('🔥 Le Grand Feu est allumé !');
     return;
   }

@@ -8,7 +8,7 @@
    Déroulé : prologue → tribunal → accusation (se tromper ne coûte rien) → révélation → combat en 3 phases → aveux → cuisine → Grand Feu → photo → FIN.
    Les textes sont dans histoire.js, les dessins dans decors.js, le combat dans boss.js.
    Progression : state.finaleEtape ('' | 'boss1' | 'boss2' | 'boss3' | 'aveux') permet de reprendre si on quitte en route.
-   Une fois finie : caseSolved = true, le Grand Feu s'allume, le Camp ouvre. « Revoir le procès » (dossier J) ne change rien à la sauvegarde.
+   Une fois finie : caseSolved = true, le Grand Feu s'allume. « Revoir le procès » (dossier J) ne change rien à la sauvegarde.
    ===================================================================== */
 const FIN_ETAPES = ['', 'boss1', 'boss2', 'boss3', 'aveux'];
 
@@ -127,10 +127,7 @@ function finAveux(s) {
 function finTerminer(s) {
   const f = s.fin, revoir = f.revoir;
   if (!revoir) {
-    const premiere = !state.feuAllume;
     caseSolved = true; state.finaleEtape = ''; state.feuAllume = true;
-    if (!state.camp) state.camp = campFusionner(null);
-    if (premiere) state.camp.cookies += 40;
     saveGame();
   }
   mgState.won = true; mgState.over = true;
