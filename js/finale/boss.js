@@ -310,7 +310,13 @@ function bsDessineBoss(b, ctx) {
   if (o.etat === 'prep' || o.etat === 'leve') daTexte(ctx, '!', o.x, o.y - h - 14, '#ffd23f', 4);
   const bulle = o.etat === 'demo' || o.etat === 'mission' || o.etat === 'vaincu' || (o.inv > 0 && !geant);
   const haut = bulle && o.texte ? bsBulleTexte(ctx, o.texte, o.x, o.y - h - 6) : o.y - h;
-  if (o.etat === 'demo') daTexte(ctx, '▼ SAUTE ▼', Math.max(70, Math.min(730, o.x)), Math.max(58, haut - 16 + Math.round(Math.sin(b.t * 8) * 2) * 2), '#7dff9a', 2);
+  if (o.etat === 'demo') daTexte(ctx, 'SAUTE !', Math.max(70, Math.min(730, o.x)), Math.max(58, haut - 16 + Math.round(Math.sin(b.t * 8) * 2) * 2), '#7dff9a', 2);
+}
+// Petite flèche vers le bas en gros pixels (le caractère ▼ sortait en pâté noir).
+function bsFleche(ctx, x, y, col) {
+  x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2;
+  for (let r = 0; r < 4; r++) daR(ctx, x - 10 + r * 2, y - 2 + r * 4, 20 - r * 4, 8, OUT);
+  for (let r = 0; r < 4; r++) daR(ctx, x - 8 + r * 2, y + r * 4, 16 - r * 4, 4, col);
 }
 function bsDessineProjectile(b, ctx, p) {
   if (p.alerte > 0) {
@@ -334,7 +340,7 @@ function bsDraw(b, ctx) {
     const s = Math.round(Math.sin(c.t * 9)) * 2;
     daDisque(ctx, c.x + s, c.y - 12, 22, OUT); daDisque(ctx, c.x + s, c.y - 12, 18, '#e8b93a'); daDisque(ctx, c.x + s - 6, c.y - 18, 6, '#ffe38a');
     daR(ctx, c.x + s - 22, c.y - 8, 44, 10, OUT); daR(ctx, c.x + s - 20, c.y - 6, 40, 6, '#e8b93a'); daDisque(ctx, c.x + s, c.y + 8, 6, OUT); daDisque(ctx, c.x + s, c.y - 36, 6, '#b8861c');
-    daTexte(ctx, '▼', c.x, c.y - 62 + Math.round(Math.sin(c.t * 8) * 3) * 2, '#7dff9a', 3);
+    bsFleche(ctx, c.x, c.y - 66 + Math.round(Math.sin(c.t * 8) * 3) * 2, '#7dff9a');
   }
   for (const u of b.bulles) {
     const y = u.y + Math.sin(u.t * 2.5) * 8, r = 30 + Math.round(Math.sin(u.t * 6)) * 2;

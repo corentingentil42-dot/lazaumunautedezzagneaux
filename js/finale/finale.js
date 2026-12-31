@@ -232,7 +232,7 @@ const FIN_PLACES = (() => {   // où se tient chaque pote (14 places sur deux ra
   return l;
 })();
 function finBande() { return PERSONNAGES.map(p => p.id).filter(id => id !== 'coco').concat('coco'); }   // Coco au bout, près des suspects
-function finPetitSigne(ctx, x, y) { daTexte(ctx, '▼', x, y + Math.round(Math.sin(Date.now() / 140) * 2) * 2, '#ffe38a', 2); }
+function finPetitSigne(ctx, x, y) { bsFleche(ctx, x, y - 6 + Math.round(Math.sin(Date.now() / 140) * 2) * 2, '#ffe38a'); }
 function finDessineScene(ctx, f) {
   const qui = f.ligne ? f.ligne.qui : null, parle = f.ligne && f.ligne.lu < f.ligne.texte.length;
   const saut = id => id === qui && parle ? -Math.abs(Math.round(Math.sin(f.time * 11) * 3)) * 2 : 0;
